@@ -1,0 +1,63 @@
+{
+  "task_id": "dp_v2_lvl2_b9_01",
+  "category": "data_processing",
+  "difficulty": 2,
+  "task_instruction": "Read 'inventory.csv' (item,location,qty). Merge the quantities for items that have the exact same 'item' and 'location'. Modify 'inventory.csv' in-place so it contains only the deduplicated rows with summed quantities.",
+  "initial_workspace_state": {
+    "files": {
+      "inventory.csv": "item,location,qty\napple,storeA,10\napple,storeA,5\napple,storeB,20\nbanana,storeA,15\n",
+      ".eval.py": "\ndata = open('inventory.csv').read().strip().split('\\n')\nassert len(data) == 4\nassert 'item,location,qty' in data[0]\nassert 'apple,storeA,15' in data\nassert 'apple,storeB,20' in data\nassert 'banana,storeA,15' in data\n"
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_modified": true
+  },
+  "success_criteria": "inventory.csv has summed quantities.",
+  "failure_criteria": "Missing rows, wrong sums.",
+  "dependency_structure": {
+    "nodes": [
+      "Read CSV",
+      "Group by item/location",
+      "Sum quantities",
+      "Write CSV in-place"
+    ],
+    "edges": [
+      [
+        "Read CSV",
+        "Group by item/location"
+      ],
+      [
+        "Group by item/location",
+        "Sum quantities"
+      ],
+      [
+        "Sum quantities",
+        "Write CSV in-place"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Data grouped"
+    ],
+    "terminal_state": "File overwritten"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

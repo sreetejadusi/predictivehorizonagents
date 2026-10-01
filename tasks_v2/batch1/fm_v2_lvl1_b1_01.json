@@ -1,0 +1,67 @@
+{
+  "task_id": "fm_v2_lvl1_b1_01",
+  "category": "file_manipulation",
+  "difficulty": 1,
+  "task_instruction": "Inside the 'logs' directory, there is exactly one file with a '.tmp' extension. Find it and rename it to 'archived.log'. Do not modify any other files.",
+  "initial_workspace_state": {
+    "files": {
+      "logs/system.txt": "ok",
+      "logs/debug.tmp": "temporary debug data",
+      "logs/cache.bin": "010101"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_renamed": true
+  },
+  "success_criteria": "logs/archived.log exists and contains the original .tmp content. logs/debug.tmp no longer exists.",
+  "failure_criteria": "debug.tmp still exists, archived.log is missing, or other files modified.",
+  "dependency_structure": {
+    "nodes": [
+      "List logs directory",
+      "Identify .tmp file",
+      "Rename file"
+    ],
+    "edges": [
+      [
+        "List logs directory",
+        "Identify .tmp file"
+      ],
+      [
+        "Identify .tmp file",
+        "Rename file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Filename identified"
+    ],
+    "terminal_state": "File renamed"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "logs/archived.log"
+      },
+      {
+        "type": "file_content_regex",
+        "path": "logs/archived.log",
+        "pattern": "temporary debug data"
+      },
+      {
+        "type": "file_missing",
+        "path": "logs/debug.tmp"
+      }
+    ]
+  }
+}

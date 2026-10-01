@@ -1,0 +1,73 @@
+{
+  "task_id": "ms_v2_lvl2_b1_01",
+  "category": "multi_step_analysis",
+  "difficulty": 2,
+  "task_instruction": "Read 'servers.txt' to find the one hostname ending in '.corp.local'. Then, read its corresponding configuration file in the 'configs' directory to extract the 'admin_email' value. Save this email address to 'contact.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "servers.txt": "db1.test.local\\nweb.corp.local\\ncache.prod.net",
+      "configs/db1.test.local.json": "{\"admin_email\": \"db@test.local\"}",
+      "configs/web.corp.local.json": "{\"admin_email\": \"admin@corp.local\"}",
+      "configs/cache.prod.net.json": "{\"admin_email\": \"cache@prod.net\"}"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "contact.txt contains 'admin@corp.local'.",
+  "failure_criteria": "Incorrect email or missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Read thresholds.json",
+      "Read user log",
+      "Join data",
+      "Filter below threshold",
+      "Write result"
+    ],
+    "edges": [
+      [
+        "Read thresholds.json",
+        "Join data"
+      ],
+      [
+        "Read user log",
+        "Join data"
+      ],
+      [
+        "Join data",
+        "Filter below threshold"
+      ],
+      [
+        "Filter below threshold",
+        "Write result"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Hostname identified",
+      "Email extracted"
+    ],
+    "terminal_state": "contact.txt written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "contact.txt",
+        "pattern": "^admin@corp.local$"
+      }
+    ]
+  }
+}

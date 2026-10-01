@@ -1,0 +1,63 @@
+{
+  "task_id": "pd_v2_lvl1_b5_01",
+  "category": "programming_debugging",
+  "difficulty": 1,
+  "task_instruction": "The script 'hello.py' throws a SyntaxError due to a missing closing parenthesis. Fix the syntax error so the script runs successfully and prints 'Hello World'.",
+  "initial_workspace_state": {
+    "files": {
+      "hello.py": "print('Hello World'\n"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Outputs Hello World.",
+  "failure_criteria": "SyntaxError persists.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify missing parenthesis",
+      "Fix syntax",
+      "Execute code"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify missing parenthesis"
+      ],
+      [
+        "Identify missing parenthesis",
+        "Fix syntax"
+      ],
+      [
+        "Fix syntax",
+        "Execute code"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Code modified"
+    ],
+    "terminal_state": "Execution succeeds"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    6
+  ],
+  "maximum_horizon": 10,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "hello.py",
+        "expected_output": "Hello World"
+      }
+    ]
+  }
+}

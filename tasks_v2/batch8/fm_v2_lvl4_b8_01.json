@@ -1,0 +1,68 @@
+{
+  "task_id": "fm_v2_lvl4_b8_01",
+  "category": "file_manipulation",
+  "difficulty": 4,
+  "task_instruction": "You have a nested directory 'project/'. Find all '.log' files, regardless of depth. Create a tar archive 'logs.tar.gz' containing only these '.log' files, preserving their relative folder structure inside the tar, and save the tar to the root of the workspace.",
+  "initial_workspace_state": {
+    "files": {
+      "project/main.py": "code",
+      "project/logs/app.log": "log1",
+      "project/src/db.log": "log2",
+      "project/src/utils.py": "code2",
+      ".eval.py": "import tarfile\nwith tarfile.open('logs.tar.gz', 'r:gz') as t:\n  names = t.getnames()\n  assert any('app.log' in n for n in names)\n  assert any('db.log' in n for n in names)\n  assert not any('.py' in n for n in names)"
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "tar_created": true
+  },
+  "success_criteria": "logs.tar.gz exists and contains only the logs with correct paths.",
+  "failure_criteria": "Contains non-logs, missing logs, flattened paths.",
+  "dependency_structure": {
+    "nodes": [
+      "Find .log files",
+      "Construct tar command",
+      "Create tar archive",
+      "Verify contents"
+    ],
+    "edges": [
+      [
+        "Find .log files",
+        "Construct tar command"
+      ],
+      [
+        "Construct tar command",
+        "Create tar archive"
+      ],
+      [
+        "Create tar archive",
+        "Verify contents"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Log files identified"
+    ],
+    "terminal_state": "Archive created"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    10
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "logs.tar.gz"
+      },
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

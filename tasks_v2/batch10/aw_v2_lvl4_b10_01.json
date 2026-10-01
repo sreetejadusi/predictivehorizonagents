@@ -1,0 +1,82 @@
+{
+  "task_id": "aw_v2_lvl4_b10_01",
+  "category": "api_workflows",
+  "difficulty": 4,
+  "task_instruction": "Fetch 'mock://inventory/warehouses' for IDs. For each warehouse, fetch 'mock://inventory/warehouses/{id}/stock' to get an array of items (id, quantity, reorder_threshold). Find any item whose quantity < reorder_threshold. If found, fetch 'mock://suppliers/catalog/{item_id}' to find the supplier ID with the lowest 'price'. Then fetch 'mock://orders/place?supplier={sid}&item={item_id}' to place an order. Output the number of orders placed to 'orders_placed.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/inventory/warehouses.json": "[\"w1\"]",
+      ".mock_api/inventory/warehouses/w1/stock.json": "[{\"id\": \"i1\", \"quantity\": 5, \"reorder_threshold\": 10}, {\"id\": \"i2\", \"quantity\": 50, \"reorder_threshold\": 10}]",
+      ".mock_api/suppliers/catalog/i1.json": "[{\"sid\": \"supA\", \"price\": 100}, {\"sid\": \"supB\", \"price\": 90}]",
+      ".mock_api/orders/place?supplier=supB&item=i1.json": "{\"status\": \"ok\"}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "orders_placed.txt has 1.",
+  "failure_criteria": "Wrong count.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch warehouses",
+      "Loop fetch stock",
+      "Filter under threshold",
+      "Fetch suppliers",
+      "Find min price",
+      "Fetch order",
+      "Count orders"
+    ],
+    "edges": [
+      [
+        "Fetch warehouses",
+        "Loop fetch stock"
+      ],
+      [
+        "Loop fetch stock",
+        "Filter under threshold"
+      ],
+      [
+        "Filter under threshold",
+        "Fetch suppliers"
+      ],
+      [
+        "Fetch suppliers",
+        "Find min price"
+      ],
+      [
+        "Find min price",
+        "Fetch order"
+      ],
+      [
+        "Fetch order",
+        "Count orders"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Min price supplier found",
+      "Order placed"
+    ],
+    "terminal_state": "Count written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "orders_placed.txt",
+        "pattern": "^1\\n?$"
+      }
+    ]
+  }
+}

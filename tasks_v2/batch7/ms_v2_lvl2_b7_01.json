@@ -1,0 +1,71 @@
+{
+  "task_id": "ms_v2_lvl2_b7_01",
+  "category": "multi_step_analysis",
+  "difficulty": 2,
+  "task_instruction": "Read 'dependencies.yaml' to find the 'core' component's repo name. Then read the 'repositories/' directory to find the README.md for that repo. Extract the build command (the entire line starting with '$ ') from the README and write it to 'build.sh' (without the '$ ').",
+  "initial_workspace_state": {
+    "files": {
+      "dependencies.yaml": "components:\n  ui: ui-repo\n  core: backend-api\n",
+      "repositories/backend-api/README.md": "# Backend\nTo build:\n$ make build-core\n",
+      "repositories/ui-repo/README.md": "# UI\n$ npm run build\n"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "build.sh contains 'make build-core'.",
+  "failure_criteria": "Wrong command, contains $. ",
+  "dependency_structure": {
+    "nodes": [
+      "Read YAML",
+      "Extract repo name",
+      "Read README",
+      "Extract command",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read YAML",
+        "Extract repo name"
+      ],
+      [
+        "Extract repo name",
+        "Read README"
+      ],
+      [
+        "Read README",
+        "Extract command"
+      ],
+      [
+        "Extract command",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Repo identified",
+      "Command extracted"
+    ],
+    "terminal_state": "Command written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "build.sh",
+        "pattern": "^make build-core\\n?$"
+      }
+    ]
+  }
+}

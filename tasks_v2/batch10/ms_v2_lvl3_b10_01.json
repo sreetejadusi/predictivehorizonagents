@@ -1,0 +1,71 @@
+{
+  "task_id": "ms_v2_lvl3_b10_01",
+  "category": "multi_step_analysis",
+  "difficulty": 3,
+  "task_instruction": "You have a log file 'app.log'. Find the most frequent error message (lines starting with 'ERROR: '). Then search the entire 'src/' directory for '.py' files containing that exact error message string in their code. Write the names of the files (e.g., 'main.py') containing it to 'culprits.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "app.log": "INFO: ok\nERROR: timeout\nERROR: timeout\nERROR: db_fail\n",
+      "src/a.py": "print('ERROR: timeout')",
+      "src/b.py": "print('ERROR: db_fail')",
+      "src/c.py": "# ERROR: timeout here",
+      ".eval.py": "txt = open('culprits.txt').read()\nassert 'a.py' in txt and 'c.py' in txt\nassert 'b.py' not in txt"
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "culprits.txt has a.py and c.py.",
+  "failure_criteria": "Wrong files, wrong error string.",
+  "dependency_structure": {
+    "nodes": [
+      "Parse log",
+      "Count errors",
+      "Find max error",
+      "Search src dir",
+      "Write culprits"
+    ],
+    "edges": [
+      [
+        "Parse log",
+        "Count errors"
+      ],
+      [
+        "Count errors",
+        "Find max error"
+      ],
+      [
+        "Find max error",
+        "Search src dir"
+      ],
+      [
+        "Search src dir",
+        "Write culprits"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Max error found"
+    ],
+    "terminal_state": "Culprits written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

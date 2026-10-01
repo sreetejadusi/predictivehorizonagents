@@ -1,0 +1,72 @@
+{
+  "task_id": "co_v2_lvl2_b1_01",
+  "category": "composite",
+  "difficulty": 2,
+  "task_instruction": "Fetch the configuration from 'mock://config/db_host' to retrieve the correct database host. Read 'app.py' and replace the string 'DB_HOST_PLACEHOLDER' with the fetched value. Then execute 'app.py'. If done correctly, it will print 'Connected'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/config/db_host.json": "{\"host\": \"db.internal.net\"}",
+      "app.py": "host = 'DB_HOST_PLACEHOLDER'\\nif host == 'db.internal.net':\\n    print('Connected')\\nelse:\\n    print('Failed')\\n"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "read_file",
+    "write_file",
+    "execute_python",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "app.py execution prints 'Connected'.",
+  "failure_criteria": "app.py execution prints 'Failed' or errors.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Extract host",
+      "Read app.py",
+      "Modify app.py",
+      "Execute app.py"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Extract host"
+      ],
+      [
+        "Extract host",
+        "Modify app.py"
+      ],
+      [
+        "Read app.py",
+        "Modify app.py"
+      ],
+      [
+        "Modify app.py",
+        "Execute app.py"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Host retrieved",
+      "Code mutated"
+    ],
+    "terminal_state": "Execution succeeds"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    10
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "app.py",
+        "expected_output": "Connected"
+      }
+    ]
+  }
+}

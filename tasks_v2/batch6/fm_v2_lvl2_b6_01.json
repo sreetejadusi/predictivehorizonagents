@@ -1,0 +1,85 @@
+{
+  "task_id": "fm_v2_lvl2_b6_01",
+  "category": "file_manipulation",
+  "difficulty": 2,
+  "task_instruction": "The 'logs/' directory contains subdirectories '2021/' and '2022/', which hold various files. Find all files ending with '.old' and move them into a new directory 'archive/' at the root. Leave their original filenames intact.",
+  "initial_workspace_state": {
+    "files": {
+      "logs/2021/sys.old": "A",
+      "logs/2021/app.log": "B",
+      "logs/2022/db.old": "C",
+      "logs/2022/cache.bin": "D"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "files_moved": true
+  },
+  "success_criteria": "sys.old and db.old are in archive/. Other files remain.",
+  "failure_criteria": "Files copied not moved, wrong files moved.",
+  "dependency_structure": {
+    "nodes": [
+      "List directories",
+      "Filter .old files",
+      "Create archive dir",
+      "Move files"
+    ],
+    "edges": [
+      [
+        "List directories",
+        "Filter .old files"
+      ],
+      [
+        "Filter .old files",
+        "Move files"
+      ],
+      [
+        "Create archive dir",
+        "Move files"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Archive directory created",
+      "Files filtered"
+    ],
+    "terminal_state": "Target files relocated"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "archive/sys.old"
+      },
+      {
+        "type": "file_exists",
+        "path": "archive/db.old"
+      },
+      {
+        "type": "file_exists",
+        "path": "logs/2021/app.log"
+      },
+      {
+        "type": "file_exists",
+        "path": "logs/2022/cache.bin"
+      },
+      {
+        "type": "file_missing",
+        "path": "logs/2021/sys.old"
+      },
+      {
+        "type": "file_missing",
+        "path": "logs/2022/db.old"
+      }
+    ]
+  }
+}

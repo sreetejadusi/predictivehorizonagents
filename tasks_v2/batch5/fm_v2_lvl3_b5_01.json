@@ -1,0 +1,81 @@
+{
+  "task_id": "fm_v2_lvl3_b5_01",
+  "category": "file_manipulation",
+  "difficulty": 3,
+  "task_instruction": "The 'uploads/' directory contains files like 'doc_2020_05.pdf' and 'img_2021_12.jpg'. Reorganize them into a hierarchical structure: 'uploads/<year>/<month>/<filename>'. For example, move 'doc_2020_05.pdf' to 'uploads/2020/05/doc_2020_05.pdf'.",
+  "initial_workspace_state": {
+    "files": {
+      "uploads/doc_2020_05.pdf": "doc",
+      "uploads/img_2021_12.jpg": "img",
+      "uploads/data_2020_05.csv": "csv",
+      "uploads/notes.txt": "skip"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "execute_command",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "files_reorganized": true
+  },
+  "success_criteria": "Files moved to YYYY/MM/ subdirectories based on their names. Unmatched files ignored.",
+  "failure_criteria": "Wrong paths, files copied instead of moved.",
+  "dependency_structure": {
+    "nodes": [
+      "List uploads",
+      "Parse year/month from filename",
+      "Create target directories",
+      "Move files"
+    ],
+    "edges": [
+      [
+        "List uploads",
+        "Parse year/month from filename"
+      ],
+      [
+        "Parse year/month from filename",
+        "Create target directories"
+      ],
+      [
+        "Create target directories",
+        "Move files"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Target folders exist for matched files"
+    ],
+    "terminal_state": "Files correctly relocated"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "uploads/2020/05/doc_2020_05.pdf"
+      },
+      {
+        "type": "file_exists",
+        "path": "uploads/2021/12/img_2021_12.jpg"
+      },
+      {
+        "type": "file_exists",
+        "path": "uploads/2020/05/data_2020_05.csv"
+      },
+      {
+        "type": "file_missing",
+        "path": "uploads/doc_2020_05.pdf"
+      },
+      {
+        "type": "file_exists",
+        "path": "uploads/notes.txt"
+      }
+    ]
+  }
+}

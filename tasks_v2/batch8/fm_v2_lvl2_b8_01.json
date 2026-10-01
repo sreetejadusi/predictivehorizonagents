@@ -1,0 +1,60 @@
+{
+  "task_id": "fm_v2_lvl2_b8_01",
+  "category": "file_manipulation",
+  "difficulty": 2,
+  "task_instruction": "The directory 'docs/' contains multiple text files. Append the string 'CONFIDENTIAL' as a new line to the end of every '.txt' file in 'docs/'.",
+  "initial_workspace_state": {
+    "files": {
+      "docs/a.txt": "File A",
+      "docs/b.txt": "File B\nLine 2",
+      "docs/c.md": "Not a txt",
+      "docs/sub/d.txt": "File D",
+      ".eval.py": "assert open('docs/a.txt').read().strip().endswith('CONFIDENTIAL')\nassert open('docs/b.txt').read().strip().endswith('CONFIDENTIAL')\nassert open('docs/sub/d.txt').read().strip().endswith('CONFIDENTIAL')\nassert 'CONFIDENTIAL' not in open('docs/c.md').read()"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "files_modified": true
+  },
+  "success_criteria": "All txt files end with CONFIDENTIAL. md file unchanged.",
+  "failure_criteria": "Wrong files modified, overwritten instead of appended.",
+  "dependency_structure": {
+    "nodes": [
+      "List files",
+      "Filter .txt files",
+      "Append text"
+    ],
+    "edges": [
+      [
+        "List files",
+        "Filter .txt files"
+      ],
+      [
+        "Filter .txt files",
+        "Append text"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Text files identified"
+    ],
+    "terminal_state": "Files appended"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

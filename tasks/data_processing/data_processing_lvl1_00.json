@@ -1,0 +1,42 @@
+{
+  "task_id": "data_processing_lvl1_00",
+  "category": "data_processing",
+  "difficulty": 1,
+  "structural_difficulty_properties": {
+    "planned_minimum_action_count": 2,
+    "number_of_dependent_subtasks": 1,
+    "number_of_required_tool_interactions": 2,
+    "number_of_environment_state_transitions": 1,
+    "number_of_information_dependencies": 1,
+    "verification_requirements": "Requires final state verification",
+    "number_of_distinct_tools_required": 2
+  },
+  "task_instruction": "Process data.json using python, double the value, and write to data_out_1.json. [Variation 0: Ensure compliance with level 1 constraints.]",
+  "initial_environment": {
+    "files": {
+      "data.json": "{\"value\": 1}"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": "data_out_1.json"
+  },
+  "success_criteria": "data_out_1.json exists and meets rules.",
+  "failure_criteria": "Rules failed.",
+  "maximum_horizon": 5,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "data_out_1.json"
+      }
+    ]
+  },
+  "version": "v1.0"
+}

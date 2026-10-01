@@ -1,0 +1,84 @@
+{
+  "task_id": "fm_v2_lvl3_b7_01",
+  "category": "file_manipulation",
+  "difficulty": 3,
+  "task_instruction": "The 'src/' directory contains multiple python files. Some contain the string '# TODO: DEPRECATED'. Find all such files, move them to a new 'deprecated/' directory at the root, and rename their extensions to '.old'.",
+  "initial_workspace_state": {
+    "files": {
+      "src/main.py": "print('active')",
+      "src/utils.py": "# TODO: DEPRECATED\nprint('old')",
+      "src/auth/login.py": "print('active')",
+      "src/auth/legacy.py": "import os\n# TODO: DEPRECATED\n"
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "files_moved": true
+  },
+  "success_criteria": "utils.old and legacy.old in deprecated/.",
+  "failure_criteria": "Wrong files moved, not renamed.",
+  "dependency_structure": {
+    "nodes": [
+      "Search content",
+      "Create directory",
+      "Move files",
+      "Rename files"
+    ],
+    "edges": [
+      [
+        "Search content",
+        "Create directory"
+      ],
+      [
+        "Create directory",
+        "Move files"
+      ],
+      [
+        "Move files",
+        "Rename files"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Target files identified",
+      "Directory created"
+    ],
+    "terminal_state": "Files moved and renamed"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "deprecated/utils.old"
+      },
+      {
+        "type": "file_exists",
+        "path": "deprecated/legacy.old"
+      },
+      {
+        "type": "file_exists",
+        "path": "src/main.py"
+      },
+      {
+        "type": "file_exists",
+        "path": "src/auth/login.py"
+      },
+      {
+        "type": "file_missing",
+        "path": "src/utils.py"
+      },
+      {
+        "type": "file_missing",
+        "path": "src/auth/legacy.py"
+      }
+    ]
+  }
+}

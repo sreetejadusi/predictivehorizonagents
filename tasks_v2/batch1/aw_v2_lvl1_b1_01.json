@@ -1,0 +1,57 @@
+{
+  "task_id": "aw_v2_lvl1_b1_01",
+  "category": "api_workflows",
+  "difficulty": 1,
+  "task_instruction": "Fetch data from the endpoint 'mock://weather/current'. Extract the 'temperature' field and save it to 'temp.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/weather/current.json": "{\"status\": \"ok\", \"temperature\": 72, \"humidity\": 40}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "temp.txt contains '72'.",
+  "failure_criteria": "File missing or incorrect content.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Parse JSON",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Parse JSON"
+      ],
+      [
+        "Parse JSON",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Data fetched"
+    ],
+    "terminal_state": "File written"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "temp.txt",
+        "pattern": "^72$"
+      }
+    ]
+  }
+}

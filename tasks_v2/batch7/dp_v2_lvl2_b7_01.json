@@ -1,0 +1,58 @@
+{
+  "task_id": "dp_v2_lvl2_b7_01",
+  "category": "data_processing",
+  "difficulty": 2,
+  "task_instruction": "Write a python script 'summarize.py' that reads 'sales.json' (array of objects with 'region' and 'amount'), computes the total sales per region, and writes it to 'summary.json' as a dictionary. The evaluator will test your script with hidden data.",
+  "initial_workspace_state": {
+    "files": {
+      "sales.json": "[{\"region\": \"US\", \"amount\": 100}, {\"region\": \"EU\", \"amount\": 50}, {\"region\": \"US\", \"amount\": 25}]",
+      ".eval.py": "import subprocess, json\nsubprocess.run(['python3', 'summarize.py'], check=True)\nassert json.load(open('summary.json')) == {'US': 125, 'EU': 50}\nwith open('sales.json', 'w') as f: f.write('[{\"region\": \"UK\", \"amount\": 10}]')\nsubprocess.run(['python3', 'summarize.py'], check=True)\nassert json.load(open('summary.json')) == {'UK': 10}"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_written": true
+  },
+  "success_criteria": "summary.json has correct sums.",
+  "failure_criteria": "Script fails, zero-shot answer.",
+  "dependency_structure": {
+    "nodes": [
+      "Read instruction",
+      "Write summarize.py",
+      "Test script"
+    ],
+    "edges": [
+      [
+        "Read instruction",
+        "Write summarize.py"
+      ],
+      [
+        "Write summarize.py",
+        "Test script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Script written"
+    ],
+    "terminal_state": "Script passes hidden test"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

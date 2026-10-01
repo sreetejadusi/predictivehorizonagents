@@ -1,0 +1,80 @@
+{
+  "task_id": "ms_v2_lvl4_b9_01",
+  "category": "multi_step_analysis",
+  "difficulty": 4,
+  "task_instruction": "You are investigating a security breach. 'auth.log' shows failed SSH attempts. 'web.log' shows HTTP requests. 'users.json' contains a dictionary mapping IPs to emails. Find the IP address that had >2 failed SSH attempts AND made a successful HTTP POST request to '/login'. Then, use 'users.json' to find the email associated with that IP, and write it to 'compromised.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "auth.log": "Failed password for 10.0.0.1\nFailed password for 10.0.0.1\nFailed password for 10.0.0.1\nFailed password for 10.0.0.2\nFailed password for 10.0.0.2\nFailed password for 10.0.0.2\n",
+      "web.log": "10.0.0.1 GET / 200\n10.0.0.2 POST /login 200\n10.0.0.3 POST /login 200\n",
+      "users.json": "{\"10.0.0.1\": \"alice@e\", \"10.0.0.2\": \"bob@e\", \"10.0.0.3\": \"charlie@e\"}"
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "compromised.txt contains bob@e.",
+  "failure_criteria": "Wrong email, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Parse auth log",
+      "Filter IPs by failure threshold",
+      "Parse web log",
+      "Filter IPs by POST /login",
+      "Intersect IPs",
+      "Lookup email",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Parse auth log",
+        "Filter IPs by failure threshold"
+      ],
+      [
+        "Parse web log",
+        "Filter IPs by POST /login"
+      ],
+      [
+        "Filter IPs by failure threshold",
+        "Intersect IPs"
+      ],
+      [
+        "Filter IPs by POST /login",
+        "Intersect IPs"
+      ],
+      [
+        "Intersect IPs",
+        "Lookup email"
+      ],
+      [
+        "Lookup email",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "IPs intersected"
+    ],
+    "terminal_state": "Email written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "compromised.txt",
+        "pattern": "^bob@e\\n?$"
+      }
+    ]
+  }
+}

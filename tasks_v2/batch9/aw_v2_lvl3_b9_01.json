@@ -1,0 +1,84 @@
+{
+  "task_id": "aw_v2_lvl3_b9_01",
+  "category": "api_workflows",
+  "difficulty": 3,
+  "task_instruction": "Fetch 'mock://ecommerce/orders' to get a list of pending order IDs. For each order, fetch 'mock://ecommerce/orders/{id}' to see the required item ID. Then fetch 'mock://ecommerce/inventory/{item}' to check 'stock_count'. If stock is > 0, fetch 'mock://ecommerce/orders/{id}/fulfill'. Write the number of fulfilled orders to 'fulfilled.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/ecommerce/orders.json": "[\"o1\", \"o2\"]",
+      ".mock_api/ecommerce/orders/o1.json": "{\"item\": \"itemA\"}",
+      ".mock_api/ecommerce/orders/o2.json": "{\"item\": \"itemB\"}",
+      ".mock_api/ecommerce/inventory/itemA.json": "{\"stock_count\": 0}",
+      ".mock_api/ecommerce/inventory/itemB.json": "{\"stock_count\": 5}",
+      ".mock_api/ecommerce/orders/o2/fulfill.json": "{\"status\": \"ok\"}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_command",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "fulfilled.txt contains 1.",
+  "failure_criteria": "Wrong count.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch orders",
+      "Loop fetch order details",
+      "Loop fetch inventory",
+      "Check stock condition",
+      "Loop fetch fulfill",
+      "Count fulfillments",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch orders",
+        "Loop fetch order details"
+      ],
+      [
+        "Loop fetch order details",
+        "Loop fetch inventory"
+      ],
+      [
+        "Loop fetch inventory",
+        "Check stock condition"
+      ],
+      [
+        "Check stock condition",
+        "Loop fetch fulfill"
+      ],
+      [
+        "Loop fetch fulfill",
+        "Count fulfillments"
+      ],
+      [
+        "Count fulfillments",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Stock evaluated",
+      "Fulfillments triggered"
+    ],
+    "terminal_state": "Count written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "fulfilled.txt",
+        "pattern": "^1\\n?$"
+      }
+    ]
+  }
+}

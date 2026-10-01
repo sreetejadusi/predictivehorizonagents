@@ -1,0 +1,69 @@
+{
+  "task_id": "dp_v2_lvl2_b5_01",
+  "category": "data_processing",
+  "difficulty": 2,
+  "task_instruction": "Read 'prices.json' (mapping item to price) and 'quantities.csv' (item,quantity). Merge the data for each item, calculate the total value (price * quantity) of all items combined. Output the single float value to 'total_value.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "prices.json": "{\"apple\": 1.5, \"banana\": 0.5, \"orange\": 2.0}",
+      "quantities.csv": "item,quantity\napple,10\nbanana,20\norange,5\n"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "total_value.txt contains 35.0.",
+  "failure_criteria": "Missing file, wrong math.",
+  "dependency_structure": {
+    "nodes": [
+      "Read prices JSON",
+      "Read quantities CSV",
+      "Merge data on item",
+      "Sum total value",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read prices JSON",
+        "Merge data on item"
+      ],
+      [
+        "Read quantities CSV",
+        "Merge data on item"
+      ],
+      [
+        "Merge data on item",
+        "Sum total value"
+      ],
+      [
+        "Sum total value",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Data merged"
+    ],
+    "terminal_state": "Total written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "total_value.txt",
+        "pattern": "^35(\\.0)?$"
+      }
+    ]
+  }
+}

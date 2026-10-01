@@ -1,0 +1,69 @@
+{
+  "task_id": "ms_v2_lvl1_b10_01",
+  "category": "multi_step_analysis",
+  "difficulty": 1,
+  "task_instruction": "Read 'README.md'. It mentions a server port (e.g., 'runs on port 8080'). Extract this port number. Then read 'server.xml' and replace the string 'PORT_PLACEHOLDER' with this port number in-place.",
+  "initial_workspace_state": {
+    "files": {
+      "README.md": "Welcome!\nOur server runs on port 9090.\nEnjoy.",
+      "server.xml": "<config>\n  <port>PORT_PLACEHOLDER</port>\n</config>\n"
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_modified": true
+  },
+  "success_criteria": "server.xml has correct port.",
+  "failure_criteria": "Wrong port, placeholder remains.",
+  "dependency_structure": {
+    "nodes": [
+      "Read MD",
+      "Extract port",
+      "Read XML",
+      "Replace placeholder",
+      "Write XML"
+    ],
+    "edges": [
+      [
+        "Read MD",
+        "Extract port"
+      ],
+      [
+        "Extract port",
+        "Read XML"
+      ],
+      [
+        "Read XML",
+        "Replace placeholder"
+      ],
+      [
+        "Replace placeholder",
+        "Write XML"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Port extracted"
+    ],
+    "terminal_state": "File overwritten"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "server.xml",
+        "pattern": ".*9090.*"
+      }
+    ]
+  }
+}

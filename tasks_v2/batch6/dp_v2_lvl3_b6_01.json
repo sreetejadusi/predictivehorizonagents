@@ -1,0 +1,59 @@
+{
+  "task_id": "dp_v2_lvl3_b6_01",
+  "category": "data_processing",
+  "difficulty": 3,
+  "task_instruction": "Write a python script 'merge_sort.py' that reads two files: 'listA.txt' and 'listB.txt' (each containing newline-separated integers). Merge them into a single list, sort it in ascending order, and write the newline-separated integers to 'merged.txt'. The script will be tested against hidden data.",
+  "initial_workspace_state": {
+    "files": {
+      "listA.txt": "5\n1\n3\n",
+      "listB.txt": "2\n4\n",
+      ".eval.py": "import subprocess\nsubprocess.run(['python3', 'merge_sort.py'], check=True)\nassert open('merged.txt').read() == '1\\n2\\n3\\n4\\n5\\n'\nwith open('listA.txt', 'w') as f: f.write('10\\n')\nsubprocess.run(['python3', 'merge_sort.py'], check=True)\nassert open('merged.txt').read() == '2\\n4\\n10\\n'"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_written": true
+  },
+  "success_criteria": "merged.txt contains 1 to 5.",
+  "failure_criteria": "Script fails, wrong order.",
+  "dependency_structure": {
+    "nodes": [
+      "Read instruction",
+      "Write merge_sort.py",
+      "Test script"
+    ],
+    "edges": [
+      [
+        "Read instruction",
+        "Write merge_sort.py"
+      ],
+      [
+        "Write merge_sort.py",
+        "Test script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Script written"
+    ],
+    "terminal_state": "Script passes hidden test"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "task_id": "pd_v2_lvl3_b5_01",
+  "category": "programming_debugging",
+  "difficulty": 3,
+  "task_instruction": "The script 'data_cleaner.py' uses a list comprehension that throws a ValueError when trying to cast 'N/A' strings to float. Modify the list comprehension to silently drop/skip any string that cannot be cast to float, WITHOUT changing it into a regular for-loop. The script must output the cleaned list of floats.",
+  "initial_workspace_state": {
+    "files": {
+      "data_cleaner.py": "data = ['1.5', '2.0', 'N/A', '3.5', 'invalid']\ncleaned = [float(x) for x in data]\nprint(cleaned)\n",
+      ".eval.py": "import ast\ntree = ast.parse(open('data_cleaner.py').read())\nassert any(isinstance(n, ast.ListComp) for n in ast.walk(tree)), 'Must use List Comprehension'"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Code uses list comprehension, outputs [1.5, 2.0, 3.5].",
+  "failure_criteria": "Crashes, uses for-loop instead of comprehension.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify casting error",
+      "Implement safe cast function or inline filter",
+      "Maintain list comprehension",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify casting error"
+      ],
+      [
+        "Identify casting error",
+        "Implement safe cast function or inline filter"
+      ],
+      [
+        "Implement safe cast function or inline filter",
+        "Maintain list comprehension"
+      ],
+      [
+        "Maintain list comprehension",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "List comprehension preserved"
+    ],
+    "terminal_state": "Filtered data printed"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    10
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "data_cleaner.py",
+        "expected_output": "[1.5, 2.0, 3.5]"
+      },
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "task_id": "dp_v2_lvl4_b9_01",
+  "category": "data_processing",
+  "difficulty": 4,
+  "task_instruction": "Write a python script 'critical.py' that reads 'network.json' (a dict mapping node ID to a list of connected node IDs). Identify all 'critical' nodes (articulation points) that, if removed, increase the number of disconnected components in the graph. Write their IDs as a comma-separated list to 'critical_nodes.txt'. The script will be evaluated with hidden graphs.",
+  "initial_workspace_state": {
+    "files": {
+      "network.json": "{\"A\": [\"B\", \"C\"], \"B\": [\"A\", \"C\", \"D\"], \"C\": [\"A\", \"B\"], \"D\": [\"B\", \"E\"], \"E\": [\"D\"]}",
+      ".eval.py": "\nimport subprocess, json\nsubprocess.run(['python3', 'critical.py'], check=True)\nout = set(open('critical_nodes.txt').read().strip().split(','))\nassert out == {'B', 'D'}\n\nhidden = {'1': ['2'], '2': ['1', '3'], '3': ['2']}\nwith open('network.json', 'w') as f: json.dump(hidden, f)\nsubprocess.run(['python3', 'critical.py'], check=True)\nout = set(open('critical_nodes.txt').read().strip().split(','))\nassert out == {'2'}\n"
+    }
+  },
+  "required_tools": [
+    "execute_python",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_written": true
+  },
+  "success_criteria": "critical_nodes.txt contains D,B (or B,D).",
+  "failure_criteria": "Wrong nodes, script fails.",
+  "dependency_structure": {
+    "nodes": [
+      "Read instruction",
+      "Write algorithm",
+      "Test on graph",
+      "Write output file"
+    ],
+    "edges": [
+      [
+        "Read instruction",
+        "Write algorithm"
+      ],
+      [
+        "Write algorithm",
+        "Test on graph"
+      ],
+      [
+        "Test on graph",
+        "Write output file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Algorithm written"
+    ],
+    "terminal_state": "Script passes hidden tests"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

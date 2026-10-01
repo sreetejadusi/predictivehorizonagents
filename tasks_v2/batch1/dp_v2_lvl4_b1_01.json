@@ -1,0 +1,87 @@
+{
+  "task_id": "dp_v2_lvl4_b1_01",
+  "category": "data_processing",
+  "difficulty": 4,
+  "task_instruction": "Parse 'server_logs.txt' to extract IP addresses that experienced a 'FAILURE'. Count failures per IP. Cross-reference IPs with >1 failure against 'known_ips.json' to determine their 'department'. Output 'abuse_report.json' mapping department names to their total aggregated failure count.",
+  "initial_workspace_state": {
+    "files": {
+      "server_logs.txt": "10.0.0.1 SUCCESS\\n10.0.0.2 FAILURE\\n10.0.0.1 FAILURE\\n10.0.0.2 FAILURE\\n10.0.0.3 FAILURE\\n10.0.0.3 FAILURE\\n",
+      "known_ips.json": "{\"10.0.0.1\": \"HR\", \"10.0.0.2\": \"Eng\", \"10.0.0.3\": \"Eng\"}"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "json_output": true
+  },
+  "success_criteria": "abuse_report.json contains {'Eng': 4}. HR is omitted since IP 10.0.0.1 only had 1 failure.",
+  "failure_criteria": "Incorrect aggregation or missing data.",
+  "dependency_structure": {
+    "nodes": [
+      "Read logs",
+      "Extract failures",
+      "Count per IP",
+      "Filter >1",
+      "Read known_ips",
+      "Map to dept",
+      "Aggregate by dept",
+      "Write JSON"
+    ],
+    "edges": [
+      [
+        "Read logs",
+        "Extract failures"
+      ],
+      [
+        "Extract failures",
+        "Count per IP"
+      ],
+      [
+        "Count per IP",
+        "Filter >1"
+      ],
+      [
+        "Read known_ips",
+        "Map to dept"
+      ],
+      [
+        "Filter >1",
+        "Map to dept"
+      ],
+      [
+        "Map to dept",
+        "Aggregate by dept"
+      ],
+      [
+        "Aggregate by dept",
+        "Write JSON"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Failure counts map",
+      "IP to Dept mapping"
+    ],
+    "terminal_state": "Aggregated JSON written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "json_equals",
+        "path": "abuse_report.json",
+        "expected": {
+          "Eng": 4
+        }
+      }
+    ]
+  }
+}

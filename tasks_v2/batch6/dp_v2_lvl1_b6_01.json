@@ -1,0 +1,58 @@
+{
+  "task_id": "dp_v2_lvl1_b6_01",
+  "category": "data_processing",
+  "difficulty": 1,
+  "task_instruction": "Write a python script 'convert.py' that reads 'temperatures.json' (an array of floats in Fahrenheit) and outputs a new JSON file 'celsius.json' containing the array converted to Celsius. The evaluator will test your script with hidden data.",
+  "initial_workspace_state": {
+    "files": {
+      "temperatures.json": "[32.0, 212.0]",
+      ".eval.py": "import subprocess, json\nsubprocess.run(['python3', 'convert.py'], check=True)\nwith open('celsius.json') as f: assert json.load(f) == [0.0, 100.0]\nwith open('temperatures.json', 'w') as f: f.write('[50.0]')\nsubprocess.run(['python3', 'convert.py'], check=True)\nwith open('celsius.json') as f: assert json.load(f) == [10.0]"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_written": true
+  },
+  "success_criteria": "celsius.json contains correct conversions.",
+  "failure_criteria": "Script fails, wrong math.",
+  "dependency_structure": {
+    "nodes": [
+      "Read instruction",
+      "Write convert.py",
+      "Test script"
+    ],
+    "edges": [
+      [
+        "Read instruction",
+        "Write convert.py"
+      ],
+      [
+        "Write convert.py",
+        "Test script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Script written"
+    ],
+    "terminal_state": "Script passes hidden test"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "task_id": "co_v2_lvl4_b1_01",
+  "category": "composite",
+  "difficulty": 4,
+  "task_instruction": "Fetch 'mock://alerts/active' to retrieve the current active alert. Extract the 'server_id'. Look in the 'logs' directory for the log corresponding to that server_id, and identify the exact Python Exception type it threw (e.g. ValueError, KeyError). The source code that threw this is in 'src/process.py'. Modify 'src/process.py' to wrap the failing code in a try/except block catching that specific exception, and print 'Handled'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/alerts/active.json": "{\"alert_id\": 99, \"server_id\": \"srv_01\"}",
+      "logs/srv_01.log": "Traceback:\\n  File 'process.py', line 2\\nZeroDivisionError: division by zero",
+      "logs/srv_02.log": "MemoryError",
+      "src/process.py": "def run():\\n    x = 1 / 0\\n\\nrun()\\n"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "read_file",
+    "write_file",
+    "list_directory",
+    "execute_python",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "process.py prints 'Handled' instead of throwing an exception.",
+  "failure_criteria": "Script crashes, catches wrong exception, or prints wrong text.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Extract server_id",
+      "Read log",
+      "Identify exception",
+      "Read source",
+      "Modify source",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Extract server_id"
+      ],
+      [
+        "Extract server_id",
+        "Read log"
+      ],
+      [
+        "Read log",
+        "Identify exception"
+      ],
+      [
+        "Identify exception",
+        "Modify source"
+      ],
+      [
+        "Read source",
+        "Modify source"
+      ],
+      [
+        "Modify source",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Exception identified",
+      "Code mutated"
+    ],
+    "terminal_state": "Script executes and prints Handled"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    15
+  ],
+  "maximum_horizon": 25,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "src/process.py",
+        "expected_output": "Handled"
+      }
+    ]
+  }
+}

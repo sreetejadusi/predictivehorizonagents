@@ -1,0 +1,83 @@
+{
+  "task_id": "fm_v2_lvl4_b2_01",
+  "category": "file_manipulation",
+  "difficulty": 4,
+  "task_instruction": "Analyze the 'src' directory tree. Identify all Python files whose name starts with 'test_' but which do NOT contain the string 'import pytest'. Create a tar.gz archive containing ONLY these specific files, preserving their relative directory structure inside 'src'. Name the archive 'needs_pytest.tar.gz' and place it at the workspace root.",
+  "initial_workspace_state": {
+    "files": {
+      "src/main.py": "def add(a, b): return a+b",
+      "src/tests/test_main.py": "import pytest\n",
+      "src/tests/test_utils.py": "import unittest\n",
+      "src/legacy/test_old.py": "def test_old(): pass",
+      "src/legacy/utils.py": "pass",
+      ".check_tar.py": "import tarfile\nwith tarfile.open('needs_pytest.tar.gz', 'r:gz') as t:\n    names = sorted(t.getnames())\n    for n in names:\n        print(n)"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "execute_command",
+    "read_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "archive_created": true
+  },
+  "success_criteria": "needs_pytest.tar.gz exists and contains exactly src/tests/test_utils.py and src/legacy/test_old.py.",
+  "failure_criteria": "Missing archive, wrong files included.",
+  "dependency_structure": {
+    "nodes": [
+      "Walk src dir",
+      "Filter 'test_' files",
+      "Read files",
+      "Filter missing 'import pytest'",
+      "Construct tar command",
+      "Execute compression"
+    ],
+    "edges": [
+      [
+        "Walk src dir",
+        "Filter 'test_' files"
+      ],
+      [
+        "Filter 'test_' files",
+        "Read files"
+      ],
+      [
+        "Read files",
+        "Filter missing 'import pytest'"
+      ],
+      [
+        "Filter missing 'import pytest'",
+        "Construct tar command"
+      ],
+      [
+        "Construct tar command",
+        "Execute compression"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Identified legacy test files"
+    ],
+    "terminal_state": "Archive generated"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    15
+  ],
+  "maximum_horizon": 25,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "needs_pytest.tar.gz"
+      },
+      {
+        "type": "python_execution_output_matches",
+        "path": ".check_tar.py",
+        "expected_output": "src/legacy/test_old.py\nsrc/tests/test_utils.py"
+      }
+    ]
+  }
+}

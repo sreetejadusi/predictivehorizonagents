@@ -1,0 +1,78 @@
+{
+  "task_id": "co_v2_lvl3_b2_01",
+  "category": "composite",
+  "difficulty": 3,
+  "task_instruction": "Fetch 'mock://tickets/unassigned'. Identify the ticket with the highest integer 'priority'. Read 'teams.json' to find the team handling that ticket's 'category'. Modify the python script 'assigner.py' to change the 'target_team' variable to this team, and run it. The script must complete successfully.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/tickets/unassigned.json": "[{\"id\": 1, \"priority\": 10, \"category\": \"billing\"}, {\"id\": 2, \"priority\": 99, \"category\": \"network\"}]",
+      "teams.json": "{\"billing\": \"Finance\", \"network\": \"Infra\"}",
+      "assigner.py": "target_team = 'NONE'\nif target_team == 'Infra':\n    print('Assigned!')\nelse:\n    raise ValueError('Wrong team')"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "assigner.py prints 'Assigned!' without crashing.",
+  "failure_criteria": "Script crashes due to wrong team.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch tickets",
+      "Sort by priority",
+      "Read teams.json",
+      "Map category to team",
+      "Modify assigner.py",
+      "Execute assigner"
+    ],
+    "edges": [
+      [
+        "Fetch tickets",
+        "Sort by priority"
+      ],
+      [
+        "Sort by priority",
+        "Map category to team"
+      ],
+      [
+        "Read teams.json",
+        "Map category to team"
+      ],
+      [
+        "Map category to team",
+        "Modify assigner.py"
+      ],
+      [
+        "Modify assigner.py",
+        "Execute assigner"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Highest priority category found",
+      "Team mapped",
+      "Code modified"
+    ],
+    "terminal_state": "Execution succeeds"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "assigner.py",
+        "expected_output": "Assigned!\n"
+      }
+    ]
+  }
+}

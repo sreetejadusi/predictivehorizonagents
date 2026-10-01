@@ -1,0 +1,63 @@
+{
+  "task_id": "pd_v2_lvl1_b1_01",
+  "category": "programming_debugging",
+  "difficulty": 1,
+  "task_instruction": "The python script 'greet.py' takes a name as a command-line argument and prints 'Hello, <name>'. However, it crashes if no argument is provided. Fix the script so it defaults to printing 'Hello, Guest' when no argument is provided.",
+  "initial_workspace_state": {
+    "files": {
+      "greet.py": "import sys\\nprint(f'Hello, {sys.argv[1]}')\\n"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Running greet.py without arguments prints 'Hello, Guest'.",
+  "failure_criteria": "Script crashes or prints wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify IndexError risk",
+      "Add fallback logic",
+      "Test script"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify IndexError risk"
+      ],
+      [
+        "Identify IndexError risk",
+        "Add fallback logic"
+      ],
+      [
+        "Add fallback logic",
+        "Test script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Code modified"
+    ],
+    "terminal_state": "Script executes without arguments successfully"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "greet.py",
+        "expected_output": "Hello, Guest"
+      }
+    ]
+  }
+}

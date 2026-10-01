@@ -1,0 +1,68 @@
+{
+  "task_id": "pd_v2_lvl4_b8_01",
+  "category": "programming_debugging",
+  "difficulty": 4,
+  "task_instruction": "The script 'tree_search.py' implements a recursive DFS to find a target value in a graph. However, it fails on cyclical graphs, causing a RecursionError. Modify the 'dfs' function to keep track of visited nodes and return False if a cycle prevents finding the target, or True if found.",
+  "initial_workspace_state": {
+    "files": {
+      "tree_search.py": "def dfs(node, target):\n    if node['val'] == target: return True\n    for child in node.get('children', []):\n        if dfs(child, target): return True\n    return False\n",
+      ".eval.py": "import sys\nsys.path.append('.')\nfrom tree_search import dfs\na={'val': 1}\nb={'val': 2}\nc={'val': 3}\na['children']=[b]\nb['children']=[c, a]\nassert dfs(a, 3) == True\nassert dfs(a, 4) == False"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Handles cycles without RecursionError.",
+  "failure_criteria": "Still hangs/crashes.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify cycle vulnerability",
+      "Add visited set",
+      "Pass visited down",
+      "Test logic"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify cycle vulnerability"
+      ],
+      [
+        "Identify cycle vulnerability",
+        "Add visited set"
+      ],
+      [
+        "Add visited set",
+        "Pass visited down"
+      ],
+      [
+        "Pass visited down",
+        "Test logic"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Cycle tracking added"
+    ],
+    "terminal_state": "Execution successful"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

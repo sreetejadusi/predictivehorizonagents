@@ -1,0 +1,64 @@
+{
+  "task_id": "pd_v2_lvl2_b2_01",
+  "category": "programming_debugging",
+  "difficulty": 2,
+  "task_instruction": "The script 'parser.py' extracts email addresses using a regex, but its current regex `\\w+@\\w+\\.com` fails to capture emails with subdomains (like `user@mail.corp.com`). Fix the regex in `parser.py` so it works for all emails in `emails.txt`. It must print exactly the matched emails line by line.",
+  "initial_workspace_state": {
+    "files": {
+      "emails.txt": "john@test.com\\njane@mail.corp.com\\ninvalid-email",
+      "parser.py": "import re\nwith open('emails.txt') as f:\n    for line in f:\n        m = re.search(r'\\w+@\\w+\\.com', line)\n        if m: print(m.group(0))"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Running parser.py outputs both valid emails.",
+  "failure_criteria": "Script crashes, fails to match subdomain, or matches invalid.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify regex limitation",
+      "Update regex",
+      "Test script"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify regex limitation"
+      ],
+      [
+        "Identify regex limitation",
+        "Update regex"
+      ],
+      [
+        "Update regex",
+        "Test script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Regex modified"
+    ],
+    "terminal_state": "Script outputs correct emails"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "parser.py",
+        "expected_output": "john@test.com\\njane@mail.corp.com\\n"
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "task_id": "co_v2_lvl2_b3_01",
+  "category": "composite",
+  "difficulty": 2,
+  "task_instruction": "Fetch 'mock://system/feature_flags'. It returns a JSON object. Read the local 'config.json'. Update the 'flags' key in 'config.json' to exactly match the JSON object fetched from the API. Write the updated 'config.json' back to disk.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/system/feature_flags.json": "{\"beta_ui\": true, \"fast_mode\": false}",
+      "config.json": "{\"version\": 1, \"flags\": {\"beta_ui\": false}}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_modified": true
+  },
+  "success_criteria": "config.json has the updated flags and maintains other keys.",
+  "failure_criteria": "Wrong flags, missing version key.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch flags",
+      "Read config",
+      "Merge JSON",
+      "Write config"
+    ],
+    "edges": [
+      [
+        "Fetch flags",
+        "Merge JSON"
+      ],
+      [
+        "Read config",
+        "Merge JSON"
+      ],
+      [
+        "Merge JSON",
+        "Write config"
+      ]
+    ],
+    "required_intermediate_states": [
+      "JSON merged"
+    ],
+    "terminal_state": "Config written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "json_equals",
+        "path": "config.json",
+        "expected": {
+          "version": 1,
+          "flags": {
+            "beta_ui": true,
+            "fast_mode": false
+          }
+        }
+      }
+    ]
+  }
+}

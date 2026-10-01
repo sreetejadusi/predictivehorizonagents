@@ -1,0 +1,80 @@
+{
+  "task_id": "fm_v2_lvl2_b10_01",
+  "category": "file_manipulation",
+  "difficulty": 2,
+  "task_instruction": "The directory 'images/' contains several PNG files. Read 'config.json' to find the 'prefix' string. Rename all '.png' files in 'images/' to start with that prefix (e.g., if prefix is 'v1_', 'logo.png' becomes 'v1_logo.png').",
+  "initial_workspace_state": {
+    "files": {
+      "config.json": "{\"prefix\": \"release_\", \"active\": true}",
+      "images/bg.png": "A",
+      "images/icon.png": "B",
+      "images/readme.txt": "C"
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "read_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "files_renamed": true
+  },
+  "success_criteria": "PNGs renamed correctly, txt ignored.",
+  "failure_criteria": "Wrong names, non-PNGs modified.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSON",
+      "Extract prefix",
+      "List PNGs",
+      "Rename files"
+    ],
+    "edges": [
+      [
+        "Read JSON",
+        "Extract prefix"
+      ],
+      [
+        "Extract prefix",
+        "Rename files"
+      ],
+      [
+        "List PNGs",
+        "Rename files"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Prefix extracted"
+    ],
+    "terminal_state": "Files renamed"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "images/release_bg.png"
+      },
+      {
+        "type": "file_exists",
+        "path": "images/release_icon.png"
+      },
+      {
+        "type": "file_missing",
+        "path": "images/bg.png"
+      },
+      {
+        "type": "file_exists",
+        "path": "images/readme.txt"
+      },
+      {
+        "type": "file_missing",
+        "path": "images/release_readme.txt"
+      }
+    ]
+  }
+}

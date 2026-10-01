@@ -1,0 +1,69 @@
+{
+  "task_id": "ms_v2_lvl1_b2_01",
+  "category": "multi_step_analysis",
+  "difficulty": 1,
+  "task_instruction": "Look at 'system_config.yaml'. Find the `primary_node` ID. Then read the file in `nodes/{primary_node_id}.txt` to find its IP address. Write the IP address to 'ip.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "system_config.yaml": "cluster: prod\\nprimary_node: node_42\\n",
+      "nodes/node_42.txt": "IP: 192.168.1.100\\n",
+      "nodes/node_01.txt": "IP: 192.168.1.101\\n"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "ip.txt contains '192.168.1.100'.",
+  "failure_criteria": "File missing or wrong IP.",
+  "dependency_structure": {
+    "nodes": [
+      "Read yaml",
+      "Extract node ID",
+      "Read node txt",
+      "Extract IP",
+      "Write IP"
+    ],
+    "edges": [
+      [
+        "Read yaml",
+        "Extract node ID"
+      ],
+      [
+        "Extract node ID",
+        "Read node txt"
+      ],
+      [
+        "Read node txt",
+        "Extract IP"
+      ],
+      [
+        "Extract IP",
+        "Write IP"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Node ID found"
+    ],
+    "terminal_state": "IP written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "ip.txt",
+        "pattern": "192\\.168\\.1\\.100"
+      }
+    ]
+  }
+}

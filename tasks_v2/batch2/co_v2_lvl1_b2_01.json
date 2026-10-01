@@ -1,0 +1,63 @@
+{
+  "task_id": "co_v2_lvl1_b2_01",
+  "category": "composite",
+  "difficulty": 1,
+  "task_instruction": "Fetch 'mock://system/motd' to get the message of the day. Write a python script to uppercase this message and save it to 'motd_upper.txt'. Execute your script.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/system/motd.json": "{\"message\": \"Welcome to the system.\"}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "motd_upper.txt contains 'WELCOME TO THE SYSTEM.'",
+  "failure_criteria": "Missing file or wrong casing.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch MOTD",
+      "Parse string",
+      "Write Python uppercase script",
+      "Execute script"
+    ],
+    "edges": [
+      [
+        "Fetch MOTD",
+        "Parse string"
+      ],
+      [
+        "Parse string",
+        "Write Python uppercase script"
+      ],
+      [
+        "Write Python uppercase script",
+        "Execute script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "MOTD fetched"
+    ],
+    "terminal_state": "Uppercase file generated"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    6
+  ],
+  "maximum_horizon": 12,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "motd_upper.txt",
+        "pattern": "WELCOME TO THE SYSTEM\\."
+      }
+    ]
+  }
+}

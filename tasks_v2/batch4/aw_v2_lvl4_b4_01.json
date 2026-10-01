@@ -1,0 +1,92 @@
+{
+  "task_id": "aw_v2_lvl4_b4_01",
+  "category": "api_workflows",
+  "difficulty": 4,
+  "task_instruction": "Fetch 'mock://workflow/start' which returns a list of step URLs. For each step URL, fetch it. If it returns '{\"status\": \"waiting\", \"retry_after\": URL}', follow the retry URL. Repeat this until it returns '{\"status\": \"done\", \"result\": integer}'. Sum the 'result' values of all steps. Output the total integer to 'total.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/workflow/start.json": "{\"steps\": [\"mock://steps/1a\", \"mock://steps/2a\"]}",
+      ".mock_api/steps/1a.json": "{\"status\": \"waiting\", \"retry_after\": \"mock://steps/1b\"}",
+      ".mock_api/steps/1b.json": "{\"status\": \"done\", \"result\": 10}",
+      ".mock_api/steps/2a.json": "{\"status\": \"waiting\", \"retry_after\": \"mock://steps/2b\"}",
+      ".mock_api/steps/2b.json": "{\"status\": \"waiting\", \"retry_after\": \"mock://steps/2c\"}",
+      ".mock_api/steps/2c.json": "{\"status\": \"done\", \"result\": 20}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "total.txt contains 30.",
+  "failure_criteria": "Wrong total, didn't follow retries.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch start API",
+      "Extract step URLs",
+      "Fetch step API",
+      "Check status",
+      "Extract retry URL",
+      "Extract result",
+      "Aggregate results",
+      "Write total"
+    ],
+    "edges": [
+      [
+        "Fetch start API",
+        "Extract step URLs"
+      ],
+      [
+        "Extract step URLs",
+        "Fetch step API"
+      ],
+      [
+        "Fetch step API",
+        "Check status"
+      ],
+      [
+        "Check status",
+        "Extract retry URL"
+      ],
+      [
+        "Check status",
+        "Extract result"
+      ],
+      [
+        "Extract retry URL",
+        "Fetch step API"
+      ],
+      [
+        "Extract result",
+        "Aggregate results"
+      ],
+      [
+        "Aggregate results",
+        "Write total"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Retry loops completed"
+    ],
+    "terminal_state": "Total written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    15
+  ],
+  "maximum_horizon": 25,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "total.txt",
+        "pattern": "^30$"
+      }
+    ]
+  }
+}

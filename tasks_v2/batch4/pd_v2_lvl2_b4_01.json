@@ -1,0 +1,73 @@
+{
+  "task_id": "pd_v2_lvl2_b4_01",
+  "category": "programming_debugging",
+  "difficulty": 2,
+  "task_instruction": "The script 'fib.py' calculates Fibonacci numbers but has exponential time complexity `O(2^N)`. Optimize it using memoization (e.g., `functools.lru_cache`) so it can quickly compute `fib(50)` and print the result.",
+  "initial_workspace_state": {
+    "files": {
+      "fib.py": "def fib(n):\n    if n <= 1: return n\n    return fib(n-1) + fib(n-2)\nprint(fib(50))\n",
+      ".eval.py": "import ast\nwith open('fib.py') as f:\n    code = f.read()\nassert '12586269025' not in code, 'Hardcoding bypass blocked'\n"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "fib.py outputs 12586269025 without timing out.",
+  "failure_criteria": "Time out (too slow), wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify exponential complexity",
+      "Import cache",
+      "Apply decorator",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify exponential complexity"
+      ],
+      [
+        "Identify exponential complexity",
+        "Import cache"
+      ],
+      [
+        "Import cache",
+        "Apply decorator"
+      ],
+      [
+        "Apply decorator",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Memoization added"
+    ],
+    "terminal_state": "Execution completes in O(N)"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "fib.py",
+        "expected_output": "12586269025"
+      },
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

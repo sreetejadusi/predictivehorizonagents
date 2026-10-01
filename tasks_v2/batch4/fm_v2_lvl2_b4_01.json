@@ -1,0 +1,82 @@
+{
+  "task_id": "fm_v2_lvl2_b4_01",
+  "category": "file_manipulation",
+  "difficulty": 2,
+  "task_instruction": "You have a nested directory 'archive/' with files named like 'report_YYYY.txt' (e.g., report_2020.txt). Rename all such files to 'YYYY_report.txt' (e.g., 2020_report.txt) keeping them in their current directories. Leave other files unchanged.",
+  "initial_workspace_state": {
+    "files": {
+      "archive/financials/report_2020.txt": "data",
+      "archive/financials/report_2021.txt": "data",
+      "archive/hr/report_2019.txt": "data",
+      "archive/hr/notes.txt": "do not rename"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "execute_command",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "files_renamed": true
+  },
+  "success_criteria": "Files renamed correctly, others unchanged.",
+  "failure_criteria": "Wrong names, moved files, unchanged files.",
+  "dependency_structure": {
+    "nodes": [
+      "Scan directories",
+      "Match file pattern",
+      "Construct new name",
+      "Rename file"
+    ],
+    "edges": [
+      [
+        "Scan directories",
+        "Match file pattern"
+      ],
+      [
+        "Match file pattern",
+        "Construct new name"
+      ],
+      [
+        "Construct new name",
+        "Rename file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "File paths collected",
+      "New names generated"
+    ],
+    "terminal_state": "All target files renamed"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "archive/financials/2020_report.txt"
+      },
+      {
+        "type": "file_exists",
+        "path": "archive/financials/2021_report.txt"
+      },
+      {
+        "type": "file_exists",
+        "path": "archive/hr/2019_report.txt"
+      },
+      {
+        "type": "file_exists",
+        "path": "archive/hr/notes.txt"
+      },
+      {
+        "type": "file_missing",
+        "path": "archive/financials/report_2020.txt"
+      }
+    ]
+  }
+}

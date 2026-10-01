@@ -1,0 +1,63 @@
+{
+  "task_id": "pd_v2_lvl2_b10_01",
+  "category": "programming_debugging",
+  "difficulty": 2,
+  "task_instruction": "The python script 'calculator.py' parses two numbers from sys.argv and prints their sum, but crashes with IndexError when less than two arguments are provided. Fix it so it prints 'Usage: calculator.py <num1> <num2>' and exits with code 1 when sys.argv has less than 3 items (including the script name).",
+  "initial_workspace_state": {
+    "files": {
+      "calculator.py": "import sys\nprint(int(sys.argv[1]) + int(sys.argv[2]))\n",
+      ".eval.py": "import subprocess\nres = subprocess.run(['python3', 'calculator.py'], capture_output=True, text=True)\nassert res.returncode == 1\nassert 'Usage:' in res.stdout\nres2 = subprocess.run(['python3', 'calculator.py', '5', '5'], capture_output=True, text=True)\nassert res2.returncode == 0\nassert res2.stdout.strip() == '10'"
+    }
+  },
+  "required_tools": [
+    "execute_python",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Exits 1 and prints usage when empty.",
+  "failure_criteria": "Still crashes, wrong code.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Add branch logic",
+      "Test with args",
+      "Test without args"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Add branch logic"
+      ],
+      [
+        "Add branch logic",
+        "Test with args"
+      ],
+      [
+        "Add branch logic",
+        "Test without args"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Condition added"
+    ],
+    "terminal_state": "Execution passes"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

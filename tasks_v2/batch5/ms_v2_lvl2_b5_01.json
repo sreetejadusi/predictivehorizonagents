@@ -1,0 +1,73 @@
+{
+  "task_id": "ms_v2_lvl2_b5_01",
+  "category": "multi_step_analysis",
+  "difficulty": 2,
+  "task_instruction": "Read 'config.json' to find the active 'environment' (e.g., 'staging'). Then read 'secrets.json', which maps environments to api keys. Find the API key for the active environment. Write it to 'key.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "config.json": "{\"app_name\": \"backend\", \"environment\": \"production\"}",
+      "secrets.json": "{\"staging\": \"key_stage_123\", \"production\": \"key_prod_999\", \"dev\": \"key_dev_000\"}"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "key.txt contains 'key_prod_999'.",
+  "failure_criteria": "Wrong key, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Read config JSON",
+      "Extract environment",
+      "Read secrets JSON",
+      "Lookup key",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read config JSON",
+        "Extract environment"
+      ],
+      [
+        "Extract environment",
+        "Read secrets JSON"
+      ],
+      [
+        "Read secrets JSON",
+        "Lookup key"
+      ],
+      [
+        "Extract environment",
+        "Lookup key"
+      ],
+      [
+        "Lookup key",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Environment identified"
+    ],
+    "terminal_state": "Key written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "key.txt",
+        "pattern": "^key_prod_999$"
+      }
+    ]
+  }
+}

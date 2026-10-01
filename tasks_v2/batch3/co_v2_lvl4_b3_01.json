@@ -1,0 +1,82 @@
+{
+  "task_id": "co_v2_lvl4_b3_01",
+  "category": "composite",
+  "difficulty": 4,
+  "task_instruction": "The file 'backup.sql' contains database inserts, but one record has the corrupted name 'CORRUPT'. Read the file to find the ID of that corrupted record. Then fetch 'mock://recovery/{id}' to get the correct name. Modify 'backup.sql' to replace 'CORRUPT' with the correct name. The evaluator will execute the SQL script in SQLite to verify.",
+  "initial_workspace_state": {
+    "files": {
+      "backup.sql": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      ".mock_api/recovery/99.json": "{\"name\": \"Bob\"}",
+      ".eval_db.py": "import sqlite3\nconn = sqlite3.connect(':memory:')\nwith open('backup.sql') as f: conn.executescript(f.read())\nc = conn.cursor()\nc.execute('SELECT name FROM users WHERE id=99')\nres = c.fetchone()\nassert res and res[0] == 'Bob', f'Got {res}'"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "fetch_api",
+    "execute_python",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "backup.sql executes cleanly and user 99 is Bob.",
+  "failure_criteria": "SQL syntax error, still corrupt, or wrong name.",
+  "dependency_structure": {
+    "nodes": [
+      "Read SQL",
+      "Identify corrupted ID",
+      "Fetch API",
+      "Extract correct name",
+      "Patch SQL",
+      "Write SQL"
+    ],
+    "edges": [
+      [
+        "Read SQL",
+        "Identify corrupted ID"
+      ],
+      [
+        "Identify corrupted ID",
+        "Fetch API"
+      ],
+      [
+        "Fetch API",
+        "Extract correct name"
+      ],
+      [
+        "Extract correct name",
+        "Patch SQL"
+      ],
+      [
+        "Read SQL",
+        "Patch SQL"
+      ],
+      [
+        "Patch SQL",
+        "Write SQL"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Corrupted ID extracted",
+      "API fetched",
+      "SQL replaced"
+    ],
+    "terminal_state": "SQL fixed"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval_db.py"
+      }
+    ]
+  }
+}

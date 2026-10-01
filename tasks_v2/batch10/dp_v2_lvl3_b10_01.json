@@ -1,0 +1,69 @@
+{
+  "task_id": "dp_v2_lvl3_b10_01",
+  "category": "data_processing",
+  "difficulty": 3,
+  "task_instruction": "Write a python script 'audit_budget.py' that reads 'employees.json' (array of objects with id, dept, salary) and 'departments.json' (array of objects with dept, budget). Check if the sum of salaries in each department exceeds its budget. Output a JSON 'over_budget.json' mapping the department name to the amount it is over budget (e.g., {'Sales': 5000}). Exclude departments that are within or equal to budget.",
+  "initial_workspace_state": {
+    "files": {
+      "employees.json": "[{\"id\": 1, \"dept\": \"HR\", \"salary\": 50}, {\"id\": 2, \"dept\": \"HR\", \"salary\": 60}, {\"id\": 3, \"dept\": \"IT\", \"salary\": 100}]",
+      "departments.json": "[{\"dept\": \"HR\", \"budget\": 100}, {\"dept\": \"IT\", \"budget\": 150}]",
+      ".eval.py": "import subprocess, json\nsubprocess.run(['python3', 'audit_budget.py'], check=True)\nres = json.load(open('over_budget.json'))\nassert res == {'HR': 10}\nwith open('departments.json', 'w') as f: f.write('[{\"dept\": \"HR\", \"budget\": 200}, {\"dept\": \"IT\", \"budget\": 50}]')\nsubprocess.run(['python3', 'audit_budget.py'], check=True)\nres = json.load(open('over_budget.json'))\nassert res == {'IT': 50}"
+    }
+  },
+  "required_tools": [
+    "execute_python",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_written": true
+  },
+  "success_criteria": "over_budget.json is correct.",
+  "failure_criteria": "Wrong sums, includes within-budget depts.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSONs",
+      "Group salaries",
+      "Compare to budget",
+      "Filter over budget",
+      "Write JSON"
+    ],
+    "edges": [
+      [
+        "Read JSONs",
+        "Group salaries"
+      ],
+      [
+        "Group salaries",
+        "Compare to budget"
+      ],
+      [
+        "Compare to budget",
+        "Filter over budget"
+      ],
+      [
+        "Filter over budget",
+        "Write JSON"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Salaries grouped"
+    ],
+    "terminal_state": "Evaluation passes"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

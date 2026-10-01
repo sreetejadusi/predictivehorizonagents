@@ -1,0 +1,93 @@
+{
+  "task_id": "fm_v2_lvl4_b4_01",
+  "category": "file_manipulation",
+  "difficulty": 4,
+  "task_instruction": "In the 'storage/' directory, some files are text files containing a pointer format 'LINK: <relative_path>' (e.g. 'LINK: b.txt'). Resolve all these links by replacing the file's contents with the actual contents of the target file. Target paths are relative to the 'storage/' root. Resolve them recursively (if A points to B, and B points to C, A should end up with C's content). Assume max depth is 3.",
+  "initial_workspace_state": {
+    "files": {
+      "storage/c.txt": "REAL DATA",
+      "storage/b.txt": "LINK: c.txt",
+      "storage/a.txt": "LINK: b.txt",
+      "storage/d.txt": "KEEP ME"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "read_file",
+    "write_file",
+    "execute_python",
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "links_resolved": true
+  },
+  "success_criteria": "a.txt and b.txt contain 'REAL DATA'. c.txt and d.txt remain unchanged.",
+  "failure_criteria": "Links unresolved, wrong content.",
+  "dependency_structure": {
+    "nodes": [
+      "List files",
+      "Read contents",
+      "Identify links",
+      "Trace dependencies",
+      "Resolve target content",
+      "Overwrite link files"
+    ],
+    "edges": [
+      [
+        "List files",
+        "Read contents"
+      ],
+      [
+        "Read contents",
+        "Identify links"
+      ],
+      [
+        "Identify links",
+        "Trace dependencies"
+      ],
+      [
+        "Trace dependencies",
+        "Resolve target content"
+      ],
+      [
+        "Resolve target content",
+        "Overwrite link files"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Dependency graph resolved recursively"
+    ],
+    "terminal_state": "All files hold terminal string data"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "storage/a.txt",
+        "pattern": "^REAL DATA$"
+      },
+      {
+        "type": "file_content_regex",
+        "path": "storage/b.txt",
+        "pattern": "^REAL DATA$"
+      },
+      {
+        "type": "file_content_regex",
+        "path": "storage/c.txt",
+        "pattern": "^REAL DATA$"
+      },
+      {
+        "type": "file_content_regex",
+        "path": "storage/d.txt",
+        "pattern": "^KEEP ME$"
+      }
+    ]
+  }
+}

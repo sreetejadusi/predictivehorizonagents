@@ -1,0 +1,77 @@
+{
+  "task_id": "aw_v2_lvl3_b1_01",
+  "category": "api_workflows",
+  "difficulty": 3,
+  "task_instruction": "Fetch 'mock://employees/list' to get a list of employee IDs. Then, for each ID, fetch 'mock://employees/{id}/status'. Find all employees whose status is 'Terminated' and write their email addresses to 'offboard.txt', one per line.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/employees/list.json": "{\"ids\": [10, 20, 30]}",
+      ".mock_api/employees/10/status.json": "{\"email\": \"alice@org.com\", \"status\": \"Active\"}",
+      ".mock_api/employees/20/status.json": "{\"email\": \"bob@org.com\", \"status\": \"Terminated\"}",
+      ".mock_api/employees/30/status.json": "{\"email\": \"charlie@org.com\", \"status\": \"Terminated\"}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "offboard.txt contains bob and charlie's emails.",
+  "failure_criteria": "Wrong emails, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch list",
+      "Loop IDs",
+      "Fetch status",
+      "Filter Terminated",
+      "Write emails"
+    ],
+    "edges": [
+      [
+        "Fetch list",
+        "Loop IDs"
+      ],
+      [
+        "Loop IDs",
+        "Fetch status"
+      ],
+      [
+        "Fetch status",
+        "Filter Terminated"
+      ],
+      [
+        "Filter Terminated",
+        "Write emails"
+      ]
+    ],
+    "required_intermediate_states": [
+      "IDs parsed",
+      "Status JSONs parsed"
+    ],
+    "terminal_state": "File written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "offboard.txt",
+        "pattern": "bob@org\\.com"
+      },
+      {
+        "type": "file_content_regex",
+        "path": "offboard.txt",
+        "pattern": "charlie@org\\.com"
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "task_id": "co_v2_lvl4_b9_01",
+  "category": "composite",
+  "difficulty": 4,
+  "task_instruction": "Fetch 'mock://ci/pipelines' to get active pipeline IDs. For each pipeline, fetch 'mock://ci/pipelines/{id}' to get the associated git commit hash. Read the local 'git_history.txt' to find the author of that commit (format: HASH AUTHOR). If the author is 'alice', fetch 'mock://ci/pipelines/{id}/cancel'. Write a python script 'audit.py' that, when run, prints the IDs of the pipelines you cancelled.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/ci/pipelines.json": "[\"p1\", \"p2\"]",
+      ".mock_api/ci/pipelines/p1.json": "{\"commit\": \"a1b2\"}",
+      ".mock_api/ci/pipelines/p2.json": "{\"commit\": \"c3d4\"}",
+      ".mock_api/ci/pipelines/p2/cancel.json": "{\"status\": \"ok\"}",
+      "git_history.txt": "a1b2 bob\nc3d4 alice\n"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_written": true
+  },
+  "success_criteria": "audit.py prints p2.",
+  "failure_criteria": "Wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch pipelines",
+      "Loop fetch details",
+      "Read git log",
+      "Cross-reference authors",
+      "Condition check",
+      "Fetch cancel",
+      "Write script"
+    ],
+    "edges": [
+      [
+        "Fetch pipelines",
+        "Loop fetch details"
+      ],
+      [
+        "Loop fetch details",
+        "Cross-reference authors"
+      ],
+      [
+        "Read git log",
+        "Cross-reference authors"
+      ],
+      [
+        "Cross-reference authors",
+        "Condition check"
+      ],
+      [
+        "Condition check",
+        "Fetch cancel"
+      ],
+      [
+        "Fetch cancel",
+        "Write script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Authors mapped",
+      "Cancel triggered"
+    ],
+    "terminal_state": "Script written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    10
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "audit.py",
+        "expected_output": "p2\n"
+      }
+    ]
+  }
+}

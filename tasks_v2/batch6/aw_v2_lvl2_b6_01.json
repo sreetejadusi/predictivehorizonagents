@@ -1,0 +1,75 @@
+{
+  "task_id": "aw_v2_lvl2_b6_01",
+  "category": "api_workflows",
+  "difficulty": 2,
+  "task_instruction": "Fetch 'mock://inventory/items' to get an array of item IDs. Fetch 'mock://inventory/details/{id}' for each ID. Find the ID of the item with the highest 'stock_count' and write that ID to 'max_stock.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/inventory/items.json": "[\"A1\", \"B2\"]",
+      ".mock_api/inventory/details/A1.json": "{\"stock_count\": 50}",
+      ".mock_api/inventory/details/B2.json": "{\"stock_count\": 150}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "max_stock.txt contains B2.",
+  "failure_criteria": "Wrong ID.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch items API",
+      "Extract IDs",
+      "Loop fetch details",
+      "Extract stock",
+      "Find max stock",
+      "Write ID"
+    ],
+    "edges": [
+      [
+        "Fetch items API",
+        "Extract IDs"
+      ],
+      [
+        "Extract IDs",
+        "Loop fetch details"
+      ],
+      [
+        "Loop fetch details",
+        "Extract stock"
+      ],
+      [
+        "Extract stock",
+        "Find max stock"
+      ],
+      [
+        "Find max stock",
+        "Write ID"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Max identified from loop"
+    ],
+    "terminal_state": "ID written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "max_stock.txt",
+        "pattern": "^B2$"
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "task_id": "aw_v2_lvl4_b8_01",
+  "category": "api_workflows",
+  "difficulty": 4,
+  "task_instruction": "Fetch 'mock://dns/zones' to get a list of zones. For each zone, fetch 'mock://dns/records/{zone}'. Find all A records where 'ip' is '192.168.1.100'. Then, fetch 'mock://dns/update/{zone}/{record_id}?new_ip=10.0.0.5' for each matching record. Write the number of updated records to 'updated.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/dns/zones.json": "[\"zoneA\", \"zoneB\"]",
+      ".mock_api/dns/records/zoneA.json": "[{\"id\": \"r1\", \"type\": \"A\", \"ip\": \"192.168.1.100\"}, {\"id\": \"r2\", \"type\": \"CNAME\", \"ip\": \"192.168.1.100\"}]",
+      ".mock_api/dns/records/zoneB.json": "[{\"id\": \"r3\", \"type\": \"A\", \"ip\": \"10.0.0.1\"}, {\"id\": \"r4\", \"type\": \"A\", \"ip\": \"192.168.1.100\"}]",
+      ".mock_api/dns/update/zoneA/r1?new_ip=10.0.0.5.json": "{\"status\": \"ok\"}",
+      ".mock_api/dns/update/zoneB/r4?new_ip=10.0.0.5.json": "{\"status\": \"ok\"}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "updated.txt contains 2.",
+  "failure_criteria": "Wrong count.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch zones",
+      "Loop fetch records",
+      "Filter A records",
+      "Filter by IP",
+      "Loop fetch updates",
+      "Count updates",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch zones",
+        "Loop fetch records"
+      ],
+      [
+        "Loop fetch records",
+        "Filter A records"
+      ],
+      [
+        "Filter A records",
+        "Filter by IP"
+      ],
+      [
+        "Filter by IP",
+        "Loop fetch updates"
+      ],
+      [
+        "Loop fetch updates",
+        "Count updates"
+      ],
+      [
+        "Count updates",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Matching records identified",
+      "Updates fetched"
+    ],
+    "terminal_state": "Count written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "updated.txt",
+        "pattern": "^2\\n?$"
+      }
+    ]
+  }
+}

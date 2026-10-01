@@ -1,0 +1,82 @@
+{
+  "task_id": "aw_v2_lvl4_b2_01",
+  "category": "api_workflows",
+  "difficulty": 4,
+  "task_instruction": "Simulate a deploy pipeline. Fetch 'mock://deploy/queue' to get a pending 'job_id'. Fetch 'mock://jobs/{job_id}/logs' to get the deployment log output. Extract the 64-character verification hash from the logs. Submit a GET request to 'mock://verify/{hash}' to receive a confirmation token. Write the token to 'deploy_token.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/deploy/queue.json": "{\"job_id\": \"job_998\"}",
+      ".mock_api/jobs/job_998/logs.json": "{\"log\": \"Starting deploy...\\nValidating...\\nHash: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2\\nComplete.\"}",
+      ".mock_api/verify/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2.json": "{\"token\": \"SUCCESS_TOKEN_XYZ\"}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "deploy_token.txt contains 'SUCCESS_TOKEN_XYZ'.",
+  "failure_criteria": "Wrong token or missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch queue",
+      "Extract job_id",
+      "Fetch logs",
+      "Regex hash extraction",
+      "Fetch verify endpoint",
+      "Extract token",
+      "Write token"
+    ],
+    "edges": [
+      [
+        "Fetch queue",
+        "Extract job_id"
+      ],
+      [
+        "Extract job_id",
+        "Fetch logs"
+      ],
+      [
+        "Fetch logs",
+        "Regex hash extraction"
+      ],
+      [
+        "Regex hash extraction",
+        "Fetch verify endpoint"
+      ],
+      [
+        "Fetch verify endpoint",
+        "Extract token"
+      ],
+      [
+        "Extract token",
+        "Write token"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Job ID fetched",
+      "Hash extracted",
+      "Token fetched"
+    ],
+    "terminal_state": "Token written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    15
+  ],
+  "maximum_horizon": 25,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "deploy_token.txt",
+        "pattern": "SUCCESS_TOKEN_XYZ"
+      }
+    ]
+  }
+}

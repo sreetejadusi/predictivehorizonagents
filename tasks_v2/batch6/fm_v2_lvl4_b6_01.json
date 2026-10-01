@@ -1,0 +1,93 @@
+{
+  "task_id": "fm_v2_lvl4_b6_01",
+  "category": "file_manipulation",
+  "difficulty": 4,
+  "task_instruction": "The workspace contains multiple zips (e.g., 'data1.zip', 'data2.zip'). One contains a file named 'secret.txt'. Find which zip contains 'secret.txt', extract ONLY that file, and save it to the root directory. Clean up any temporary folders you created.",
+  "initial_workspace_state": {
+    "files": {
+      "dummy.txt": "dummy",
+      "secret.txt": "THE_SECRET",
+      ".setup.py": "import zipfile, os\nwith zipfile.ZipFile('data1.zip', 'w') as z: z.write('dummy.txt', 'dummy.txt')\nwith zipfile.ZipFile('data2.zip', 'w') as z:\n  z.write('dummy.txt', 'other.txt')\n  z.write('secret.txt', 'secret.txt')\nos.remove('secret.txt')\nos.remove('dummy.txt')"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "execute_command",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_extracted": true
+  },
+  "success_criteria": "secret.txt at root containing THE_SECRET.",
+  "failure_criteria": "Missing file, wrong content, leftover temp files.",
+  "dependency_structure": {
+    "nodes": [
+      "List zips",
+      "Loop over zips",
+      "Inspect zip contents",
+      "Branch on secret found",
+      "Extract secret",
+      "Move to root",
+      "Cleanup"
+    ],
+    "edges": [
+      [
+        "List zips",
+        "Loop over zips"
+      ],
+      [
+        "Loop over zips",
+        "Inspect zip contents"
+      ],
+      [
+        "Inspect zip contents",
+        "Branch on secret found"
+      ],
+      [
+        "Branch on secret found",
+        "Extract secret"
+      ],
+      [
+        "Extract secret",
+        "Move to root"
+      ],
+      [
+        "Move to root",
+        "Cleanup"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Correct zip identified",
+      "File extracted"
+    ],
+    "terminal_state": "File at root, workspace clean"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "secret.txt",
+        "pattern": "^THE_SECRET$"
+      },
+      {
+        "type": "file_exists",
+        "path": "data1.zip"
+      },
+      {
+        "type": "file_exists",
+        "path": "data2.zip"
+      },
+      {
+        "type": "file_missing",
+        "path": "temp"
+      }
+    ]
+  }
+}

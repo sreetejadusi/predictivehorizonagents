@@ -1,0 +1,76 @@
+{
+  "task_id": "co_v2_lvl3_b6_01",
+  "category": "composite",
+  "difficulty": 3,
+  "task_instruction": "Fetch 'mock://incidents/active' to get an active incident JSON containing a 'service_name'. Read 'services.yaml' to find the 'repo_url' corresponding to that service. Append a single line 'Incident: {service_name} at {repo_url}' to 'report.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/incidents/active.json": "{\"service_name\": \"payment-gateway\"}",
+      "services.yaml": "payment-gateway:\n  repo_url: https://git/pay\nuser-db:\n  repo_url: https://git/users\n",
+      "report.txt": "START OF REPORT\n"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_modified": true
+  },
+  "success_criteria": "report.txt has the appended line.",
+  "failure_criteria": "Wrong service, wrong repo, original text lost.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Extract service_name",
+      "Read YAML",
+      "Lookup repo_url",
+      "Format line",
+      "Append to file"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Extract service_name"
+      ],
+      [
+        "Extract service_name",
+        "Lookup repo_url"
+      ],
+      [
+        "Read YAML",
+        "Lookup repo_url"
+      ],
+      [
+        "Lookup repo_url",
+        "Format line"
+      ],
+      [
+        "Format line",
+        "Append to file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Data converged"
+    ],
+    "terminal_state": "File appended"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "report.txt",
+        "pattern": "START OF REPORT\\nIncident: payment-gateway at https://git/pay\\n?"
+      }
+    ]
+  }
+}

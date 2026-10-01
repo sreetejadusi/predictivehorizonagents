@@ -1,0 +1,82 @@
+{
+  "task_id": "aw_v2_lvl4_b6_01",
+  "category": "api_workflows",
+  "difficulty": 4,
+  "task_instruction": "Fetch 'mock://discovery' which returns the URL for the user service. Fetch that service URL to get a list of users. For each user, if their 'role' is 'admin', fetch their 'profile_url'. Extract the 'email' of all admins and write them (newline separated) to 'admins.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/discovery.json": "{\"user_service\": \"mock://users/list\"}",
+      ".mock_api/users/list.json": "[{\"id\": 1, \"role\": \"admin\", \"profile_url\": \"mock://users/1/profile\"}, {\"id\": 2, \"role\": \"user\", \"profile_url\": \"mock://users/2/profile\"}]",
+      ".mock_api/users/1/profile.json": "{\"email\": \"admin@example.com\"}",
+      ".mock_api/users/2/profile.json": "{\"email\": \"user@example.com\"}",
+      ".eval.py": "assert 'user@example.com' not in open('admins.txt').read()"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "admins.txt contains admin@example.com",
+  "failure_criteria": "Contains user@example.com, missing.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch discovery",
+      "Fetch users",
+      "Filter admins",
+      "Fetch profiles",
+      "Extract emails",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch discovery",
+        "Fetch users"
+      ],
+      [
+        "Fetch users",
+        "Filter admins"
+      ],
+      [
+        "Filter admins",
+        "Fetch profiles"
+      ],
+      [
+        "Fetch profiles",
+        "Extract emails"
+      ],
+      [
+        "Extract emails",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Admins filtered",
+      "Profiles fetched"
+    ],
+    "terminal_state": "Emails written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "admins.txt",
+        "pattern": "admin@example\\.com\\n?"
+      },
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

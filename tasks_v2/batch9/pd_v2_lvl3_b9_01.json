@@ -1,0 +1,63 @@
+{
+  "task_id": "pd_v2_lvl3_b9_01",
+  "category": "programming_debugging",
+  "difficulty": 3,
+  "task_instruction": "The python script 'parser.py' parses a custom log string using regex, but it exhibits catastrophic backtracking on malformed inputs, causing it to hang. Optimize the regex in the script so it executes quickly and correctly extracts the string 'target' from the log.",
+  "initial_workspace_state": {
+    "files": {
+      "parser.py": "import re\nlog = '<' + '='*50 + '>target'\n# Catastrophic backtracking regex\nmatch = re.search(r'<(=+)+>(\\w+)', log)\nprint(match.group(2))\n",
+      ".eval.py": "\nimport subprocess, time\nstart = time.time()\nres = subprocess.run(['python3', 'parser.py'], capture_output=True, text=True, timeout=2)\nassert time.time() - start < 1.0\nassert res.stdout.strip() == 'target'\n"
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Script executes under 1s and prints 'target'.",
+  "failure_criteria": "Hangs or wrong regex.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify backtracking regex",
+      "Optimize regex",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify backtracking regex"
+      ],
+      [
+        "Identify backtracking regex",
+        "Optimize regex"
+      ],
+      [
+        "Optimize regex",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Regex optimized"
+    ],
+    "terminal_state": "Execution passes quickly"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

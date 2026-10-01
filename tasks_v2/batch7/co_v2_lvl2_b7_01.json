@@ -1,0 +1,63 @@
+{
+  "task_id": "co_v2_lvl2_b7_01",
+  "category": "composite",
+  "difficulty": 2,
+  "task_instruction": "Fetch 'mock://system/health' to get CPU usage. Write a python script 'alert.py' that, when executed, prints 'CRITICAL CPU' if the fetched usage was >80, otherwise 'NORMAL CPU'. The evaluator will run alert.py.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/system/health.json": "{\"cpu_usage\": 85}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_written": true
+  },
+  "success_criteria": "alert.py prints CRITICAL CPU.",
+  "failure_criteria": "Wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch health",
+      "Extract CPU",
+      "Branch logic",
+      "Write script"
+    ],
+    "edges": [
+      [
+        "Fetch health",
+        "Extract CPU"
+      ],
+      [
+        "Extract CPU",
+        "Branch logic"
+      ],
+      [
+        "Branch logic",
+        "Write script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "CPU threshold checked"
+    ],
+    "terminal_state": "Script written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "alert.py",
+        "expected_output": "CRITICAL CPU\n"
+      }
+    ]
+  }
+}

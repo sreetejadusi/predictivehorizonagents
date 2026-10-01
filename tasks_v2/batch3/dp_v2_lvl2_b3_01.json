@@ -1,0 +1,68 @@
+{
+  "task_id": "dp_v2_lvl2_b3_01",
+  "category": "data_processing",
+  "difficulty": 2,
+  "task_instruction": "Read 'employees.csv'. Filter out employees where 'active' is 'false'. For the remaining active employees, apply a 5% bonus to their 'salary' (multiply by 1.05). Output the updated active employees to 'bonus.csv' using the exact same CSV format/headers.",
+  "initial_workspace_state": {
+    "files": {
+      "employees.csv": "id,name,active,salary\n1,Alice,true,100000\n2,Bob,false,80000\n3,Charlie,true,50000\n",
+      ".check_csv.py": "import csv\nwith open('bonus.csv') as f:\n    rows = list(csv.DictReader(f))\n    assert len(rows) == 2\n    assert 'Bob' not in [r['name'] for r in rows]"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "bonus.csv contains only Alice (105000) and Charlie (52500).",
+  "failure_criteria": "Bob included, wrong math, wrong format.",
+  "dependency_structure": {
+    "nodes": [
+      "Read CSV",
+      "Filter inactive",
+      "Calculate bonus",
+      "Write CSV"
+    ],
+    "edges": [
+      [
+        "Read CSV",
+        "Filter inactive"
+      ],
+      [
+        "Filter inactive",
+        "Calculate bonus"
+      ],
+      [
+        "Calculate bonus",
+        "Write CSV"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Active list filtered"
+    ],
+    "terminal_state": "New CSV written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "bonus.csv",
+        "pattern": "id,name,active,salary\\n1,Alice,true,105000(\\.0)?\\n3,Charlie,true,52500(\\.0)?\\n?"
+      },
+      {
+        "type": "python_execution_passes",
+        "path": ".check_csv.py"
+      }
+    ]
+  }
+}

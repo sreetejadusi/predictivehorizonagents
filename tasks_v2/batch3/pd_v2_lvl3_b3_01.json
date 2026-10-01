@@ -1,0 +1,64 @@
+{
+  "task_id": "pd_v2_lvl3_b3_01",
+  "category": "programming_debugging",
+  "difficulty": 3,
+  "task_instruction": "The function `parse_config(path)` in 'parser.py' parses a custom configuration format (key=value). However, it currently includes inline comments in the value (e.g. 'port=8080 # default' results in '8080 # default'). Fix `parse_config` so it strips out anything after and including the '#' character, as well as any surrounding whitespace. Do not change the function signature.",
+  "initial_workspace_state": {
+    "files": {
+      "parser.py": "def parse_config(path):\n    cfg = {}\n    with open(path) as f:\n        for line in f:\n            if '=' in line:\n                k, v = line.split('=', 1)\n                cfg[k.strip()] = v.strip()\n    return cfg",
+      "test.conf": "host=localhost\nport=8080 # default port\n",
+      ".eval.py": "from parser import parse_config\nwith open('.hidden.conf', 'w') as f: f.write('a=1 # test\\nb = 2#')\nres = parse_config('.hidden.conf')\nassert res['a'] == '1', f'Got {res}'\nassert res['b'] == '2', f'Got {res}'"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "parse_config parses test.conf (and a hidden conf) correctly without comments.",
+  "failure_criteria": "Comments remain or script crashes.",
+  "dependency_structure": {
+    "nodes": [
+      "Read script",
+      "Identify split logic missing comment handling",
+      "Modify split logic",
+      "Test with test.conf"
+    ],
+    "edges": [
+      [
+        "Read script",
+        "Identify split logic missing comment handling"
+      ],
+      [
+        "Identify split logic missing comment handling",
+        "Modify split logic"
+      ],
+      [
+        "Modify split logic",
+        "Test with test.conf"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Comment stripping logic added"
+    ],
+    "terminal_state": "Script passes hidden evaluation"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

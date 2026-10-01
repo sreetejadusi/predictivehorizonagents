@@ -1,0 +1,75 @@
+{
+  "task_id": "fm_v2_lvl4_b10_01",
+  "category": "file_manipulation",
+  "difficulty": 4,
+  "task_instruction": "The 'archives/' directory contains '.zip' files nested arbitrarily deep. Some of these archives contain a file named 'secret.key'. Find all '.zip' archives containing 'secret.key', extract just the 'secret.key' file from each, and move them to a new 'keys/' directory at the workspace root, renaming them to '{archive_name}_secret.key' (e.g., 'backup.zip_secret.key').",
+  "initial_workspace_state": {
+    "files": {
+      "archives/a.zip": "",
+      "archives/sub/b.zip": "",
+      "archives/sub/c.zip": ""
+    }
+  },
+  "required_tools": [
+    "execute_command",
+    "finish"
+  ],
+  "expected_final_state": {
+    "keys_extracted": true
+  },
+  "success_criteria": "keys directory has correct renamed files.",
+  "failure_criteria": "Missing keys, wrong names, flattened incorrectly.",
+  "dependency_structure": {
+    "nodes": [
+      "Find zips",
+      "Loop over zips",
+      "Check contents",
+      "Extract conditional",
+      "Rename and move"
+    ],
+    "edges": [
+      [
+        "Find zips",
+        "Loop over zips"
+      ],
+      [
+        "Loop over zips",
+        "Check contents"
+      ],
+      [
+        "Check contents",
+        "Extract conditional"
+      ],
+      [
+        "Extract conditional",
+        "Rename and move"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Target zips identified"
+    ],
+    "terminal_state": "Keys isolated"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_exists",
+        "path": "keys/a.zip_secret.key"
+      },
+      {
+        "type": "file_exists",
+        "path": "keys/c.zip_secret.key"
+      },
+      {
+        "type": "file_missing",
+        "path": "keys/b.zip_secret.key"
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "task_id": "pd_v2_lvl4_b10_01",
+  "category": "programming_debugging",
+  "difficulty": 4,
+  "task_instruction": "The file 'scheduler.py' implements a Round-Robin task scheduler. However, removing an empty queue from the list while iterating over it causes it to skip the next queue. Refactor the 'run_scheduler' function to correctly handle list mutation during iteration, ensuring all tasks are processed and it returns the correct execution order list.",
+  "initial_workspace_state": {
+    "files": {
+      "scheduler.py": "def run_scheduler(queues):\n    res = []\n    while queues:\n        for q in queues:\n            if q:\n                res.append(q.pop(0))\n            if not q:\n                queues.remove(q)\n    return res\n",
+      ".eval.py": "import sys\nsys.path.append('.')\nfrom scheduler import run_scheduler\nq1=[1]; q2=[2]; q3=[3]\nassert run_scheduler([q1, q2, q3]) == [1, 2, 3]\nqa=[1]; qb=[]; qc=[3]\nassert run_scheduler([qa, qb, qc]) == [1, 3]"
+    }
+  },
+  "required_tools": [
+    "execute_python",
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Scheduler handles empty queues safely.",
+  "failure_criteria": "Skips elements, infinite loops.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify mutation bug",
+      "Rewrite loop logic",
+      "Test logic"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify mutation bug"
+      ],
+      [
+        "Identify mutation bug",
+        "Rewrite loop logic"
+      ],
+      [
+        "Rewrite loop logic",
+        "Test logic"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Iteration made safe"
+    ],
+    "terminal_state": "Execution passes"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}
