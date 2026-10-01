@@ -2,48 +2,76 @@
   "task_id": "composite_lvl4_04",
   "category": "composite",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_4.txt. [Variation 4: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://alerts/current' to get an alert JSON. If its 'type' is 'OOM' (Out Of Memory), read 'processes.json' to find the PID of the process using the most memory. Then fetch 'mock://actions/kill/{pid}' (replace {pid} with actual PID) to simulate killing it. Finally, write the killed PID to 'resolved.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n",
-      "subfolder/extra_4.txt": "deep file"
+      ".mock_api/alerts/current.json": "{\"type\": \"OOM\"}",
+      "processes.json": "[{\"pid\": 1827361, \"mem\": 50}, {\"pid\": 9182374, \"mem\": 900}, {\"pid\": 5817263, \"mem\": 200}]",
+      ".mock_api/actions/kill/9182374.json": "{\"status\": \"killed\"}"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
-    "write_file",
-    "execute_python",
     "fetch_api",
-    "execute_command",
+    "read_file",
+    "execute_python",
+    "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_4.txt"
+    "file_created": true
   },
-  "success_criteria": "final_4.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "resolved.txt contains 9182374.",
+  "failure_criteria": "Wrong PID, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch alert",
+      "Branch on OOM",
+      "Read processes",
+      "Find max memory PID",
+      "Fetch kill API",
+      "Write PID"
+    ],
+    "edges": [
+      [
+        "Fetch alert",
+        "Branch on OOM"
+      ],
+      [
+        "Branch on OOM",
+        "Read processes"
+      ],
+      [
+        "Read processes",
+        "Find max memory PID"
+      ],
+      [
+        "Find max memory PID",
+        "Fetch kill API"
+      ],
+      [
+        "Fetch kill API",
+        "Write PID"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Branch evaluated",
+      "Max memory parsed"
+    ],
+    "terminal_state": "PID written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_4.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "final_4.txt"
+        "type": "file_content_regex",
+        "path": "resolved.txt",
+        "pattern": "^9182374$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

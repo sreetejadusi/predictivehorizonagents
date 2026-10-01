@@ -2,46 +2,72 @@
   "task_id": "data_processing_lvl4_02",
   "category": "data_processing",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_4.json. [Variation 2: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Write a python script 'session.py' that reads 'logs.csv' (timestamp_seconds,user_id). A 'session' for a user ends when they have no actions for >1800 seconds (30 mins). Find the user with the longest single session duration (max timestamp - min timestamp in that session) and write their user_id to 'longest.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}",
-      "subfolder/extra_2.txt": "deep file"
+      "logs.csv": "time,user\n0,alice\n1000,alice\n4000,alice\n0,bob\n100,bob\n",
+      ".eval.py": "import subprocess\nsubprocess.run(['python3', 'session.py'], check=True)\nassert open('longest.txt').read().strip() == 'alice'\nwith open('logs.csv', 'w') as f: f.write('time,user\\n0,charlie\\n100,charlie\\n200,charlie\\n0,dave\\n1700,dave\\n3400,dave\\n')\nsubprocess.run(['python3', 'session.py'], check=True)\nassert open('longest.txt').read().strip() == 'dave'"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
-    "execute_python",
     "write_file",
+    "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_4.json"
+    "script_written": true
   },
-  "success_criteria": "data_out_4.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "longest.txt has correct user.",
+  "failure_criteria": "Script fails.",
+  "dependency_structure": {
+    "nodes": [
+      "Read logs",
+      "Group by user",
+      "Split sessions on >1800s gap",
+      "Calculate durations",
+      "Find max duration",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read logs",
+        "Group by user"
+      ],
+      [
+        "Group by user",
+        "Split sessions on >1800s gap"
+      ],
+      [
+        "Split sessions on >1800s gap",
+        "Calculate durations"
+      ],
+      [
+        "Calculate durations",
+        "Find max duration"
+      ],
+      [
+        "Find max duration",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Sessions grouped"
+    ],
+    "terminal_state": "User written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_4.json"
-      },
-      {
-        "type": "file_exists",
-        "path": "data_out_4.json"
+        "type": "python_execution_passes",
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

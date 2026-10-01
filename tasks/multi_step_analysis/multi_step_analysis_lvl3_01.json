@@ -2,46 +2,69 @@
   "task_id": "multi_step_analysis_lvl3_01",
   "category": "multi_step_analysis",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Combine contents of f1.txt and f2.txt into analysis_3.txt. [Variation 1: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Read 'docker-compose.yaml' to find the image tag used for the 'database' service. Then read 'allowed_images.txt' to see if that exact image string is permitted. If it is permitted, write 'OK' to 'status.txt'. If not, write 'INVALID'.",
+  "initial_workspace_state": {
     "files": {
-      "f1.txt": "A",
-      "f2.txt": "B",
-      "subfolder/extra_1.txt": "deep file"
+      "docker-compose.yaml": "services:\n  database:\n    image: postgres:14-alpine\n",
+      "allowed_images.txt": "postgres:13\npostgres:14\nredis:6\n"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "analysis_3.txt"
+    "file_created": true
   },
-  "success_criteria": "analysis_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "status.txt contains INVALID.",
+  "failure_criteria": "Wrong status, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Read YAML",
+      "Extract image string",
+      "Read allowed list",
+      "Compare image to list",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read YAML",
+        "Extract image string"
+      ],
+      [
+        "Read allowed list",
+        "Compare image to list"
+      ],
+      [
+        "Extract image string",
+        "Compare image to list"
+      ],
+      [
+        "Compare image to list",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Image identified",
+      "Comparison made"
+    ],
+    "terminal_state": "Status written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "analysis_3.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "analysis_3.txt"
+        "type": "file_content_regex",
+        "path": "status.txt",
+        "pattern": "^INVALID\\n?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

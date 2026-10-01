@@ -2,41 +2,74 @@
   "task_id": "data_processing_lvl2_01",
   "category": "data_processing",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_2.json. [Variation 1: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Read 'inventory.json'. Find all items with stock < 10. For those items, multiply their price by 1.2 (20% markup). Output a new file 'reorder.json' containing only these updated items, maintaining the original JSON list structure.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}"
+      "inventory.json": "[{\"id\": 1, \"stock\": 15, \"price\": 100}, {\"id\": 2, \"stock\": 5, \"price\": 50}, {\"id\": 3, \"stock\": 0, \"price\": 10}]"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_2.json"
+    "json_output": true
   },
-  "success_criteria": "data_out_2.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "reorder.json contains items 2 and 3 with prices 60.0 and 12.0.",
+  "failure_criteria": "Incorrect math, missing items, or invalid JSON.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSON",
+      "Filter stock",
+      "Apply markup",
+      "Write JSON"
+    ],
+    "edges": [
+      [
+        "Read JSON",
+        "Filter stock"
+      ],
+      [
+        "Filter stock",
+        "Apply markup"
+      ],
+      [
+        "Apply markup",
+        "Write JSON"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Filtered list",
+      "Prices updated"
+    ],
+    "terminal_state": "reorder.json written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_2.json"
+        "type": "json_equals",
+        "path": "reorder.json",
+        "expected": [
+          {
+            "id": 2,
+            "stock": 5,
+            "price": 60.0
+          },
+          {
+            "id": 3,
+            "stock": 0,
+            "price": 12.0
+          }
+        ]
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

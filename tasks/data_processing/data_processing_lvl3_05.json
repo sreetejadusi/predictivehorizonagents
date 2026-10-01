@@ -1,0 +1,71 @@
+{
+  "task_id": "data_processing_lvl3_05",
+  "category": "data_processing",
+  "difficulty": 3,
+  "task_instruction": "Read 'access.log'. Each line contains an IP and a User-Agent, separated by a tab. Count the occurrences of each unique User-Agent. Output a JSON file 'ua_counts.json' mapping the User-Agent string to its integer count.",
+  "initial_workspace_state": {
+    "files": {
+      "access.log": "10.0.0.1\tMozilla/5.0\n10.0.0.2\tcurl/7.68.0\n10.0.0.3\tMozilla/5.0\n10.0.0.4\tcurl/7.68.0\n10.0.0.5\tMozilla/5.0\n"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "JSON output maps Mozilla/5.0 to 3, and curl to 2.",
+  "failure_criteria": "Wrong counts, invalid JSON.",
+  "dependency_structure": {
+    "nodes": [
+      "Read log",
+      "Split by tab",
+      "Extract User-Agents",
+      "Count frequencies",
+      "Write JSON"
+    ],
+    "edges": [
+      [
+        "Read log",
+        "Split by tab"
+      ],
+      [
+        "Split by tab",
+        "Extract User-Agents"
+      ],
+      [
+        "Extract User-Agents",
+        "Count frequencies"
+      ],
+      [
+        "Count frequencies",
+        "Write JSON"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Frequencies aggregated"
+    ],
+    "terminal_state": "JSON written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "json_equals",
+        "path": "ua_counts.json",
+        "expected": {
+          "Mozilla/5.0": 3,
+          "curl/7.68.0": 2
+        }
+      }
+    ]
+  }
+}

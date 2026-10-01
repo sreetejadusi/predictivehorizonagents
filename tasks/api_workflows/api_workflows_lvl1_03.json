@@ -2,37 +2,62 @@
   "task_id": "api_workflows_lvl1_03",
   "category": "api_workflows",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Fetch data from https://httpbin.org/get and write the JSON to api_result_1.txt. [Variation 3: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
-    "files": {}
+  "task_instruction": "Fetch 'mock://dns/lookup?domain=example.com'. The API returns a JSON with a 'records' array. Extract the first IPv4 address (format X.X.X.X) and write it to 'ip.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/dns/lookup?domain=example.com.json": "{\"records\": [\"2606:2800:220:1:248:1893:25c8:1946\", \"93.184.216.34\", \"93.184.216.35\"]}"
+    }
   },
   "required_tools": [
     "fetch_api",
+    "execute_command",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "api_result_1.txt"
+    "file_created": true
   },
-  "success_criteria": "api_result_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "ip.txt contains 93.184.216.34.",
+  "failure_criteria": "Wrong IP, contains IPv6.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Parse JSON",
+      "Filter IPv4",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Parse JSON"
+      ],
+      [
+        "Parse JSON",
+        "Filter IPv4"
+      ],
+      [
+        "Filter IPv4",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "IPv4 extracted"
+    ],
+    "terminal_state": "File written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "api_result_1.txt"
+        "type": "file_content_regex",
+        "path": "ip.txt",
+        "pattern": "^93.184.216.34\\n?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

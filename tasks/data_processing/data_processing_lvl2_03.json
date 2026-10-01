@@ -2,41 +2,62 @@
   "task_id": "data_processing_lvl2_03",
   "category": "data_processing",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_2.json. [Variation 3: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Read 'inventory.csv' (item,location,qty). Merge the quantities for items that have the exact same 'item' and 'location'. Modify 'inventory.csv' in-place so it contains only the deduplicated rows with summed quantities.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}"
+      "inventory.csv": "item,location,qty\napple,storeA,10\napple,storeA,5\napple,storeB,20\nbanana,storeA,15\n",
+      ".eval.py": "\ndata = open('inventory.csv').read().strip().split('\\n')\nassert len(data) == 4\nassert 'item,location,qty' in data[0]\nassert 'apple,storeA,15' in data\nassert 'apple,storeB,20' in data\nassert 'banana,storeA,15' in data\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "execute_command",
     "read_file",
-    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_2.json"
+    "file_modified": true
   },
-  "success_criteria": "data_out_2.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "inventory.csv has summed quantities.",
+  "failure_criteria": "Missing rows, wrong sums.",
+  "dependency_structure": {
+    "nodes": [
+      "Read CSV",
+      "Group by item/location",
+      "Sum quantities",
+      "Write CSV in-place"
+    ],
+    "edges": [
+      [
+        "Read CSV",
+        "Group by item/location"
+      ],
+      [
+        "Group by item/location",
+        "Sum quantities"
+      ],
+      [
+        "Sum quantities",
+        "Write CSV in-place"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Data grouped"
+    ],
+    "terminal_state": "File overwritten"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_2.json"
+        "type": "python_execution_passes",
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

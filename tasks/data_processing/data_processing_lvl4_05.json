@@ -1,0 +1,73 @@
+{
+  "task_id": "data_processing_lvl4_05",
+  "category": "data_processing",
+  "difficulty": 4,
+  "task_instruction": "Read 'sensor_data.json', containing a list of chronologically ordered temperature readings. Find the single largest absolute temperature change between any two *consecutive* readings. Write the 'timestamp' of the SECOND reading in that pair to 'anomaly_time.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "sensor_data.json": "[{\"timestamp\": \"T1\", \"temp\": 20.0}, {\"timestamp\": \"T2\", \"temp\": 21.5}, {\"timestamp\": \"T3\", \"temp\": 18.0}, {\"timestamp\": \"T4\", \"temp\": 17.5}, {\"timestamp\": \"T5\", \"temp\": 25.0}, {\"timestamp\": \"T6\", \"temp\": 24.0}]"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "anomaly_time.txt contains 'T5' (jump of 7.5).",
+  "failure_criteria": "Wrong timestamp.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSON",
+      "Iterate pairs",
+      "Calculate absolute differences",
+      "Find max difference",
+      "Extract timestamp",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read JSON",
+        "Iterate pairs"
+      ],
+      [
+        "Iterate pairs",
+        "Calculate absolute differences"
+      ],
+      [
+        "Calculate absolute differences",
+        "Find max difference"
+      ],
+      [
+        "Find max difference",
+        "Extract timestamp"
+      ],
+      [
+        "Extract timestamp",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Differences calculated"
+    ],
+    "terminal_state": "Timestamp written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    10
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "anomaly_time.txt",
+        "pattern": "^T5$"
+      }
+    ]
+  }
+}

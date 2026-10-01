@@ -2,43 +2,71 @@
   "task_id": "composite_lvl2_01",
   "category": "composite",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_2.txt. [Variation 1: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Fetch the configuration from 'mock://config/db_host' to retrieve the correct database host. Read 'app.py' and replace the string 'DB_HOST_PLACEHOLDER' with the fetched value. Then execute 'app.py'. If done correctly, it will print 'Connected'.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n"
+      ".mock_api/config/db_host.json": "{\"host\": \"db.internal.net\"}",
+      "app.py": "host = 'DB_HOST_PLACEHOLDER'\\nif host == 'db.internal.net':\\n    print('Connected')\\nelse:\\n    print('Failed')\\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "fetch_api",
     "read_file",
     "write_file",
     "execute_python",
-    "fetch_api",
     "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_2.txt"
+    "script_fixed": true
   },
-  "success_criteria": "final_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "app.py execution prints 'Connected'.",
+  "failure_criteria": "app.py execution prints 'Failed' or errors.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Extract host",
+      "Read app.py",
+      "Modify app.py",
+      "Execute app.py"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Extract host"
+      ],
+      [
+        "Extract host",
+        "Modify app.py"
+      ],
+      [
+        "Read app.py",
+        "Modify app.py"
+      ],
+      [
+        "Modify app.py",
+        "Execute app.py"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Host retrieved",
+      "Code mutated"
+    ],
+    "terminal_state": "Execution succeeds"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    10
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_2.txt"
+        "type": "python_execution_output_matches",
+        "path": "app.py",
+        "expected_output": "Connected"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

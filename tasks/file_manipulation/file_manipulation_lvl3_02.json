@@ -2,45 +2,83 @@
   "task_id": "file_manipulation_lvl3_02",
   "category": "file_manipulation",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Read input.txt and write its contents to output_3.txt, then finish. [Variation 2: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "The 'src/' directory contains multiple python files. Some contain the string '# TODO: DEPRECATED'. Find all such files, move them to a new 'deprecated/' directory at the root, and rename their extensions to '.old'.",
+  "initial_workspace_state": {
     "files": {
-      "input.txt": "Initial data",
-      "subfolder/extra_2.txt": "deep file"
+      "src/main.py": "print('active')",
+      "src/utils.py": "# TODO: DEPRECATED\nprint('old')",
+      "src/auth/login.py": "print('active')",
+      "src/auth/legacy.py": "import os\n# TODO: DEPRECATED\n"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
-    "write_file",
+    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "output_3.txt"
+    "files_moved": true
   },
-  "success_criteria": "output_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "utils.old and legacy.old in deprecated/.",
+  "failure_criteria": "Wrong files moved, not renamed.",
+  "dependency_structure": {
+    "nodes": [
+      "Search content",
+      "Create directory",
+      "Move files",
+      "Rename files"
+    ],
+    "edges": [
+      [
+        "Search content",
+        "Create directory"
+      ],
+      [
+        "Create directory",
+        "Move files"
+      ],
+      [
+        "Move files",
+        "Rename files"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Target files identified",
+      "Directory created"
+    ],
+    "terminal_state": "Files moved and renamed"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "file_exists",
-        "path": "output_3.txt"
+        "path": "deprecated/utils.old"
       },
       {
         "type": "file_exists",
-        "path": "output_3.txt"
+        "path": "deprecated/legacy.old"
+      },
+      {
+        "type": "file_exists",
+        "path": "src/main.py"
+      },
+      {
+        "type": "file_exists",
+        "path": "src/auth/login.py"
+      },
+      {
+        "type": "file_missing",
+        "path": "src/utils.py"
+      },
+      {
+        "type": "file_missing",
+        "path": "src/auth/legacy.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

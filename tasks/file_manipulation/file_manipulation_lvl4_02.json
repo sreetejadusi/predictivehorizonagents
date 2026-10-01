@@ -2,45 +2,92 @@
   "task_id": "file_manipulation_lvl4_02",
   "category": "file_manipulation",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Read input.txt and write its contents to output_4.txt, then finish. [Variation 2: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "The workspace contains multiple zips (e.g., 'data1.zip', 'data2.zip'). One contains a file named 'secret.txt'. Find which zip contains 'secret.txt', extract ONLY that file, and save it to the root directory. Clean up any temporary folders you created.",
+  "initial_workspace_state": {
     "files": {
-      "input.txt": "Initial data",
-      "subfolder/extra_2.txt": "deep file"
+      "dummy.txt": "dummy",
+      "secret.txt": "THE_SECRET",
+      ".setup.py": "import zipfile, os\nwith zipfile.ZipFile('data1.zip', 'w') as z: z.write('dummy.txt', 'dummy.txt')\nwith zipfile.ZipFile('data2.zip', 'w') as z:\n  z.write('dummy.txt', 'other.txt')\n  z.write('secret.txt', 'secret.txt')\nos.remove('secret.txt')\nos.remove('dummy.txt')"
     }
   },
   "required_tools": [
     "list_directory",
-    "read_file",
-    "write_file",
+    "execute_command",
+    "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "output_4.txt"
+    "file_extracted": true
   },
-  "success_criteria": "output_4.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "secret.txt at root containing THE_SECRET.",
+  "failure_criteria": "Missing file, wrong content, leftover temp files.",
+  "dependency_structure": {
+    "nodes": [
+      "List zips",
+      "Loop over zips",
+      "Inspect zip contents",
+      "Branch on secret found",
+      "Extract secret",
+      "Move to root",
+      "Cleanup"
+    ],
+    "edges": [
+      [
+        "List zips",
+        "Loop over zips"
+      ],
+      [
+        "Loop over zips",
+        "Inspect zip contents"
+      ],
+      [
+        "Inspect zip contents",
+        "Branch on secret found"
+      ],
+      [
+        "Branch on secret found",
+        "Extract secret"
+      ],
+      [
+        "Extract secret",
+        "Move to root"
+      ],
+      [
+        "Move to root",
+        "Cleanup"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Correct zip identified",
+      "File extracted"
+    ],
+    "terminal_state": "File at root, workspace clean"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "output_4.txt"
+        "type": "file_content_regex",
+        "path": "secret.txt",
+        "pattern": "^THE_SECRET$"
       },
       {
         "type": "file_exists",
-        "path": "output_4.txt"
+        "path": "data1.zip"
+      },
+      {
+        "type": "file_exists",
+        "path": "data2.zip"
+      },
+      {
+        "type": "file_missing",
+        "path": "temp"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

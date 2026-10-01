@@ -1,0 +1,82 @@
+{
+  "task_id": "composite_lvl3_05",
+  "category": "composite",
+  "difficulty": 3,
+  "task_instruction": "Fetch 'mock://git/prs'. Find the PR with state 'open'. Note its 'pr_id' and 'author' (who modified 'src/main.py'). Read 'CODEOWNERS' to find the reviewer for 'src/main.py'. Modify 'add_reviewer.py' to hardcode 'pr_id', 'author', and 'reviewer' to the correct strings. Run it.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/git/prs.json": "[{\"pr_id\": 101, \"state\": \"closed\", \"author\": \"eve\"}, {\"pr_id\": 102, \"state\": \"open\", \"author\": \"bob\", \"files\": [\"src/main.py\"]}]",
+      "CODEOWNERS": "src/main.py @alice\nsrc/utils.py @charlie\n",
+      "add_reviewer.py": "pr_id = 0\nauthor = ''\nreviewer = ''\nprint(f'PR {pr_id} by {author} assigned to {reviewer}')\n"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "add_reviewer.py prints 'PR 102 by bob assigned to @alice'.",
+  "failure_criteria": "Wrong PR, wrong author, wrong reviewer.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch PRs",
+      "Filter open PR",
+      "Extract author and file",
+      "Read CODEOWNERS",
+      "Map file to reviewer",
+      "Modify add_reviewer.py",
+      "Execute script"
+    ],
+    "edges": [
+      [
+        "Fetch PRs",
+        "Filter open PR"
+      ],
+      [
+        "Filter open PR",
+        "Extract author and file"
+      ],
+      [
+        "Extract author and file",
+        "Map file to reviewer"
+      ],
+      [
+        "Read CODEOWNERS",
+        "Map file to reviewer"
+      ],
+      [
+        "Map file to reviewer",
+        "Modify add_reviewer.py"
+      ],
+      [
+        "Modify add_reviewer.py",
+        "Execute script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "PR identified",
+      "Reviewer mapped"
+    ],
+    "terminal_state": "Execution output matches"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_output_matches",
+        "path": "add_reviewer.py",
+        "expected_output": "PR 102 by bob assigned to @alice"
+      }
+    ]
+  }
+}

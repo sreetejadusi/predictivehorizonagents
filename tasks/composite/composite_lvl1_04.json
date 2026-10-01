@@ -2,43 +2,62 @@
   "task_id": "composite_lvl1_04",
   "category": "composite",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_1.txt. [Variation 4: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://system/motd' to get the message of the day. Write a python script to uppercase this message and save it to 'motd_upper.txt'. Execute your script.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n"
+      ".mock_api/system/motd.json": "{\"message\": \"Welcome to the system.\"}"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
-    "write_file",
-    "execute_python",
     "fetch_api",
-    "execute_command",
+    "execute_python",
+    "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_1.txt"
+    "file_created": true
   },
-  "success_criteria": "final_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "motd_upper.txt contains 'WELCOME TO THE SYSTEM.'",
+  "failure_criteria": "Missing file or wrong casing.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch MOTD",
+      "Parse string",
+      "Write Python uppercase script",
+      "Execute script"
+    ],
+    "edges": [
+      [
+        "Fetch MOTD",
+        "Parse string"
+      ],
+      [
+        "Parse string",
+        "Write Python uppercase script"
+      ],
+      [
+        "Write Python uppercase script",
+        "Execute script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "MOTD fetched"
+    ],
+    "terminal_state": "Uppercase file generated"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    6
+  ],
+  "maximum_horizon": 12,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_1.txt"
+        "type": "file_content_regex",
+        "path": "motd_upper.txt",
+        "pattern": "WELCOME TO THE SYSTEM\\."
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

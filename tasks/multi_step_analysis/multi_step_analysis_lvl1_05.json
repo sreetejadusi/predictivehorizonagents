@@ -1,0 +1,68 @@
+{
+  "task_id": "multi_step_analysis_lvl1_05",
+  "category": "multi_step_analysis",
+  "difficulty": 1,
+  "task_instruction": "Read 'package.json' to find the 'main' entry file. Read that entry file to find the exported function name (the string after 'def '). Write the function name to 'export.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "package.json": "{\"name\": \"lib\", \"main\": \"src/index.py\"}",
+      "src/index.py": "def process_data():\n    pass\n"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "export.txt contains 'process_data'.",
+  "failure_criteria": "Missing file, wrong function.",
+  "dependency_structure": {
+    "nodes": [
+      "Read package.json",
+      "Extract main path",
+      "Read main file",
+      "Extract function name",
+      "Write name"
+    ],
+    "edges": [
+      [
+        "Read package.json",
+        "Extract main path"
+      ],
+      [
+        "Extract main path",
+        "Read main file"
+      ],
+      [
+        "Read main file",
+        "Extract function name"
+      ],
+      [
+        "Extract function name",
+        "Write name"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Main path resolved"
+    ],
+    "terminal_state": "Function name written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "export.txt",
+        "pattern": "^process_data$"
+      }
+    ]
+  }
+}

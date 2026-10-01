@@ -2,43 +2,69 @@
   "task_id": "composite_lvl2_04",
   "category": "composite",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_2.txt. [Variation 4: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://dns/records' to find the IP address for the 'db.local' domain. Modify 'database.ini' to replace 'host=UNKNOWN' with 'host=<the_ip>'.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n"
+      ".mock_api/dns/records.json": "{\"web.local\": \"10.0.0.1\", \"db.local\": \"10.0.0.2\"}",
+      "database.ini": "[client]\nuser=admin\nhost=UNKNOWN\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "fetch_api",
     "read_file",
     "write_file",
     "execute_python",
-    "fetch_api",
-    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_2.txt"
+    "script_fixed": true
   },
-  "success_criteria": "final_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "database.ini contains the correct IP.",
+  "failure_criteria": "Wrong IP, bad format.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch DNS",
+      "Extract IP",
+      "Read INI",
+      "Replace string",
+      "Write INI"
+    ],
+    "edges": [
+      [
+        "Fetch DNS",
+        "Extract IP"
+      ],
+      [
+        "Extract IP",
+        "Replace string"
+      ],
+      [
+        "Read INI",
+        "Replace string"
+      ],
+      [
+        "Replace string",
+        "Write INI"
+      ]
+    ],
+    "required_intermediate_states": [
+      "IP extracted"
+    ],
+    "terminal_state": "INI written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_2.txt"
+        "type": "file_content_regex",
+        "path": "database.ini",
+        "pattern": "host=10\\.0\\.0\\.2"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

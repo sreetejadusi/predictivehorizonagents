@@ -2,43 +2,57 @@
   "task_id": "composite_lvl1_02",
   "category": "composite",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_1.txt. [Variation 2: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://date/today' to get today's date string. Write a Python script 'logger.py' that, when executed, prints 'Log started on {date}' using the exact date you fetched. The evaluator will run logger.py.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n"
+      ".mock_api/date/today.json": "{\"date\": \"2023-10-01\"}"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
+    "fetch_api",
     "write_file",
     "execute_python",
-    "fetch_api",
-    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_1.txt"
+    "script_written": true
   },
-  "success_criteria": "final_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "logger.py prints 'Log started on 2023-10-01'.",
+  "failure_criteria": "Wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch date API",
+      "Extract date",
+      "Write logger.py"
+    ],
+    "edges": [
+      [
+        "Fetch date API",
+        "Extract date"
+      ],
+      [
+        "Extract date",
+        "Write logger.py"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Date fetched"
+    ],
+    "terminal_state": "Script written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    6
+  ],
+  "maximum_horizon": 10,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_1.txt"
+        "type": "python_execution_output_matches",
+        "path": "logger.py",
+        "expected_output": "Log started on 2023-10-01\n"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

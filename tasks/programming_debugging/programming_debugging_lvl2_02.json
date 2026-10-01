@@ -2,41 +2,67 @@
   "task_id": "programming_debugging_lvl2_02",
   "category": "programming_debugging",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Fix the syntax error in script_2.py so it runs successfully. [Variation 2: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "The script 'matrix_math.py' attempts to transpose a 2D list, but it's flawed and just returns the original list. Fix the logic in the 'transpose' function so it works correctly WITHOUT importing any external libraries like numpy. It should print the transposed matrix.",
+  "initial_workspace_state": {
     "files": {
-      "script_2.py": "print('hello'  # missing parenthesis"
+      "matrix_math.py": "def transpose(m):\n    return [[m[i][j] for j in range(len(m[0]))] for i in range(len(m))]\nprint(transpose([[1,2], [3,4]]))\n",
+      ".eval.py": "assert 'numpy' not in open('matrix_math.py').read()\nassert '[[1, 3], [2, 4]]' not in open('matrix_math.py').read()"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "write_file",
     "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "script_2.py"
+    "script_fixed": true
   },
-  "success_criteria": "script_2.py exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "Prints [[1, 3], [2, 4]].",
+  "failure_criteria": "Uses numpy, logic still wrong.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify loop index flaw",
+      "Fix list comprehension",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify loop index flaw"
+      ],
+      [
+        "Identify loop index flaw",
+        "Fix list comprehension"
+      ],
+      [
+        "Fix list comprehension",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Comprehension modified"
+    ],
+    "terminal_state": "Execution correct"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
   "evaluation_procedure": {
     "rules": [
       {
+        "type": "python_execution_output_matches",
+        "path": "matrix_math.py",
+        "expected_output": "[[1, 3], [2, 4]]"
+      },
+      {
         "type": "python_execution_passes",
-        "path": "script_2.py"
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

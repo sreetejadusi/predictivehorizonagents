@@ -2,48 +2,79 @@
   "task_id": "composite_lvl3_03",
   "category": "composite",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_3.txt. [Variation 3: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://alerts/active' to get a list of active alert IDs. For each alert, read the local file 'runbooks/{alert_id}.txt'. The runbook contains a single bash command. Execute that bash command. Write the number of successful mitigation commands (those that exit with code 0) to 'resolved.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n",
-      "subfolder/extra_3.txt": "deep file"
+      ".mock_api/alerts/active.json": "[\"a1\", \"a2\"]",
+      "runbooks/a1.txt": "touch mitigated_a1.lock\n",
+      "runbooks/a2.txt": "false\n"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
-    "write_file",
-    "execute_python",
     "fetch_api",
     "execute_command",
+    "read_file",
+    "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_3.txt"
+    "commands_executed": true
   },
-  "success_criteria": "final_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "resolved.txt contains 1, lock file exists.",
+  "failure_criteria": "Wrong count, commands not executed.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch alerts",
+      "Loop read runbooks",
+      "Execute commands",
+      "Check exit codes",
+      "Count successes",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch alerts",
+        "Loop read runbooks"
+      ],
+      [
+        "Loop read runbooks",
+        "Execute commands"
+      ],
+      [
+        "Execute commands",
+        "Check exit codes"
+      ],
+      [
+        "Check exit codes",
+        "Count successes"
+      ],
+      [
+        "Count successes",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Commands executed"
+    ],
+    "terminal_state": "Count written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "file_exists",
-        "path": "final_3.txt"
+        "path": "mitigated_a1.lock"
       },
       {
-        "type": "file_exists",
-        "path": "final_3.txt"
+        "type": "file_content_regex",
+        "path": "resolved.txt",
+        "pattern": "^1\\n?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

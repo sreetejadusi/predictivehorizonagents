@@ -1,0 +1,63 @@
+{
+  "task_id": "data_processing_lvl1_05",
+  "category": "data_processing",
+  "difficulty": 1,
+  "task_instruction": "Write a Python script 'trace.py' that reads 'matrix.csv' (a 3x3 grid of integers), calculates the sum of the main diagonal elements (top-left to bottom-right), and outputs the integer to 'trace.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      "matrix.csv": "1,2,3\n4,5,6\n7,8,9\n",
+      ".eval.py": "import os\nimport subprocess\nsubprocess.run(['python3', 'trace.py'], check=True)\nassert open('trace.txt').read().strip() == '15'\nwith open('matrix.csv', 'w') as f:\n  f.write('10,0,0\\n0,10,0\\n0,0,10\\n')\nsubprocess.run(['python3', 'trace.py'], check=True)\nassert open('trace.txt').read().strip() == '30'"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "trace.txt contains '15'.",
+  "failure_criteria": "Missing file, wrong sum.",
+  "dependency_structure": {
+    "nodes": [
+      "Read CSV",
+      "Extract diagonal",
+      "Sum elements",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read CSV",
+        "Extract diagonal"
+      ],
+      [
+        "Extract diagonal",
+        "Sum elements"
+      ],
+      [
+        "Sum elements",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Diagonal extracted"
+    ],
+    "terminal_state": "Sum written"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

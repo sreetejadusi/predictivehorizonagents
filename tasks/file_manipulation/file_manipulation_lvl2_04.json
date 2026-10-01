@@ -2,40 +2,86 @@
   "task_id": "file_manipulation_lvl2_04",
   "category": "file_manipulation",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Read input.txt and write its contents to output_2.txt, then finish. [Variation 4: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Search all text files in the 'docs' directory. Find any file containing the exact string 'CONFIDENTIAL'. Move these files into a new directory named 'secure' at the workspace root. Do not move files that do not contain this string.",
+  "initial_workspace_state": {
     "files": {
-      "input.txt": "Initial data"
+      "docs/public1.txt": "This is public info.",
+      "docs/secret_plans.txt": "Project X is CONFIDENTIAL. Do not share.",
+      "docs/public2.txt": "More public info.",
+      "docs/financials.txt": "Q3 numbers: CONFIDENTIAL"
     }
   },
   "required_tools": [
     "list_directory",
     "read_file",
-    "write_file",
+    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "output_2.txt"
+    "directory_created": "secure",
+    "files_moved": true
   },
-  "success_criteria": "output_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "secure/secret_plans.txt and secure/financials.txt exist. They are removed from docs/.",
+  "failure_criteria": "Wrong files moved, or files copied instead of moved.",
+  "dependency_structure": {
+    "nodes": [
+      "List docs",
+      "Read files",
+      "Check for CONFIDENTIAL",
+      "Create secure dir",
+      "Move files"
+    ],
+    "edges": [
+      [
+        "List docs",
+        "Read files"
+      ],
+      [
+        "Read files",
+        "Check for CONFIDENTIAL"
+      ],
+      [
+        "Check for CONFIDENTIAL",
+        "Move files"
+      ],
+      [
+        "Create secure dir",
+        "Move files"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Identified target files"
+    ],
+    "terminal_state": "Files securely moved"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "file_exists",
-        "path": "output_2.txt"
+        "path": "secure/secret_plans.txt"
+      },
+      {
+        "type": "file_exists",
+        "path": "secure/financials.txt"
+      },
+      {
+        "type": "file_missing",
+        "path": "docs/secret_plans.txt"
+      },
+      {
+        "type": "file_missing",
+        "path": "docs/financials.txt"
+      },
+      {
+        "type": "file_exists",
+        "path": "docs/public1.txt"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

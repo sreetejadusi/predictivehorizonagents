@@ -2,46 +2,74 @@
   "task_id": "multi_step_analysis_lvl4_01",
   "category": "multi_step_analysis",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Combine contents of f1.txt and f2.txt into analysis_4.txt. [Variation 1: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Analyze 'financials.csv' (contains 'Department,Q1_Revenue,Q2_Revenue') and 'budget.json' (contains target Total_Revenue per department). Find the department that missed its total budget target (Q1+Q2) by the largest margin (Target - (Q1+Q2)). Write ONLY the name of that department to 'worst_performer.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "f1.txt": "A",
-      "f2.txt": "B",
-      "subfolder/extra_1.txt": "deep file"
+      "financials.csv": "Department,Q1_Revenue,Q2_Revenue\\nSales,100,150\\nMarketing,50,40\\nEngineering,0,0",
+      "budget.json": "{\"Sales\": 300, \"Marketing\": 100, \"Engineering\": 60}"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "analysis_4.txt"
+    "file_created": true
   },
-  "success_criteria": "analysis_4.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "worst_performer.txt contains 'Engineering' (missed by 50). Sales missed by 50, Marketing missed by 10. Wait, 300-(250)=50. 50-(0)=50. Let's make Engineering budget 60.",
+  "failure_criteria": "Wrong department.",
+  "dependency_structure": {
+    "nodes": [
+      "Read CSV",
+      "Calculate totals",
+      "Read JSON",
+      "Compare totals to targets",
+      "Find max margin",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read CSV",
+        "Calculate totals"
+      ],
+      [
+        "Calculate totals",
+        "Compare totals to targets"
+      ],
+      [
+        "Read JSON",
+        "Compare totals to targets"
+      ],
+      [
+        "Compare totals to targets",
+        "Find max margin"
+      ],
+      [
+        "Find max margin",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Q1+Q2 totals computed",
+      "Margins computed"
+    ],
+    "terminal_state": "Department written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "analysis_4.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "analysis_4.txt"
+        "type": "file_content_regex",
+        "path": "worst_performer.txt",
+        "pattern": "^Engineering$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

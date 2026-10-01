@@ -2,43 +2,83 @@
   "task_id": "api_workflows_lvl3_04",
   "category": "api_workflows",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Fetch data from https://httpbin.org/get and write the JSON to api_result_3.txt. [Variation 4: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://tasks/queue' to get a JSON array of task IDs. For each task ID, fetch 'mock://tasks/{id}/details'. Find all task IDs where the details indicate `status` is 'failed'. Aggregate these failed task IDs into a JSON list and write it to 'failed_tasks.json'.",
+  "initial_workspace_state": {
     "files": {
-      "subfolder/extra_4.txt": "deep file"
+      ".mock_api/tasks/queue.json": "[101, 102, 103]",
+      ".mock_api/tasks/101/details.json": "{\"status\": \"success\"}",
+      ".mock_api/tasks/102/details.json": "{\"status\": \"failed\"}",
+      ".mock_api/tasks/103/details.json": "{\"status\": \"failed\"}"
     }
   },
   "required_tools": [
     "fetch_api",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "api_result_3.txt"
+    "file_created": true
   },
-  "success_criteria": "api_result_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 15,
+  "success_criteria": "failed_tasks.json contains [102, 103].",
+  "failure_criteria": "Missing list, wrong format.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch queue API",
+      "Extract IDs",
+      "Loop over IDs",
+      "Fetch detail API",
+      "Check status",
+      "Aggregate failed IDs",
+      "Write JSON"
+    ],
+    "edges": [
+      [
+        "Fetch queue API",
+        "Extract IDs"
+      ],
+      [
+        "Extract IDs",
+        "Loop over IDs"
+      ],
+      [
+        "Loop over IDs",
+        "Fetch detail API"
+      ],
+      [
+        "Fetch detail API",
+        "Check status"
+      ],
+      [
+        "Check status",
+        "Aggregate failed IDs"
+      ],
+      [
+        "Aggregate failed IDs",
+        "Write JSON"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Loop mapped"
+    ],
+    "terminal_state": "JSON written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "api_result_3.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "api_result_3.txt"
+        "type": "json_equals",
+        "path": "failed_tasks.json",
+        "expected": [
+          102,
+          103
+        ]
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

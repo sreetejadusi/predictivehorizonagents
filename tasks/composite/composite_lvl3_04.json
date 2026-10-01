@@ -2,48 +2,77 @@
   "task_id": "composite_lvl3_04",
   "category": "composite",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_3.txt. [Variation 4: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://tickets/unassigned'. Identify the ticket with the highest integer 'priority'. Read 'teams.json' to find the team handling that ticket's 'category'. Modify the python script 'assigner.py' to change the 'target_team' variable to this team, and run it. The script must complete successfully.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n",
-      "subfolder/extra_4.txt": "deep file"
+      ".mock_api/tickets/unassigned.json": "[{\"id\": 1, \"priority\": 10, \"category\": \"billing\"}, {\"id\": 2, \"priority\": 99, \"category\": \"network\"}]",
+      "teams.json": "{\"billing\": \"Finance\", \"network\": \"Infra\"}",
+      "assigner.py": "target_team = 'NONE'\nif target_team == 'Infra':\n    print('Assigned!')\nelse:\n    raise ValueError('Wrong team')"
     }
   },
   "required_tools": [
-    "list_directory",
+    "fetch_api",
     "read_file",
     "write_file",
     "execute_python",
-    "fetch_api",
-    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_3.txt"
+    "script_fixed": true
   },
-  "success_criteria": "final_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 15,
+  "success_criteria": "assigner.py prints 'Assigned!' without crashing.",
+  "failure_criteria": "Script crashes due to wrong team.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch tickets",
+      "Sort by priority",
+      "Read teams.json",
+      "Map category to team",
+      "Modify assigner.py",
+      "Execute assigner"
+    ],
+    "edges": [
+      [
+        "Fetch tickets",
+        "Sort by priority"
+      ],
+      [
+        "Sort by priority",
+        "Map category to team"
+      ],
+      [
+        "Read teams.json",
+        "Map category to team"
+      ],
+      [
+        "Map category to team",
+        "Modify assigner.py"
+      ],
+      [
+        "Modify assigner.py",
+        "Execute assigner"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Highest priority category found",
+      "Team mapped",
+      "Code modified"
+    ],
+    "terminal_state": "Execution succeeds"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_3.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "final_3.txt"
+        "type": "python_execution_output_matches",
+        "path": "assigner.py",
+        "expected_output": "Assigned!\n"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

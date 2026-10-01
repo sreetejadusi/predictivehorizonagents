@@ -2,48 +2,83 @@
   "task_id": "composite_lvl4_03",
   "category": "composite",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_4.txt. [Variation 3: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://ci/pipelines' to get active pipeline IDs. For each pipeline, fetch 'mock://ci/pipelines/{id}' to get the associated git commit hash. Read the local 'git_history.txt' to find the author of that commit (format: HASH AUTHOR). If the author is 'alice', fetch 'mock://ci/pipelines/{id}/cancel'. Write a python script 'audit.py' that, when run, prints the IDs of the pipelines you cancelled.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n",
-      "subfolder/extra_3.txt": "deep file"
+      ".mock_api/ci/pipelines.json": "[\"p1\", \"p2\"]",
+      ".mock_api/ci/pipelines/p1.json": "{\"commit\": \"a1b2\"}",
+      ".mock_api/ci/pipelines/p2.json": "{\"commit\": \"c3d4\"}",
+      ".mock_api/ci/pipelines/p2/cancel.json": "{\"status\": \"ok\"}",
+      "git_history.txt": "a1b2 bob\nc3d4 alice\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "fetch_api",
     "read_file",
     "write_file",
     "execute_python",
-    "fetch_api",
-    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_4.txt"
+    "script_written": true
   },
-  "success_criteria": "final_4.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 20,
+  "success_criteria": "audit.py prints p2.",
+  "failure_criteria": "Wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch pipelines",
+      "Loop fetch details",
+      "Read git log",
+      "Cross-reference authors",
+      "Condition check",
+      "Fetch cancel",
+      "Write script"
+    ],
+    "edges": [
+      [
+        "Fetch pipelines",
+        "Loop fetch details"
+      ],
+      [
+        "Loop fetch details",
+        "Cross-reference authors"
+      ],
+      [
+        "Read git log",
+        "Cross-reference authors"
+      ],
+      [
+        "Cross-reference authors",
+        "Condition check"
+      ],
+      [
+        "Condition check",
+        "Fetch cancel"
+      ],
+      [
+        "Fetch cancel",
+        "Write script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Authors mapped",
+      "Cancel triggered"
+    ],
+    "terminal_state": "Script written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    10
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_4.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "final_4.txt"
+        "type": "python_execution_output_matches",
+        "path": "audit.py",
+        "expected_output": "p2\n"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

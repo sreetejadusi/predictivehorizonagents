@@ -2,46 +2,66 @@
   "task_id": "data_processing_lvl3_04",
   "category": "data_processing",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_3.json. [Variation 4: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Read 'events.log'. It contains pipe-separated data: `timestamp|user|action|bytes`. Aggregate the total `bytes` transferred by each unique `user`. Output a JSON file 'usage.json' mapping username to total bytes as an integer.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}",
-      "subfolder/extra_4.txt": "deep file"
+      "events.log": "1000|alice|UPLOAD|500\\n1005|bob|DOWNLOAD|200\\n1010|alice|DOWNLOAD|150\\n1015|charlie|UPLOAD|1000"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_3.json"
+    "file_created": true
   },
-  "success_criteria": "data_out_3.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "usage.json contains {'alice': 650, 'bob': 200, 'charlie': 1000}.",
+  "failure_criteria": "JSON missing or wrong aggregations.",
+  "dependency_structure": {
+    "nodes": [
+      "Read log",
+      "Parse pipe-separated lines",
+      "Aggregate bytes per user",
+      "Write JSON"
+    ],
+    "edges": [
+      [
+        "Read log",
+        "Parse pipe-separated lines"
+      ],
+      [
+        "Parse pipe-separated lines",
+        "Aggregate bytes per user"
+      ],
+      [
+        "Aggregate bytes per user",
+        "Write JSON"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Aggregation map created"
+    ],
+    "terminal_state": "JSON written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_3.json"
-      },
-      {
-        "type": "file_exists",
-        "path": "data_out_3.json"
+        "type": "json_equals",
+        "path": "usage.json",
+        "expected": {
+          "alice": 650,
+          "bob": 200,
+          "charlie": 1000
+        }
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

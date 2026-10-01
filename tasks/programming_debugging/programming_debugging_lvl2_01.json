@@ -2,41 +2,62 @@
   "task_id": "programming_debugging_lvl2_01",
   "category": "programming_debugging",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Fix the syntax error in script_2.py so it runs successfully. [Variation 1: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "The script 'counter.py' tries to count the frequencies of characters in a string, but it crashes with a KeyError. Fix the script so it correctly counts the frequencies and prints the resulting dictionary.",
+  "initial_workspace_state": {
     "files": {
-      "script_2.py": "print('hello'  # missing parenthesis"
+      "counter.py": "s = 'hello'\ncounts = {}\nfor c in s:\n    counts[c] += 1\nprint(counts)\n",
+      ".eval.py": "import subprocess, ast\nres = subprocess.run(['python3', 'counter.py'], capture_output=True, text=True)\nassert res.returncode == 0\nd = ast.literal_eval(res.stdout.strip())\nassert d == {'h': 1, 'e': 1, 'l': 2, 'o': 1}"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "write_file",
     "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "script_2.py"
+    "script_fixed": true
   },
-  "success_criteria": "script_2.py exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "Prints correct dictionary.",
+  "failure_criteria": "KeyError remains.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify missing key initialization",
+      "Fix logic",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify missing key initialization"
+      ],
+      [
+        "Identify missing key initialization",
+        "Fix logic"
+      ],
+      [
+        "Fix logic",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Logic fixed"
+    ],
+    "terminal_state": "Execution passes"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "python_execution_passes",
-        "path": "script_2.py"
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

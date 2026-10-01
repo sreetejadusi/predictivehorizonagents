@@ -2,37 +2,57 @@
   "task_id": "api_workflows_lvl1_02",
   "category": "api_workflows",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Fetch data from https://httpbin.org/get and write the JSON to api_result_1.txt. [Variation 2: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
-    "files": {}
+  "task_instruction": "Fetch 'mock://config/theme' to get the theme settings (JSON). Extract the 'background_color' value and write it to 'bg.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/config/theme.json": "{\"background_color\": \"#ffffff\", \"font\": \"Arial\"}"
+    }
   },
   "required_tools": [
     "fetch_api",
     "write_file",
+    "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "api_result_1.txt"
+    "file_created": true
   },
-  "success_criteria": "api_result_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "bg.txt contains #ffffff",
+  "failure_criteria": "Wrong color, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch theme",
+      "Extract color",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch theme",
+        "Extract color"
+      ],
+      [
+        "Extract color",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Color isolated"
+    ],
+    "terminal_state": "File written"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "api_result_1.txt"
+        "type": "file_content_regex",
+        "path": "bg.txt",
+        "pattern": "^#ffffff\\n?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

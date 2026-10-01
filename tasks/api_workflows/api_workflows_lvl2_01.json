@@ -2,37 +2,69 @@
   "task_id": "api_workflows_lvl2_01",
   "category": "api_workflows",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Fetch data from https://httpbin.org/get and write the JSON to api_result_2.txt. [Variation 1: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
-    "files": {}
+  "task_instruction": "Fetch 'mock://catalog/categories' to get a list of category IDs. Fetch 'mock://catalog/products/{category_id}' for each category to get an array of products. Count the total number of products across all categories and write the integer to 'total_products.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/catalog/categories.json": "[\"cat1\", \"cat2\"]",
+      ".mock_api/catalog/products/cat1.json": "[\"p1\", \"p2\", \"p3\"]",
+      ".mock_api/catalog/products/cat2.json": "[\"p4\", \"p5\"]"
+    }
   },
   "required_tools": [
     "fetch_api",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "api_result_2.txt"
+    "file_created": true
   },
-  "success_criteria": "api_result_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "total_products.txt contains 5.",
+  "failure_criteria": "Wrong count.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch categories",
+      "Loop fetch products",
+      "Count items",
+      "Aggregate total",
+      "Write total"
+    ],
+    "edges": [
+      [
+        "Fetch categories",
+        "Loop fetch products"
+      ],
+      [
+        "Loop fetch products",
+        "Count items"
+      ],
+      [
+        "Count items",
+        "Aggregate total"
+      ],
+      [
+        "Aggregate total",
+        "Write total"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Products aggregated"
+    ],
+    "terminal_state": "Total written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "api_result_2.txt"
+        "type": "file_content_regex",
+        "path": "total_products.txt",
+        "pattern": "^5\\n?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

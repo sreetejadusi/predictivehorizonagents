@@ -2,37 +2,74 @@
   "task_id": "api_workflows_lvl2_02",
   "category": "api_workflows",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Fetch data from https://httpbin.org/get and write the JSON to api_result_2.txt. [Variation 2: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
-    "files": {}
+  "task_instruction": "Fetch 'mock://inventory/items' to get an array of item IDs. Fetch 'mock://inventory/details/{id}' for each ID. Find the ID of the item with the highest 'stock_count' and write that ID to 'max_stock.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/inventory/items.json": "[\"A1\", \"B2\"]",
+      ".mock_api/inventory/details/A1.json": "{\"stock_count\": 50}",
+      ".mock_api/inventory/details/B2.json": "{\"stock_count\": 150}"
+    }
   },
   "required_tools": [
     "fetch_api",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "api_result_2.txt"
+    "file_created": true
   },
-  "success_criteria": "api_result_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "max_stock.txt contains B2.",
+  "failure_criteria": "Wrong ID.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch items API",
+      "Extract IDs",
+      "Loop fetch details",
+      "Extract stock",
+      "Find max stock",
+      "Write ID"
+    ],
+    "edges": [
+      [
+        "Fetch items API",
+        "Extract IDs"
+      ],
+      [
+        "Extract IDs",
+        "Loop fetch details"
+      ],
+      [
+        "Loop fetch details",
+        "Extract stock"
+      ],
+      [
+        "Extract stock",
+        "Find max stock"
+      ],
+      [
+        "Find max stock",
+        "Write ID"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Max identified from loop"
+    ],
+    "terminal_state": "ID written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "api_result_2.txt"
+        "type": "file_content_regex",
+        "path": "max_stock.txt",
+        "pattern": "^B2$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

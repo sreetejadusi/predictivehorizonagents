@@ -2,41 +2,57 @@
   "task_id": "data_processing_lvl1_03",
   "category": "data_processing",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_1.json. [Variation 3: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Write a python script 'highest.py' that reads 'grades.txt' (which contains one integer per line) and outputs a new file 'highest.txt' containing only the maximum integer found in 'grades.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}"
+      "grades.txt": "85\n92\n78\n99\n",
+      ".eval.py": "import subprocess\nsubprocess.run(['python3', 'highest.py'], check=True)\nassert open('highest.txt').read().strip() == '99'\nwith open('grades.txt', 'w') as f: f.write('10\\n50\\n')\nsubprocess.run(['python3', 'highest.py'], check=True)\nassert open('highest.txt').read().strip() == '50'"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
     "execute_python",
+    "read_file",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_1.json"
+    "script_written": true
   },
-  "success_criteria": "data_out_1.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "highest.txt contains max.",
+  "failure_criteria": "Wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Read instructions",
+      "Write script",
+      "Execute on hidden data"
+    ],
+    "edges": [
+      [
+        "Read instructions",
+        "Write script"
+      ],
+      [
+        "Write script",
+        "Execute on hidden data"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Script generated"
+    ],
+    "terminal_state": "Output verified"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_1.json"
+        "type": "python_execution_passes",
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

@@ -2,48 +2,70 @@
   "task_id": "composite_lvl4_02",
   "category": "composite",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_4.txt. [Variation 2: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://cluster/nodes' to get an array of active node IPs. For each IP, read the local file 'configs/{ip}.yaml'. If the YAML config is missing 'ssl_enabled: true', write a python script 'report.py' that prints the string 'Insecure node: {ip}'. The evaluator will run report.py.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n",
-      "subfolder/extra_2.txt": "deep file"
+      ".mock_api/cluster/nodes.json": "[\"10.0.0.1\", \"10.0.0.2\"]",
+      "configs/10.0.0.1.yaml": "ssl_enabled: true\n",
+      "configs/10.0.0.2.yaml": "ssl_enabled: false\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "fetch_api",
     "read_file",
     "write_file",
     "execute_python",
-    "fetch_api",
-    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_4.txt"
+    "script_written": true
   },
-  "success_criteria": "final_4.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "report.py prints Insecure node: 10.0.0.2",
+  "failure_criteria": "Wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch nodes API",
+      "Loop over IPs",
+      "Read local YAMLs",
+      "Filter insecure",
+      "Write script"
+    ],
+    "edges": [
+      [
+        "Fetch nodes API",
+        "Loop over IPs"
+      ],
+      [
+        "Loop over IPs",
+        "Read local YAMLs"
+      ],
+      [
+        "Read local YAMLs",
+        "Filter insecure"
+      ],
+      [
+        "Filter insecure",
+        "Write script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Insecure nodes isolated"
+    ],
+    "terminal_state": "Script written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_4.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "final_4.txt"
+        "type": "python_execution_output_matches",
+        "path": "report.py",
+        "expected_output": "Insecure node: 10.0.0.2\n"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

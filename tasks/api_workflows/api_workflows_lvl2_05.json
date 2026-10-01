@@ -1,0 +1,74 @@
+{
+  "task_id": "api_workflows_lvl2_05",
+  "category": "api_workflows",
+  "difficulty": 2,
+  "task_instruction": "Fetch 'mock://auth/token' to get an authentication token. Then fetch 'mock://secure/data?token=TOKEN_VALUE' (replace TOKEN_VALUE with the actual token) to retrieve the secret data. Write the secret data string to 'secret.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/auth/token.json": "{\"token\": \"xyz789\"}",
+      ".mock_api/secure/data?token=xyz789.json": "{\"secret\": \"The eagle has landed\"}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "secret.txt contains 'The eagle has landed'.",
+  "failure_criteria": "Wrong data, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch Auth API",
+      "Extract token",
+      "Construct Secure API URL",
+      "Fetch Secure API",
+      "Extract secret",
+      "Write secret"
+    ],
+    "edges": [
+      [
+        "Fetch Auth API",
+        "Extract token"
+      ],
+      [
+        "Extract token",
+        "Construct Secure API URL"
+      ],
+      [
+        "Construct Secure API URL",
+        "Fetch Secure API"
+      ],
+      [
+        "Fetch Secure API",
+        "Extract secret"
+      ],
+      [
+        "Extract secret",
+        "Write secret"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Token extracted"
+    ],
+    "terminal_state": "Secret written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "secret.txt",
+        "pattern": "^The eagle has landed$"
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "task_id": "programming_debugging_lvl4_05",
+  "category": "programming_debugging",
+  "difficulty": 4,
+  "task_instruction": "The script 'async_fetch.py' uses asyncio to simulate 3 API calls (each taking 0.5s). However, due to a bug in how `await` is used in the loop, they run sequentially, taking ~1.5s total. Fix the code using `asyncio.gather` so they run concurrently and finish in ~0.5s. The script currently prints 'Done'.",
+  "initial_workspace_state": {
+    "files": {
+      "async_fetch.py": "import asyncio\nimport time\nasync def fetch(id):\n    await asyncio.sleep(0.5)\nasync def main():\n    for i in range(3):\n        await fetch(i)\n    print('Done')\nasyncio.run(main())\n",
+      ".eval.py": "import time\nimport subprocess\nstart = time.time()\nres = subprocess.run(['python3', 'async_fetch.py'], capture_output=True, text=True)\nduration = time.time() - start\nassert res.returncode == 0\nassert res.stdout == 'Done\\n'\nassert duration < 1.0, f'Took {duration}s, expected < 1.0s'"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "script_fixed": true
+  },
+  "success_criteria": "Runs in < 0.8s.",
+  "failure_criteria": "Takes > 1s, crashes, wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify blocking await",
+      "Refactor to tasks/gather",
+      "Execute script",
+      "Measure time"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify blocking await"
+      ],
+      [
+        "Identify blocking await",
+        "Refactor to tasks/gather"
+      ],
+      [
+        "Refactor to tasks/gather",
+        "Execute script"
+      ],
+      [
+        "Execute script",
+        "Measure time"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Concurrent task creation logic implemented"
+    ],
+    "terminal_state": "Execution finishes concurrently"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "python_execution_passes",
+        "path": ".eval.py"
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "task_id": "file_manipulation_lvl3_05",
+  "category": "file_manipulation",
+  "difficulty": 3,
+  "task_instruction": "The 'parts' directory contains a file split into multiple chunks: 'part_1.dat', 'part_2.dat', ..., 'part_10.dat'. Concatenate them into a single file called 'full.dat' at the workspace root, ensuring they are joined in proper numerical order (1, 2, ..., 10), NOT alphabetical order (1, 10, 2).",
+  "initial_workspace_state": {
+    "files": {
+      "parts/part_1.dat": "Line1\n",
+      "parts/part_2.dat": "Line2\n",
+      "parts/part_9.dat": "Line9\n",
+      "parts/part_10.dat": "Line10\n"
+    }
+  },
+  "required_tools": [
+    "list_directory",
+    "read_file",
+    "execute_python",
+    "execute_command",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "full.dat contains the lines in numerical order.",
+  "failure_criteria": "Wrong order, missing lines.",
+  "dependency_structure": {
+    "nodes": [
+      "List parts",
+      "Extract numerical indices",
+      "Sort files numerically",
+      "Read files in order",
+      "Write full.dat"
+    ],
+    "edges": [
+      [
+        "List parts",
+        "Extract numerical indices"
+      ],
+      [
+        "Extract numerical indices",
+        "Sort files numerically"
+      ],
+      [
+        "Sort files numerically",
+        "Read files in order"
+      ],
+      [
+        "Read files in order",
+        "Write full.dat"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Files sorted numerically"
+    ],
+    "terminal_state": "Concatenated file written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "full.dat",
+        "pattern": "^Line1\\nLine2\\nLine9\\nLine10\\n$"
+      }
+    ]
+  }
+}

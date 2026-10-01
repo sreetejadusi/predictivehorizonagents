@@ -2,41 +2,68 @@
   "task_id": "multi_step_analysis_lvl2_03",
   "category": "multi_step_analysis",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Combine contents of f1.txt and f2.txt into analysis_2.txt. [Variation 3: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Read 'build.log' to find the exact line where a compilation error occurred (the line containing 'error:'). The line mentions a source file and line number (e.g. src/main.c:42). Extract the function name enclosing that line from the C file, and write it to 'error_func.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "f1.txt": "A",
-      "f2.txt": "B"
+      "build.log": "Compiling...\nsrc/main.c:3: error: missing semicolon\nFailed.\n",
+      "src/main.c": "int init() {\n  return 0;\n}\nint process() {\n  int x = 5\n  return x;\n}\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "execute_command",
     "read_file",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "analysis_2.txt"
+    "file_created": true
   },
-  "success_criteria": "analysis_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "error_func.txt contains process.",
+  "failure_criteria": "Wrong function, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Read log",
+      "Extract file and line",
+      "Read C file",
+      "Find enclosing function",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read log",
+        "Extract file and line"
+      ],
+      [
+        "Extract file and line",
+        "Read C file"
+      ],
+      [
+        "Read C file",
+        "Find enclosing function"
+      ],
+      [
+        "Find enclosing function",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Error location identified"
+    ],
+    "terminal_state": "Function name written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "analysis_2.txt"
+        "type": "file_content_regex",
+        "path": "error_func.txt",
+        "pattern": "^process\\n?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

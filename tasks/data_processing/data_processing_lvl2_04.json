@@ -2,41 +2,68 @@
   "task_id": "data_processing_lvl2_04",
   "category": "data_processing",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_2.json. [Variation 4: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Read 'prices.json' (mapping item to price) and 'quantities.csv' (item,quantity). Merge the data for each item, calculate the total value (price * quantity) of all items combined. Output the single float value to 'total_value.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}"
+      "prices.json": "{\"apple\": 1.5, \"banana\": 0.5, \"orange\": 2.0}",
+      "quantities.csv": "item,quantity\napple,10\nbanana,20\norange,5\n"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_2.json"
+    "file_created": true
   },
-  "success_criteria": "data_out_2.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "total_value.txt contains 35.0.",
+  "failure_criteria": "Missing file, wrong math.",
+  "dependency_structure": {
+    "nodes": [
+      "Read prices JSON",
+      "Read quantities CSV",
+      "Merge data on item",
+      "Sum total value",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read prices JSON",
+        "Merge data on item"
+      ],
+      [
+        "Read quantities CSV",
+        "Merge data on item"
+      ],
+      [
+        "Merge data on item",
+        "Sum total value"
+      ],
+      [
+        "Sum total value",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Data merged"
+    ],
+    "terminal_state": "Total written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_2.json"
+        "type": "file_content_regex",
+        "path": "total_value.txt",
+        "pattern": "^35(\\.0)?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

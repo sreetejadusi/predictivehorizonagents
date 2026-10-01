@@ -2,43 +2,71 @@
   "task_id": "composite_lvl2_03",
   "category": "composite",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_2.txt. [Variation 3: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://metrics/cpu'. If the 'usage' is > 90, compress the 'logs/' directory into 'logs_archive.tar.gz' and delete the original 'logs/' directory. If <= 90, do nothing.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n"
+      ".mock_api/metrics/cpu.json": "{\"usage\": 95}",
+      "logs/app.log": "abc"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
-    "write_file",
-    "execute_python",
     "fetch_api",
     "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_2.txt"
+    "files_modified": true
   },
-  "success_criteria": "final_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "logs_archive.tar.gz exists, logs/ directory deleted.",
+  "failure_criteria": "logs/ still exists, tarball missing.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Parse JSON",
+      "Check condition",
+      "Create tarball",
+      "Delete directory"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Parse JSON"
+      ],
+      [
+        "Parse JSON",
+        "Check condition"
+      ],
+      [
+        "Check condition",
+        "Create tarball"
+      ],
+      [
+        "Create tarball",
+        "Delete directory"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Condition met",
+      "Archive created"
+    ],
+    "terminal_state": "Directory deleted"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "file_exists",
-        "path": "final_2.txt"
+        "path": "logs_archive.tar.gz"
+      },
+      {
+        "type": "file_missing",
+        "path": "logs/app.log"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

@@ -2,46 +2,62 @@
   "task_id": "programming_debugging_lvl3_02",
   "category": "programming_debugging",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Fix the syntax error in script_3.py so it runs successfully. [Variation 2: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "The script 'retry.py' has a decorator '@retry(3)' that currently swallows all exceptions unconditionally and loops infinitely. Fix the decorator logic so it ONLY catches 'ValueError', retries up to 'max_retries' times, and returns the result (or raises the ValueError if it exceeds retries).",
+  "initial_workspace_state": {
     "files": {
-      "script_3.py": "print('hello'  # missing parenthesis",
-      "subfolder/extra_2.txt": "deep file"
+      "retry.py": "def retry(max_retries):\n    def decorator(func):\n        def wrapper(*args, **kwargs):\n            while True:\n                try: return func(*args, **kwargs)\n                except: pass\n        return wrapper\n    return decorator\n",
+      ".eval.py": "\nfrom retry import retry\n@retry(2)\ndef fail_val():\n  fail_val.calls+=1\n  raise ValueError('err')\nfail_val.calls=0\ntry:\n  fail_val()\n  assert False\nexcept ValueError:\n  assert fail_val.calls==3\n\n@retry(2)\ndef fail_type():\n  fail_type.calls+=1\n  raise TypeError('err')\nfail_type.calls=0\ntry:\n  fail_type()\n  assert False\nexcept TypeError:\n  assert fail_type.calls==1\n"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "write_file",
     "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "script_3.py"
+    "script_fixed": true
   },
-  "success_criteria": "script_3.py exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "Decorator works.",
+  "failure_criteria": "Still infinite loop, catches wrong exceptions.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Fix exception type",
+      "Add retry limit logic",
+      "Test logic"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Fix exception type"
+      ],
+      [
+        "Fix exception type",
+        "Add retry limit logic"
+      ],
+      [
+        "Add retry limit logic",
+        "Test logic"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Decorator updated"
+    ],
+    "terminal_state": "Execution passes"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "python_execution_passes",
-        "path": "script_3.py"
-      },
-      {
-        "type": "file_exists",
-        "path": "script_3.py"
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

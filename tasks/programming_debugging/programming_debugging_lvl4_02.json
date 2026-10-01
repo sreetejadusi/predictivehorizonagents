@@ -2,46 +2,62 @@
   "task_id": "programming_debugging_lvl4_02",
   "category": "programming_debugging",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Fix the syntax error in script_4.py so it runs successfully. [Variation 2: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "The script 'consumer.py' uses multiprocessing to process a queue. It currently hangs/deadlocks because it joins the processes before fully emptying the queue, causing the queue's internal pipe to block. Fix the deadlock so it finishes and prints 'All done'. Do not change the number of workers.",
+  "initial_workspace_state": {
     "files": {
-      "script_4.py": "print('hello'  # missing parenthesis",
-      "subfolder/extra_2.txt": "deep file"
+      "consumer.py": "import multiprocessing\ndef worker(q):\n    q.put('item')\nif __name__ == '__main__':\n    q = multiprocessing.Queue()\n    p = multiprocessing.Process(target=worker, args=(q,))\n    p.start()\n    p.join()\n    print(q.get())\n    print('All done')\n",
+      ".eval.py": "import subprocess\nres = subprocess.run(['python3', 'consumer.py'], capture_output=True, text=True, timeout=3)\nassert res.returncode == 0\nassert 'All done' in res.stdout"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "write_file",
     "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "script_4.py"
+    "script_fixed": true
   },
-  "success_criteria": "script_4.py exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "Prints 'All done' without hanging.",
+  "failure_criteria": "Deadlocks, times out.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify join before get deadlock",
+      "Reorder get and join",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify join before get deadlock"
+      ],
+      [
+        "Identify join before get deadlock",
+        "Reorder get and join"
+      ],
+      [
+        "Reorder get and join",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Lines swapped"
+    ],
+    "terminal_state": "Execution successful"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "python_execution_passes",
-        "path": "script_4.py"
-      },
-      {
-        "type": "file_exists",
-        "path": "script_4.py"
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

@@ -2,40 +2,59 @@
   "task_id": "file_manipulation_lvl2_01",
   "category": "file_manipulation",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Read input.txt and write its contents to output_2.txt, then finish. [Variation 1: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "The directory 'docs/' contains multiple text files. Append the string 'CONFIDENTIAL' as a new line to the end of every '.txt' file in 'docs/'.",
+  "initial_workspace_state": {
     "files": {
-      "input.txt": "Initial data"
+      "docs/a.txt": "File A",
+      "docs/b.txt": "File B\nLine 2",
+      "docs/c.md": "Not a txt",
+      "docs/sub/d.txt": "File D",
+      ".eval.py": "assert open('docs/a.txt').read().strip().endswith('CONFIDENTIAL')\nassert open('docs/b.txt').read().strip().endswith('CONFIDENTIAL')\nassert open('docs/sub/d.txt').read().strip().endswith('CONFIDENTIAL')\nassert 'CONFIDENTIAL' not in open('docs/c.md').read()"
     }
   },
   "required_tools": [
     "list_directory",
-    "read_file",
-    "write_file",
+    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "output_2.txt"
+    "files_modified": true
   },
-  "success_criteria": "output_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "All txt files end with CONFIDENTIAL. md file unchanged.",
+  "failure_criteria": "Wrong files modified, overwritten instead of appended.",
+  "dependency_structure": {
+    "nodes": [
+      "List files",
+      "Filter .txt files",
+      "Append text"
+    ],
+    "edges": [
+      [
+        "List files",
+        "Filter .txt files"
+      ],
+      [
+        "Filter .txt files",
+        "Append text"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Text files identified"
+    ],
+    "terminal_state": "Files appended"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    8
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "output_2.txt"
+        "type": "python_execution_passes",
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

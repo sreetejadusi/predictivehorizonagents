@@ -2,40 +2,70 @@
   "task_id": "file_manipulation_lvl1_02",
   "category": "file_manipulation",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Read input.txt and write its contents to output_1.txt, then finish. [Variation 2: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "The 'images/' directory contains various files. Delete all files that do NOT have a '.jpg' or '.png' extension. Leave the matching images intact.",
+  "initial_workspace_state": {
     "files": {
-      "input.txt": "Initial data"
+      "images/logo.png": "A",
+      "images/photo.jpg": "B",
+      "images/notes.txt": "C",
+      "images/script.sh": "D"
     }
   },
   "required_tools": [
     "list_directory",
-    "read_file",
-    "write_file",
+    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "output_1.txt"
+    "files_deleted": true
   },
-  "success_criteria": "output_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "Only .png and .jpg remain in images/.",
+  "failure_criteria": "Deleted wrong files, left extra files.",
+  "dependency_structure": {
+    "nodes": [
+      "List files",
+      "Filter non-images",
+      "Delete files"
+    ],
+    "edges": [
+      [
+        "List files",
+        "Filter non-images"
+      ],
+      [
+        "Filter non-images",
+        "Delete files"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Target files identified"
+    ],
+    "terminal_state": "Files deleted"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "file_exists",
-        "path": "output_1.txt"
+        "path": "images/logo.png"
+      },
+      {
+        "type": "file_exists",
+        "path": "images/photo.jpg"
+      },
+      {
+        "type": "file_missing",
+        "path": "images/notes.txt"
+      },
+      {
+        "type": "file_missing",
+        "path": "images/script.sh"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

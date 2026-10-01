@@ -2,46 +2,81 @@
   "task_id": "multi_step_analysis_lvl3_02",
   "category": "multi_step_analysis",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Combine contents of f1.txt and f2.txt into analysis_3.txt. [Variation 2: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Read 'config.json' to find the active 'theme_id'. Then read 'themes/index.json' to find the CSS file corresponding to that theme_id. Read that specific CSS file and extract the hex code for '--primary-color'. Write the hex code to 'primary.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "f1.txt": "A",
-      "f2.txt": "B",
-      "subfolder/extra_2.txt": "deep file"
+      "config.json": "{\"theme_id\": \"ocean\"}",
+      "themes/index.json": "{\"desert\": \"desert.css\", \"ocean\": \"ocean.css\"}",
+      "themes/ocean.css": ":root { --primary-color: #0077be; --bg: #fff; }",
+      "themes/desert.css": ":root { --primary-color: #edc9af; --bg: #000; }"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "analysis_3.txt"
+    "file_created": true
   },
-  "success_criteria": "analysis_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "primary.txt contains #0077be.",
+  "failure_criteria": "Wrong color, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Read config",
+      "Extract theme_id",
+      "Read theme index",
+      "Extract css path",
+      "Read CSS",
+      "Extract color",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read config",
+        "Extract theme_id"
+      ],
+      [
+        "Extract theme_id",
+        "Read theme index"
+      ],
+      [
+        "Read theme index",
+        "Extract css path"
+      ],
+      [
+        "Extract css path",
+        "Read CSS"
+      ],
+      [
+        "Read CSS",
+        "Extract color"
+      ],
+      [
+        "Extract color",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "CSS path resolved",
+      "Color extracted"
+    ],
+    "terminal_state": "Hex written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "analysis_3.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "analysis_3.txt"
+        "type": "file_content_regex",
+        "path": "primary.txt",
+        "pattern": "^#0077be$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

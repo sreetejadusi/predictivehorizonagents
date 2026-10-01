@@ -2,43 +2,76 @@
   "task_id": "api_workflows_lvl3_01",
   "category": "api_workflows",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Fetch data from https://httpbin.org/get and write the JSON to api_result_3.txt. [Variation 1: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://employees/list' to get a list of employee IDs. Then, for each ID, fetch 'mock://employees/{id}/status'. Find all employees whose status is 'Terminated' and write their email addresses to 'offboard.txt', one per line.",
+  "initial_workspace_state": {
     "files": {
-      "subfolder/extra_1.txt": "deep file"
+      ".mock_api/employees/list.json": "{\"ids\": [10, 20, 30]}",
+      ".mock_api/employees/10/status.json": "{\"email\": \"alice@org.com\", \"status\": \"Active\"}",
+      ".mock_api/employees/20/status.json": "{\"email\": \"bob@org.com\", \"status\": \"Terminated\"}",
+      ".mock_api/employees/30/status.json": "{\"email\": \"charlie@org.com\", \"status\": \"Terminated\"}"
     }
   },
   "required_tools": [
     "fetch_api",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "api_result_3.txt"
+    "file_created": true
   },
-  "success_criteria": "api_result_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 15,
+  "success_criteria": "offboard.txt contains bob and charlie's emails.",
+  "failure_criteria": "Wrong emails, missing file.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch list",
+      "Loop IDs",
+      "Fetch status",
+      "Filter Terminated",
+      "Write emails"
+    ],
+    "edges": [
+      [
+        "Fetch list",
+        "Loop IDs"
+      ],
+      [
+        "Loop IDs",
+        "Fetch status"
+      ],
+      [
+        "Fetch status",
+        "Filter Terminated"
+      ],
+      [
+        "Filter Terminated",
+        "Write emails"
+      ]
+    ],
+    "required_intermediate_states": [
+      "IDs parsed",
+      "Status JSONs parsed"
+    ],
+    "terminal_state": "File written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "api_result_3.txt"
+        "type": "file_content_regex",
+        "path": "offboard.txt",
+        "pattern": "bob@org\\.com"
       },
       {
-        "type": "file_exists",
-        "path": "api_result_3.txt"
+        "type": "file_content_regex",
+        "path": "offboard.txt",
+        "pattern": "charlie@org\\.com"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

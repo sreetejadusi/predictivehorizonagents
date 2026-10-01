@@ -2,45 +2,74 @@
   "task_id": "file_manipulation_lvl4_03",
   "category": "file_manipulation",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Read input.txt and write its contents to output_4.txt, then finish. [Variation 3: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "The 'archives/' directory contains '.zip' files nested arbitrarily deep. Some of these archives contain a file named 'secret.key'. Find all '.zip' archives containing 'secret.key', extract just the 'secret.key' file from each, and move them to a new 'keys/' directory at the workspace root, renaming them to '{archive_name}_secret.key' (e.g., 'backup.zip_secret.key').",
+  "initial_workspace_state": {
     "files": {
-      "input.txt": "Initial data",
-      "subfolder/extra_3.txt": "deep file"
+      "archives/a.zip": "",
+      "archives/sub/b.zip": "",
+      "archives/sub/c.zip": ""
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
-    "write_file",
+    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "output_4.txt"
+    "keys_extracted": true
   },
-  "success_criteria": "output_4.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "keys directory has correct renamed files.",
+  "failure_criteria": "Missing keys, wrong names, flattened incorrectly.",
+  "dependency_structure": {
+    "nodes": [
+      "Find zips",
+      "Loop over zips",
+      "Check contents",
+      "Extract conditional",
+      "Rename and move"
+    ],
+    "edges": [
+      [
+        "Find zips",
+        "Loop over zips"
+      ],
+      [
+        "Loop over zips",
+        "Check contents"
+      ],
+      [
+        "Check contents",
+        "Extract conditional"
+      ],
+      [
+        "Extract conditional",
+        "Rename and move"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Target zips identified"
+    ],
+    "terminal_state": "Keys isolated"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "file_exists",
-        "path": "output_4.txt"
+        "path": "keys/a.zip_secret.key"
       },
       {
         "type": "file_exists",
-        "path": "output_4.txt"
+        "path": "keys/c.zip_secret.key"
+      },
+      {
+        "type": "file_missing",
+        "path": "keys/b.zip_secret.key"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

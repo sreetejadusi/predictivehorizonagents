@@ -2,46 +2,68 @@
   "task_id": "data_processing_lvl3_03",
   "category": "data_processing",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_3.json. [Variation 3: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Write a python script 'audit_budget.py' that reads 'employees.json' (array of objects with id, dept, salary) and 'departments.json' (array of objects with dept, budget). Check if the sum of salaries in each department exceeds its budget. Output a JSON 'over_budget.json' mapping the department name to the amount it is over budget (e.g., {'Sales': 5000}). Exclude departments that are within or equal to budget.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}",
-      "subfolder/extra_3.txt": "deep file"
+      "employees.json": "[{\"id\": 1, \"dept\": \"HR\", \"salary\": 50}, {\"id\": 2, \"dept\": \"HR\", \"salary\": 60}, {\"id\": 3, \"dept\": \"IT\", \"salary\": 100}]",
+      "departments.json": "[{\"dept\": \"HR\", \"budget\": 100}, {\"dept\": \"IT\", \"budget\": 150}]",
+      ".eval.py": "import subprocess, json\nsubprocess.run(['python3', 'audit_budget.py'], check=True)\nres = json.load(open('over_budget.json'))\nassert res == {'HR': 10}\nwith open('departments.json', 'w') as f: f.write('[{\"dept\": \"HR\", \"budget\": 200}, {\"dept\": \"IT\", \"budget\": 50}]')\nsubprocess.run(['python3', 'audit_budget.py'], check=True)\nres = json.load(open('over_budget.json'))\nassert res == {'IT': 50}"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
     "execute_python",
+    "read_file",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_3.json"
+    "script_written": true
   },
-  "success_criteria": "data_out_3.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "over_budget.json is correct.",
+  "failure_criteria": "Wrong sums, includes within-budget depts.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSONs",
+      "Group salaries",
+      "Compare to budget",
+      "Filter over budget",
+      "Write JSON"
+    ],
+    "edges": [
+      [
+        "Read JSONs",
+        "Group salaries"
+      ],
+      [
+        "Group salaries",
+        "Compare to budget"
+      ],
+      [
+        "Compare to budget",
+        "Filter over budget"
+      ],
+      [
+        "Filter over budget",
+        "Write JSON"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Salaries grouped"
+    ],
+    "terminal_state": "Evaluation passes"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_3.json"
-      },
-      {
-        "type": "file_exists",
-        "path": "data_out_3.json"
+        "type": "python_execution_passes",
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

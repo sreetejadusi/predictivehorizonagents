@@ -2,46 +2,62 @@
   "task_id": "programming_debugging_lvl3_03",
   "category": "programming_debugging",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Fix the syntax error in script_3.py so it runs successfully. [Variation 3: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "The python script 'parser.py' parses a custom log string using regex, but it exhibits catastrophic backtracking on malformed inputs, causing it to hang. Optimize the regex in the script so it executes quickly and correctly extracts the string 'target' from the log.",
+  "initial_workspace_state": {
     "files": {
-      "script_3.py": "print('hello'  # missing parenthesis",
-      "subfolder/extra_3.txt": "deep file"
+      "parser.py": "import re\nlog = '<' + '='*50 + '>target'\n# Catastrophic backtracking regex\nmatch = re.search(r'<(=+)+>(\\w+)', log)\nprint(match.group(2))\n",
+      ".eval.py": "\nimport subprocess, time\nstart = time.time()\nres = subprocess.run(['python3', 'parser.py'], capture_output=True, text=True, timeout=2)\nassert time.time() - start < 1.0\nassert res.stdout.strip() == 'target'\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "execute_command",
     "read_file",
     "write_file",
-    "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "script_3.py"
+    "script_fixed": true
   },
-  "success_criteria": "script_3.py exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "Script executes under 1s and prints 'target'.",
+  "failure_criteria": "Hangs or wrong regex.",
+  "dependency_structure": {
+    "nodes": [
+      "Read code",
+      "Identify backtracking regex",
+      "Optimize regex",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Read code",
+        "Identify backtracking regex"
+      ],
+      [
+        "Identify backtracking regex",
+        "Optimize regex"
+      ],
+      [
+        "Optimize regex",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Regex optimized"
+    ],
+    "terminal_state": "Execution passes quickly"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "python_execution_passes",
-        "path": "script_3.py"
-      },
-      {
-        "type": "file_exists",
-        "path": "script_3.py"
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

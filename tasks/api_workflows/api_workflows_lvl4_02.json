@@ -2,43 +2,81 @@
   "task_id": "api_workflows_lvl4_02",
   "category": "api_workflows",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Fetch data from https://httpbin.org/get and write the JSON to api_result_4.txt. [Variation 2: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://discovery' which returns the URL for the user service. Fetch that service URL to get a list of users. For each user, if their 'role' is 'admin', fetch their 'profile_url'. Extract the 'email' of all admins and write them (newline separated) to 'admins.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "subfolder/extra_2.txt": "deep file"
+      ".mock_api/discovery.json": "{\"user_service\": \"mock://users/list\"}",
+      ".mock_api/users/list.json": "[{\"id\": 1, \"role\": \"admin\", \"profile_url\": \"mock://users/1/profile\"}, {\"id\": 2, \"role\": \"user\", \"profile_url\": \"mock://users/2/profile\"}]",
+      ".mock_api/users/1/profile.json": "{\"email\": \"admin@example.com\"}",
+      ".mock_api/users/2/profile.json": "{\"email\": \"user@example.com\"}",
+      ".eval.py": "assert 'user@example.com' not in open('admins.txt').read()"
     }
   },
   "required_tools": [
     "fetch_api",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "api_result_4.txt"
+    "file_created": true
   },
-  "success_criteria": "api_result_4.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "admins.txt contains admin@example.com",
+  "failure_criteria": "Contains user@example.com, missing.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch discovery",
+      "Fetch users",
+      "Filter admins",
+      "Fetch profiles",
+      "Extract emails",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch discovery",
+        "Fetch users"
+      ],
+      [
+        "Fetch users",
+        "Filter admins"
+      ],
+      [
+        "Filter admins",
+        "Fetch profiles"
+      ],
+      [
+        "Fetch profiles",
+        "Extract emails"
+      ],
+      [
+        "Extract emails",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Admins filtered",
+      "Profiles fetched"
+    ],
+    "terminal_state": "Emails written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "api_result_4.txt"
+        "type": "file_content_regex",
+        "path": "admins.txt",
+        "pattern": "admin@example\\.com\\n?"
       },
       {
-        "type": "file_exists",
-        "path": "api_result_4.txt"
+        "type": "python_execution_passes",
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

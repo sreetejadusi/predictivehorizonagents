@@ -1,0 +1,58 @@
+{
+  "task_id": "api_workflows_lvl1_05",
+  "category": "api_workflows",
+  "difficulty": 1,
+  "task_instruction": "Fetch 'mock://exchange/rates'. Extract the exchange rate for 'EUR' to 'USD' (the value under key 'USD' inside the 'EUR' object) and save it to 'rate.txt'.",
+  "initial_workspace_state": {
+    "files": {
+      ".mock_api/exchange/rates.json": "{\"EUR\": {\"USD\": 1.12, \"GBP\": 0.85}}"
+    }
+  },
+  "required_tools": [
+    "fetch_api",
+    "write_file",
+    "execute_python",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "rate.txt contains 1.12.",
+  "failure_criteria": "File missing or wrong rate.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Parse JSON",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Parse JSON"
+      ],
+      [
+        "Parse JSON",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "JSON parsed"
+    ],
+    "terminal_state": "Rate written"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "rate.txt",
+        "pattern": "^1\\.12$"
+      }
+    ]
+  }
+}

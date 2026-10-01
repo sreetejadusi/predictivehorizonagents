@@ -2,48 +2,84 @@
   "task_id": "composite_lvl4_01",
   "category": "composite",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_4.txt. [Variation 1: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://alerts/active' to retrieve the current active alert. Extract the 'server_id'. Look in the 'logs' directory for the log corresponding to that server_id, and identify the exact Python Exception type it threw (e.g. ValueError, KeyError). The source code that threw this is in 'src/process.py'. Modify 'src/process.py' to wrap the failing code in a try/except block catching that specific exception, and print 'Handled'.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n",
-      "subfolder/extra_1.txt": "deep file"
+      ".mock_api/alerts/active.json": "{\"alert_id\": 99, \"server_id\": \"srv_01\"}",
+      "logs/srv_01.log": "Traceback:\\n  File 'process.py', line 2\\nZeroDivisionError: division by zero",
+      "logs/srv_02.log": "MemoryError",
+      "src/process.py": "def run():\\n    x = 1 / 0\\n\\nrun()\\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "fetch_api",
     "read_file",
     "write_file",
+    "list_directory",
     "execute_python",
-    "fetch_api",
     "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_4.txt"
+    "script_fixed": true
   },
-  "success_criteria": "final_4.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 20,
+  "success_criteria": "process.py prints 'Handled' instead of throwing an exception.",
+  "failure_criteria": "Script crashes, catches wrong exception, or prints wrong text.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch API",
+      "Extract server_id",
+      "Read log",
+      "Identify exception",
+      "Read source",
+      "Modify source",
+      "Test execution"
+    ],
+    "edges": [
+      [
+        "Fetch API",
+        "Extract server_id"
+      ],
+      [
+        "Extract server_id",
+        "Read log"
+      ],
+      [
+        "Read log",
+        "Identify exception"
+      ],
+      [
+        "Identify exception",
+        "Modify source"
+      ],
+      [
+        "Read source",
+        "Modify source"
+      ],
+      [
+        "Modify source",
+        "Test execution"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Exception identified",
+      "Code mutated"
+    ],
+    "terminal_state": "Script executes and prints Handled"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    15
+  ],
+  "maximum_horizon": 25,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_4.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "final_4.txt"
+        "type": "python_execution_output_matches",
+        "path": "src/process.py",
+        "expected_output": "Handled"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

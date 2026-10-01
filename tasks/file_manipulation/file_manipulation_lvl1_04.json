@@ -2,40 +2,54 @@
   "task_id": "file_manipulation_lvl1_04",
   "category": "file_manipulation",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Read input.txt and write its contents to output_1.txt, then finish. [Variation 4: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Create a new directory structure 'workspace/assets/img' at the root. Move the file 'logo.png' into this new directory.",
+  "initial_workspace_state": {
     "files": {
-      "input.txt": "Initial data"
+      "logo.png": "PNG_DATA"
     }
   },
   "required_tools": [
+    "execute_command",
     "list_directory",
-    "read_file",
-    "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "output_1.txt"
+    "file_moved": true
   },
-  "success_criteria": "output_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "logo.png is successfully moved into the deeply nested directory.",
+  "failure_criteria": "Directory missing, file not moved, file copied instead.",
+  "dependency_structure": {
+    "nodes": [
+      "Create nested directories",
+      "Move file"
+    ],
+    "edges": [
+      [
+        "Create nested directories",
+        "Move file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Directories exist"
+    ],
+    "terminal_state": "File resides in target directory"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
   "evaluation_procedure": {
     "rules": [
       {
         "type": "file_exists",
-        "path": "output_1.txt"
+        "path": "workspace/assets/img/logo.png"
+      },
+      {
+        "type": "file_missing",
+        "path": "logo.png"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

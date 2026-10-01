@@ -2,41 +2,68 @@
   "task_id": "multi_step_analysis_lvl1_04",
   "category": "multi_step_analysis",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Combine contents of f1.txt and f2.txt into analysis_1.txt. [Variation 4: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Look at 'system_config.yaml'. Find the `primary_node` ID. Then read the file in `nodes/{primary_node_id}.txt` to find its IP address. Write the IP address to 'ip.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "f1.txt": "A",
-      "f2.txt": "B"
+      "system_config.yaml": "cluster: prod\\nprimary_node: node_42\\n",
+      "nodes/node_42.txt": "IP: 192.168.1.100\\n",
+      "nodes/node_01.txt": "IP: 192.168.1.101\\n"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "analysis_1.txt"
+    "file_created": true
   },
-  "success_criteria": "analysis_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "ip.txt contains '192.168.1.100'.",
+  "failure_criteria": "File missing or wrong IP.",
+  "dependency_structure": {
+    "nodes": [
+      "Read yaml",
+      "Extract node ID",
+      "Read node txt",
+      "Extract IP",
+      "Write IP"
+    ],
+    "edges": [
+      [
+        "Read yaml",
+        "Extract node ID"
+      ],
+      [
+        "Extract node ID",
+        "Read node txt"
+      ],
+      [
+        "Read node txt",
+        "Extract IP"
+      ],
+      [
+        "Extract IP",
+        "Write IP"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Node ID found"
+    ],
+    "terminal_state": "IP written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "analysis_1.txt"
+        "type": "file_content_regex",
+        "path": "ip.txt",
+        "pattern": "192\\.168\\.1\\.100"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

@@ -2,46 +2,77 @@
   "task_id": "data_processing_lvl4_04",
   "category": "data_processing",
   "difficulty": 4,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 8,
-    "number_of_dependent_subtasks": 4,
-    "number_of_required_tool_interactions": 5,
-    "number_of_environment_state_transitions": 4,
-    "number_of_information_dependencies": 4,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 5
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_4.json. [Variation 4: Ensure compliance with level 4 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Read 'server_metrics.json' which contains CPU utilization over time (array of {timestamp, cpu}). Identify the single longest continuous period (most consecutive readings) where CPU strictly exceeds 90. Output the start and end timestamps of this period to 'cpu_spike.txt', separated by a comma.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}",
-      "subfolder/extra_4.txt": "deep file"
+      "server_metrics.json": "[{\"timestamp\": 1, \"cpu\": 50}, {\"timestamp\": 2, \"cpu\": 95}, {\"timestamp\": 3, \"cpu\": 92}, {\"timestamp\": 4, \"cpu\": 80}, {\"timestamp\": 5, \"cpu\": 99}, {\"timestamp\": 6, \"cpu\": 98}, {\"timestamp\": 7, \"cpu\": 91}, {\"timestamp\": 8, \"cpu\": 85}]"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_4.json"
+    "file_created": true
   },
-  "success_criteria": "data_out_4.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "cpu_spike.txt contains '5,7'.",
+  "failure_criteria": "Wrong bounds or wrong sequence selected.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSON",
+      "Iterate items",
+      "Check condition >90",
+      "Track contiguous subsequences",
+      "Find max length subsequence",
+      "Extract start and end",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read JSON",
+        "Iterate items"
+      ],
+      [
+        "Iterate items",
+        "Check condition >90"
+      ],
+      [
+        "Check condition >90",
+        "Track contiguous subsequences"
+      ],
+      [
+        "Track contiguous subsequences",
+        "Find max length subsequence"
+      ],
+      [
+        "Find max length subsequence",
+        "Extract start and end"
+      ],
+      [
+        "Extract start and end",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Sequences identified and lengths compared"
+    ],
+    "terminal_state": "Bounds written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
   "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_4.json"
-      },
-      {
-        "type": "file_exists",
-        "path": "data_out_4.json"
+        "type": "file_content_regex",
+        "path": "cpu_spike.txt",
+        "pattern": "^5,7$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

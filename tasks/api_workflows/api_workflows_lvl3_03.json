@@ -2,43 +2,83 @@
   "task_id": "api_workflows_lvl3_03",
   "category": "api_workflows",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Fetch data from https://httpbin.org/get and write the JSON to api_result_3.txt. [Variation 3: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://ecommerce/orders' to get a list of pending order IDs. For each order, fetch 'mock://ecommerce/orders/{id}' to see the required item ID. Then fetch 'mock://ecommerce/inventory/{item}' to check 'stock_count'. If stock is > 0, fetch 'mock://ecommerce/orders/{id}/fulfill'. Write the number of fulfilled orders to 'fulfilled.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "subfolder/extra_3.txt": "deep file"
+      ".mock_api/ecommerce/orders.json": "[\"o1\", \"o2\"]",
+      ".mock_api/ecommerce/orders/o1.json": "{\"item\": \"itemA\"}",
+      ".mock_api/ecommerce/orders/o2.json": "{\"item\": \"itemB\"}",
+      ".mock_api/ecommerce/inventory/itemA.json": "{\"stock_count\": 0}",
+      ".mock_api/ecommerce/inventory/itemB.json": "{\"stock_count\": 5}",
+      ".mock_api/ecommerce/orders/o2/fulfill.json": "{\"status\": \"ok\"}"
     }
   },
   "required_tools": [
     "fetch_api",
+    "execute_command",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "api_result_3.txt"
+    "file_created": true
   },
-  "success_criteria": "api_result_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 15,
+  "success_criteria": "fulfilled.txt contains 1.",
+  "failure_criteria": "Wrong count.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch orders",
+      "Loop fetch order details",
+      "Loop fetch inventory",
+      "Check stock condition",
+      "Loop fetch fulfill",
+      "Count fulfillments",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Fetch orders",
+        "Loop fetch order details"
+      ],
+      [
+        "Loop fetch order details",
+        "Loop fetch inventory"
+      ],
+      [
+        "Loop fetch inventory",
+        "Check stock condition"
+      ],
+      [
+        "Check stock condition",
+        "Loop fetch fulfill"
+      ],
+      [
+        "Loop fetch fulfill",
+        "Count fulfillments"
+      ],
+      [
+        "Count fulfillments",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Stock evaluated",
+      "Fulfillments triggered"
+    ],
+    "terminal_state": "Count written"
+  },
+  "minimum_legitimate_action_depth": 5,
+  "expected_horizon_range": [
+    6,
+    12
+  ],
+  "maximum_horizon": 20,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "api_result_3.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "api_result_3.txt"
+        "type": "file_content_regex",
+        "path": "fulfilled.txt",
+        "pattern": "^1\\n?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

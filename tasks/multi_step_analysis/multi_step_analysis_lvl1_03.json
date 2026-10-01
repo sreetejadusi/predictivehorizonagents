@@ -2,41 +2,68 @@
   "task_id": "multi_step_analysis_lvl1_03",
   "category": "multi_step_analysis",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Combine contents of f1.txt and f2.txt into analysis_1.txt. [Variation 3: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Read 'README.md'. It mentions a server port (e.g., 'runs on port 8080'). Extract this port number. Then read 'server.xml' and replace the string 'PORT_PLACEHOLDER' with this port number in-place.",
+  "initial_workspace_state": {
     "files": {
-      "f1.txt": "A",
-      "f2.txt": "B"
+      "README.md": "Welcome!\nOur server runs on port 9090.\nEnjoy.",
+      "server.xml": "<config>\n  <port>PORT_PLACEHOLDER</port>\n</config>\n"
     }
   },
   "required_tools": [
-    "list_directory",
+    "execute_command",
     "read_file",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "analysis_1.txt"
+    "file_modified": true
   },
-  "success_criteria": "analysis_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "server.xml has correct port.",
+  "failure_criteria": "Wrong port, placeholder remains.",
+  "dependency_structure": {
+    "nodes": [
+      "Read MD",
+      "Extract port",
+      "Read XML",
+      "Replace placeholder",
+      "Write XML"
+    ],
+    "edges": [
+      [
+        "Read MD",
+        "Extract port"
+      ],
+      [
+        "Extract port",
+        "Read XML"
+      ],
+      [
+        "Read XML",
+        "Replace placeholder"
+      ],
+      [
+        "Replace placeholder",
+        "Write XML"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Port extracted"
+    ],
+    "terminal_state": "File overwritten"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "analysis_1.txt"
+        "type": "file_content_regex",
+        "path": "server.xml",
+        "pattern": ".*9090.*"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

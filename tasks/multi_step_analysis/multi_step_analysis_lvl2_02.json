@@ -2,41 +2,70 @@
   "task_id": "multi_step_analysis_lvl2_02",
   "category": "multi_step_analysis",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Combine contents of f1.txt and f2.txt into analysis_2.txt. [Variation 2: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Read 'dependencies.yaml' to find the 'core' component's repo name. Then read the 'repositories/' directory to find the README.md for that repo. Extract the build command (the entire line starting with '$ ') from the README and write it to 'build.sh' (without the '$ ').",
+  "initial_workspace_state": {
     "files": {
-      "f1.txt": "A",
-      "f2.txt": "B"
+      "dependencies.yaml": "components:\n  ui: ui-repo\n  core: backend-api\n",
+      "repositories/backend-api/README.md": "# Backend\nTo build:\n$ make build-core\n",
+      "repositories/ui-repo/README.md": "# UI\n$ npm run build\n"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "write_file",
+    "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "analysis_2.txt"
+    "file_created": true
   },
-  "success_criteria": "analysis_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "build.sh contains 'make build-core'.",
+  "failure_criteria": "Wrong command, contains $. ",
+  "dependency_structure": {
+    "nodes": [
+      "Read YAML",
+      "Extract repo name",
+      "Read README",
+      "Extract command",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read YAML",
+        "Extract repo name"
+      ],
+      [
+        "Extract repo name",
+        "Read README"
+      ],
+      [
+        "Read README",
+        "Extract command"
+      ],
+      [
+        "Extract command",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Repo identified",
+      "Command extracted"
+    ],
+    "terminal_state": "Command written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
+  "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "analysis_2.txt"
+        "type": "file_content_regex",
+        "path": "build.sh",
+        "pattern": "^make build-core\\n?$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

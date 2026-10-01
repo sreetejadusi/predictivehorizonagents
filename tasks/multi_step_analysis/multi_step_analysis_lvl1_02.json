@@ -2,41 +2,57 @@
   "task_id": "multi_step_analysis_lvl1_02",
   "category": "multi_step_analysis",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Combine contents of f1.txt and f2.txt into analysis_1.txt. [Variation 2: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Read 'package_lock.json' and find the version string for the 'lodash' dependency. Write that version string to 'lodash_version.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "f1.txt": "A",
-      "f2.txt": "B"
+      "package_lock.json": "{\"dependencies\": {\"react\": {\"version\": \"17.0.2\"}, \"lodash\": {\"version\": \"4.17.21\"}}}"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
+    "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "analysis_1.txt"
+    "file_created": true
   },
-  "success_criteria": "analysis_1.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "lodash_version.txt contains 4.17.21.",
+  "failure_criteria": "Wrong version, file missing.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSON",
+      "Extract version",
+      "Write file"
+    ],
+    "edges": [
+      [
+        "Read JSON",
+        "Extract version"
+      ],
+      [
+        "Extract version",
+        "Write file"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Version isolated"
+    ],
+    "terminal_state": "File written"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "analysis_1.txt"
+        "type": "file_content_regex",
+        "path": "lodash_version.txt",
+        "pattern": "^4\\.17\\.21$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

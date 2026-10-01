@@ -1,0 +1,74 @@
+{
+  "task_id": "multi_step_analysis_lvl4_05",
+  "category": "multi_step_analysis",
+  "difficulty": 4,
+  "task_instruction": "Analyze 'graph.json' which represents a network topology with 'nodes' and 'edges' (source, target, bandwidth, edge_id). Find the shortest path (fewest hops) between 'NodeA' and 'NodeC'. Along this specific shortest path, identify the edge with the lowest bandwidth (the bottleneck). Write its 'edge_id' to 'bottleneck.txt'. Note: all edges are directed.",
+  "initial_workspace_state": {
+    "files": {
+      "graph.json": "{\"edges\": [{\"id\": \"e1\", \"src\": \"NodeA\", \"tgt\": \"NodeB\", \"bw\": 100}, {\"id\": \"e2\", \"src\": \"NodeB\", \"tgt\": \"NodeC\", \"bw\": 50}, {\"id\": \"e3\", \"src\": \"NodeA\", \"tgt\": \"NodeD\", \"bw\": 10}, {\"id\": \"e4\", \"src\": \"NodeD\", \"tgt\": \"NodeE\", \"bw\": 1000}, {\"id\": \"e5\", \"src\": \"NodeE\", \"tgt\": \"NodeC\", \"bw\": 1000}]}"
+    }
+  },
+  "required_tools": [
+    "read_file",
+    "execute_python",
+    "write_file",
+    "finish"
+  ],
+  "expected_final_state": {
+    "file_created": true
+  },
+  "success_criteria": "bottleneck.txt contains 'e2'.",
+  "failure_criteria": "Wrong edge ID.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSON",
+      "Build graph",
+      "Find shortest path A->C",
+      "Iterate edges on path",
+      "Find minimum bw edge",
+      "Write edge_id"
+    ],
+    "edges": [
+      [
+        "Read JSON",
+        "Build graph"
+      ],
+      [
+        "Build graph",
+        "Find shortest path A->C"
+      ],
+      [
+        "Find shortest path A->C",
+        "Iterate edges on path"
+      ],
+      [
+        "Iterate edges on path",
+        "Find minimum bw edge"
+      ],
+      [
+        "Find minimum bw edge",
+        "Write edge_id"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Shortest path computed",
+      "Path edges mapped"
+    ],
+    "terminal_state": "Bottleneck written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    5,
+    12
+  ],
+  "maximum_horizon": 20,
+  "evaluation_procedure": {
+    "rules": [
+      {
+        "type": "file_content_regex",
+        "path": "bottleneck.txt",
+        "pattern": "^e2$"
+      }
+    ]
+  }
+}

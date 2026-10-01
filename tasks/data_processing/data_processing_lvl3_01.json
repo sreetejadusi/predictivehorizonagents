@@ -2,46 +2,68 @@
   "task_id": "data_processing_lvl3_01",
   "category": "data_processing",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_3.json. [Variation 1: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Write a python script 'filter_users.py' that reads 'users.csv' (id,name,age) and 'banned.json' (array of integer ids). It should output a new CSV 'active_users.csv' containing only users who are strictly older than 18 AND not in the banned list. The output must include the header. The script will be tested against hidden data.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}",
-      "subfolder/extra_1.txt": "deep file"
+      "users.csv": "id,name,age\n1,Alice,20\n2,Bob,17\n3,Charlie,25\n4,Dave,30\n",
+      "banned.json": "[3]",
+      ".eval.py": "import subprocess\nsubprocess.run(['python3', 'filter_users.py'], check=True)\nout=open('active_users.csv').read()\nassert 'Alice' in out and 'Dave' in out and 'Bob' not in out and 'Charlie' not in out\nwith open('banned.json', 'w') as f: f.write('[1]')\nsubprocess.run(['python3', 'filter_users.py'], check=True)\nout=open('active_users.csv').read()\nassert 'Dave' in out and 'Charlie' in out and 'Alice' not in out"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
-    "execute_python",
     "write_file",
+    "execute_python",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_3.json"
+    "script_written": true
   },
-  "success_criteria": "data_out_3.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "active_users.csv has Alice and Dave.",
+  "failure_criteria": "Script fails, logic error.",
+  "dependency_structure": {
+    "nodes": [
+      "Read CSV",
+      "Read JSON",
+      "Filter logic",
+      "Write active_users.csv",
+      "Test script"
+    ],
+    "edges": [
+      [
+        "Read CSV",
+        "Filter logic"
+      ],
+      [
+        "Read JSON",
+        "Filter logic"
+      ],
+      [
+        "Filter logic",
+        "Write active_users.csv"
+      ],
+      [
+        "Write active_users.csv",
+        "Test script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Script written"
+    ],
+    "terminal_state": "Script passes hidden test"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_3.json"
-      },
-      {
-        "type": "file_exists",
-        "path": "data_out_3.json"
+        "type": "python_execution_passes",
+        "path": ".eval.py"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

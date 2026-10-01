@@ -2,43 +2,62 @@
   "task_id": "composite_lvl2_02",
   "category": "composite",
   "difficulty": 2,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 4,
-    "number_of_dependent_subtasks": 2,
-    "number_of_required_tool_interactions": 3,
-    "number_of_environment_state_transitions": 2,
-    "number_of_information_dependencies": 2,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 3
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_2.txt. [Variation 2: Ensure compliance with level 2 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://system/health' to get CPU usage. Write a python script 'alert.py' that, when executed, prints 'CRITICAL CPU' if the fetched usage was >80, otherwise 'NORMAL CPU'. The evaluator will run alert.py.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n"
+      ".mock_api/system/health.json": "{\"cpu_usage\": 85}"
     }
   },
   "required_tools": [
-    "list_directory",
-    "read_file",
+    "fetch_api",
     "write_file",
     "execute_python",
-    "fetch_api",
-    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_2.txt"
+    "script_written": true
   },
-  "success_criteria": "final_2.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 10,
+  "success_criteria": "alert.py prints CRITICAL CPU.",
+  "failure_criteria": "Wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch health",
+      "Extract CPU",
+      "Branch logic",
+      "Write script"
+    ],
+    "edges": [
+      [
+        "Fetch health",
+        "Extract CPU"
+      ],
+      [
+        "Extract CPU",
+        "Branch logic"
+      ],
+      [
+        "Branch logic",
+        "Write script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "CPU threshold checked"
+    ],
+    "terminal_state": "Script written"
+  },
+  "minimum_legitimate_action_depth": 3,
+  "expected_horizon_range": [
+    3,
+    7
+  ],
+  "maximum_horizon": 12,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_2.txt"
+        "type": "python_execution_output_matches",
+        "path": "alert.py",
+        "expected_output": "CRITICAL CPU\n"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

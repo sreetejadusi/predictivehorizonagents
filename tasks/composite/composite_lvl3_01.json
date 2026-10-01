@@ -2,48 +2,78 @@
   "task_id": "composite_lvl3_01",
   "category": "composite",
   "difficulty": 3,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 6,
-    "number_of_dependent_subtasks": 3,
-    "number_of_required_tool_interactions": 4,
-    "number_of_environment_state_transitions": 3,
-    "number_of_information_dependencies": 3,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 4
-  },
-  "task_instruction": "Fetch API, process data with script.py, run a shell command, and output to final_3.txt. [Variation 1: Ensure compliance with level 3 constraints.] Also check subfolder.",
-  "initial_environment": {
+  "task_instruction": "Fetch 'mock://deployments/failed' to get the ID of a failed deployment. Read the local file 'deployments/{id}.log' to find the error message. Use regex (or string matching) to extract the error code (e.g., ERR-123). Write a python script 'notify.py' that, when executed, prints 'Deployment {id} failed with {error_code}'. The evaluator will run notify.py.",
+  "initial_workspace_state": {
     "files": {
-      "script.py": "import json\\n",
-      "subfolder/extra_1.txt": "deep file"
+      ".mock_api/deployments/failed.json": "{\"id\": \"dep_88\"}",
+      "deployments/dep_88.log": "Starting...\nCrash! Code: ERR-999\nExiting."
     }
   },
   "required_tools": [
-    "list_directory",
+    "fetch_api",
     "read_file",
     "write_file",
     "execute_python",
-    "fetch_api",
-    "execute_command",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "final_3.txt"
+    "script_written": true
   },
-  "success_criteria": "final_3.txt exists and meets rules.",
-  "failure_criteria": "Rules failed.",
+  "success_criteria": "notify.py prints Deployment dep_88 failed with ERR-999.",
+  "failure_criteria": "Wrong output.",
+  "dependency_structure": {
+    "nodes": [
+      "Fetch deployment",
+      "Extract ID",
+      "Read local log",
+      "Extract error code",
+      "Format string",
+      "Write script"
+    ],
+    "edges": [
+      [
+        "Fetch deployment",
+        "Extract ID"
+      ],
+      [
+        "Extract ID",
+        "Read local log"
+      ],
+      [
+        "Read local log",
+        "Extract error code"
+      ],
+      [
+        "Extract ID",
+        "Format string"
+      ],
+      [
+        "Extract error code",
+        "Format string"
+      ],
+      [
+        "Format string",
+        "Write script"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Data converged"
+    ],
+    "terminal_state": "Script written"
+  },
+  "minimum_legitimate_action_depth": 4,
+  "expected_horizon_range": [
+    4,
+    9
+  ],
   "maximum_horizon": 15,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "final_3.txt"
-      },
-      {
-        "type": "file_exists",
-        "path": "final_3.txt"
+        "type": "python_execution_output_matches",
+        "path": "notify.py",
+        "expected_output": "Deployment dep_88 failed with ERR-999\n"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }

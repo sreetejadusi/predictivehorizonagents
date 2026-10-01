@@ -2,41 +2,57 @@
   "task_id": "data_processing_lvl1_04",
   "category": "data_processing",
   "difficulty": 1,
-  "structural_difficulty_properties": {
-    "planned_minimum_action_count": 2,
-    "number_of_dependent_subtasks": 1,
-    "number_of_required_tool_interactions": 2,
-    "number_of_environment_state_transitions": 1,
-    "number_of_information_dependencies": 1,
-    "verification_requirements": "Requires final state verification",
-    "number_of_distinct_tools_required": 2
-  },
-  "task_instruction": "Process data.json using python, double the value, and write to data_out_1.json. [Variation 4: Ensure compliance with level 1 constraints.]",
-  "initial_environment": {
+  "task_instruction": "Read 'metrics.json'. Sum the array of integers under the key 'latencies'. Output the single integer sum to 'sum.txt'.",
+  "initial_workspace_state": {
     "files": {
-      "data.json": "{\"value\": 1}"
+      "metrics.json": "{\"latencies\": [10, 20, 30, 40]}"
     }
   },
   "required_tools": [
-    "list_directory",
     "read_file",
     "execute_python",
     "write_file",
     "finish"
   ],
   "expected_final_state": {
-    "file_created": "data_out_1.json"
+    "file_created": true
   },
-  "success_criteria": "data_out_1.json exists and meets rules.",
-  "failure_criteria": "Rules failed.",
-  "maximum_horizon": 5,
+  "success_criteria": "sum.txt contains '100'.",
+  "failure_criteria": "File missing or wrong sum.",
+  "dependency_structure": {
+    "nodes": [
+      "Read JSON",
+      "Sum array",
+      "Write sum"
+    ],
+    "edges": [
+      [
+        "Read JSON",
+        "Sum array"
+      ],
+      [
+        "Sum array",
+        "Write sum"
+      ]
+    ],
+    "required_intermediate_states": [
+      "Sum calculated"
+    ],
+    "terminal_state": "File written"
+  },
+  "minimum_legitimate_action_depth": 2,
+  "expected_horizon_range": [
+    2,
+    5
+  ],
+  "maximum_horizon": 10,
   "evaluation_procedure": {
     "rules": [
       {
-        "type": "file_exists",
-        "path": "data_out_1.json"
+        "type": "file_content_regex",
+        "path": "sum.txt",
+        "pattern": "^100$"
       }
     ]
-  },
-  "version": "v1.0"
+  }
 }
