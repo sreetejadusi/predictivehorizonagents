@@ -1,7 +1,8 @@
 import json
 import time
 from typing import Dict, Any, Tuple
-import mlx_lm
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 class AgentModel:
     def __init__(self, model_id: str):
@@ -25,8 +26,15 @@ class AgentModel:
         )
 
     def load(self):
-        print(f"Loading model {self.model_id} via mlx-lm...")
-        self.model, self.tokenizer = mlx_lm.load(self.model_id)
+        print(f"Loading model {self.model_id} via Hugging Face Transformers...")
+        self.tokenizer = AutoTokenizer.from_pretrained(self.model_id)
+        # Using 4-bit quantization for Colab T4 GPU compatibility
+        self.model = AutoModelForCausalLM.from_pretrained(
+            self.model_id,
+            device_map="auto",
+            load_in_4bit=True,
+            torch_dtype=torch.float16,
+        )
 
     def generate(self, task: Dict[str, Any], observation: str) -> Tuple[str, Dict[str, Any]]:
         if not self.model or not self.tokenizer:
@@ -44,11 +52,23 @@ class AgentModel:
         else:
             text_prompt = f"{self.system_prompt}\nTask: {json.dumps(task)}\nObservation: {observation}\nProvide your action JSON now."
         
-        response = mlx_lm.generate(self.model, self.tokenizer, prompt=text_prompt, max_tokens=1024, verbose=False)
+        inputs = self.tokenizer(text_prompt, return_tensors="pt").to(self.model.device)
+        input_tokens = inputs["input_ids"].shape[1]
+        
+        with torch.no_grad():
+            outputs = self.model.generate(
+                **inputs,
+                max_new_tokens=1024,
+                do_sample=False,
+                pad_token_id=self.tokenizer.eos_token_id
+            )
+            
+        # Extract only the generated tokens
+        generated_ids = outputs[0][input_tokens:]
+        response = self.tokenizer.decode(generated_ids, skip_special_tokens=True)
         latency = time.time() - start_time
         
-        input_tokens = len(self.tokenizer.encode(text_prompt))
-        output_tokens = len(self.tokenizer.encode(response))
+        output_tokens = len(generated_ids)
         
         stats = {
             "input": input_tokens,
@@ -69,12 +89,47 @@ class AgentModel:
             text = text[7:]
         if text.startswith("```"):
             text = text[3:]
-        if text.endswith("```"):
-            text = text[:-3]
-        text = text.strip()
         
+        # Brace counting to find the first complete JSON object
+        import json
+        start_idx = text.find('{')
+        if start_idx == -1:
+            raise ValueError("No JSON object found")
+            
+        brace_count = 0
+        in_string = False
+        escape = False
+        end_idx = -1
+        
+        for i in range(start_idx, len(text)):
+            c = text[i]
+            if escape:
+                escape = False
+                continue
+            if c == '\\':
+                escape = True
+                continue
+            if c == '"':
+                in_string = not in_string
+                continue
+                
+            if not in_string:
+                if c == '{':
+                    brace_count += 1
+                elif c == '}':
+                    brace_count -= 1
+                    if brace_count == 0:
+                        end_idx = i
+                        break
+                        
+        if end_idx != -1:
+            json_str = text[start_idx:end_idx+1]
+        else:
+            # Fallback
+            json_str = text
+            
         try:
-            parsed = json.loads(text)
+            parsed = json.loads(json_str)
             if "action" in parsed and "name" in parsed["action"]:
                 if "kwargs" not in parsed["action"]:
                     parsed["action"]["kwargs"] = {}
