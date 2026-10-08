@@ -97,7 +97,22 @@ def run_baseline():
     
     start_time = time.time()
     
+    import glob
+    existing_trajectories = glob.glob(os.path.join(config.output_dir, "raw", "traj_*.json"))
+    completed_task_ids = set()
+    for tr in existing_trajectories:
+        try:
+            with open(tr, "r") as tr_file:
+                tr_data = json.load(tr_file)
+                completed_task_ids.add(tr_data["metadata"]["task"]["task_id"])
+        except:
+            pass
+
     for i, task in enumerate(tasks):
+        if task['task_id'] in completed_task_ids:
+            print(f"\n[{i+1}/{total_tasks}] SKIPPING Task: {task['task_id']} (Already completed)")
+            continue
+            
         print(f"\n[{i+1}/{total_tasks}] Running Task: {task['task_id']}")
         trajectory_id = f"traj_{task['task_id']}_{uuid.uuid4().hex[:4]}"
         

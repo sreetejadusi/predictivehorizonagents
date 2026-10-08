@@ -27,16 +27,19 @@ class AgentModel:
 
     def load(self):
         print(f"Loading model {self.model_id} via Hugging Face Transformers...")
+        from transformers import BitsAndBytesConfig
         self.tokenizer = AutoTokenizer.from_pretrained(self.model_id)
-        # Using 4-bit quantization for Colab T4 GPU compatibility
+        
+        quantization_config = BitsAndBytesConfig(load_in_4bit=True)
+        
         self.model = AutoModelForCausalLM.from_pretrained(
             self.model_id,
             device_map="auto",
-            load_in_4bit=True,
+            quantization_config=quantization_config,
             torch_dtype=torch.float16,
         )
 
-    def generate(self, task: Dict[str, Any], observation: str) -> Tuple[str, Dict[str, Any]]:
+    def generate(self, task: Dict[str, Any], observation: str, do_sample: bool = False, temperature: float = 1.0) -> Tuple[str, Dict[str, Any]]:
         if not self.model or not self.tokenizer:
             raise RuntimeError("Model not loaded.")
             
@@ -59,7 +62,8 @@ class AgentModel:
             outputs = self.model.generate(
                 **inputs,
                 max_new_tokens=1024,
-                do_sample=False,
+                do_sample=do_sample,
+                temperature=temperature if do_sample else None,
                 pad_token_id=self.tokenizer.eos_token_id
             )
             

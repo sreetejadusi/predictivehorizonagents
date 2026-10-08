@@ -52,13 +52,13 @@ class Evaluator:
                         failures.append(f"JSON content mismatch in {rule['path']}")
                 elif rule_type == "python_execution_passes":
                     path = workspace.get_path(rule["path"])
-                    result = subprocess.run(["python3", path], capture_output=True, cwd=workspace.workspace_dir)
+                    result = subprocess.run(["python3", path], capture_output=True, cwd=workspace.workspace_dir, timeout=10)
                     if result.returncode != 0:
                         success = False
                         failures.append(f"Script {rule['path']} failed with rc {result.returncode}")
                 elif rule_type == "python_execution_output_matches":
                     path = workspace.get_path(rule["path"])
-                    result = subprocess.run(["python3", path], capture_output=True, cwd=workspace.workspace_dir, text=True)
+                    result = subprocess.run(["python3", path], capture_output=True, cwd=workspace.workspace_dir, text=True, timeout=10)
                     if result.returncode != 0 or result.stdout.strip() != rule["expected_output"]:
                         success = False
                         failures.append(f"Script output mismatch or failure.")
