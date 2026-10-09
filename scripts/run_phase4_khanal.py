@@ -187,7 +187,7 @@ def run_phase4_collection():
             # Auto-sync to GitHub
             try:
                 import subprocess
-                subprocess.run(["git", "add", "results/phase4/khanal/raw/"], check=False)
+                subprocess.run(["git", "add", "-f", "results/phase4/khanal/raw/"], check=False)
                 subprocess.run(["git", "commit", "-m", f"Auto-save: {trajectory_id}"], check=False)
                 subprocess.run(["git", "push"], check=False)
             except Exception as e:
