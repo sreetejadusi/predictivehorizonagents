@@ -1,0 +1,200 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_data_processing_lvl2_03_rep3_e046",
+    "task": {
+      "task_id": "data_processing_lvl2_03",
+      "category": "data_processing",
+      "difficulty": 2,
+      "task_instruction": "Read 'inventory.csv' (item,location,qty). Merge the quantities for items that have the exact same 'item' and 'location'. Modify 'inventory.csv' in-place so it contains only the deduplicated rows with summed quantities.",
+      "initial_workspace_state": {
+        "files": {
+          "inventory.csv": "item,location,qty\napple,storeA,10\napple,storeA,5\napple,storeB,20\nbanana,storeA,15\n",
+          ".eval.py": "\ndata = open('inventory.csv').read().strip().split('\\n')\nassert len(data) == 4\nassert 'item,location,qty' in data[0]\nassert 'apple,storeA,15' in data\nassert 'apple,storeB,20' in data\nassert 'banana,storeA,15' in data\n"
+        }
+      },
+      "required_tools": [
+        "execute_command",
+        "read_file",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_modified": true
+      },
+      "success_criteria": "inventory.csv has summed quantities.",
+      "failure_criteria": "Missing rows, wrong sums.",
+      "dependency_structure": {
+        "nodes": [
+          "Read CSV",
+          "Group by item/location",
+          "Sum quantities",
+          "Write CSV in-place"
+        ],
+        "edges": [
+          [
+            "Read CSV",
+            "Group by item/location"
+          ],
+          [
+            "Group by item/location",
+            "Sum quantities"
+          ],
+          [
+            "Sum quantities",
+            "Write CSV in-place"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Data grouped"
+        ],
+        "terminal_state": "File overwritten"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        8
+      ],
+      "maximum_horizon": 15,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 4,
+    "total_tool_calls": 4,
+    "total_tokens": {
+      "input": 2686,
+      "output": 165,
+      "total": 2851
+    },
+    "total_latency": {
+      "model": 25.56790065765381,
+      "tool": 0.005304574966430664,
+      "total": 25.573208808898926
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T10:31:11.003944",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "inventory.csv"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "inventory.csv"
+      },
+      "tool_output": "item,location,qty\napple,storeA,10\napple,storeA,5\napple,storeB,20\nbanana,storeA,15\n",
+      "error": null,
+      "tokens": {
+        "input": 559,
+        "output": 22,
+        "total": 581,
+        "latency": 4.386380434036255
+      },
+      "latency": {
+        "model": 4.386605501174927,
+        "tool": 0.0001728534698486328,
+        "total": 4.386778831481934
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T10:31:19.501003",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "awk -F, 'BEGIN {OFS=FS} {if (seen[$1\" \"$2]++) $3 += $3; else print $1\",\"$2\",\"$3}' inventory.csv > temp.csv && mv temp.csv inventory.csv"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "awk -F, 'BEGIN {OFS=FS} {if (seen[$1\" \"$2]++) $3 += $3; else print $1\",\"$2\",\"$3}' inventory.csv > temp.csv && mv temp.csv inventory.csv"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 629,
+        "output": 71,
+        "total": 700,
+        "latency": 8.49198842048645
+      },
+      "latency": {
+        "model": 8.492189168930054,
+        "tool": 0.004812479019165039,
+        "total": 8.497002124786377
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T10:31:27.202743",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "inventory.csv",
+          "content": "item,location,qty\napple,storeA,15\napple,storeB,20\nbanana,storeA,15\n"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "inventory.csv",
+        "content": "item,location,qty\napple,storeA,15\napple,storeB,20\nbanana,storeA,15\n"
+      },
+      "tool_output": "File inventory.csv written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 712,
+        "output": 57,
+        "total": 769,
+        "latency": 7.7011682987213135
+      },
+      "latency": {
+        "model": 7.7013750076293945,
+        "tool": 0.0003113746643066406,
+        "total": 7.701687574386597
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T10:31:32.190549",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 786,
+        "output": 15,
+        "total": 801,
+        "latency": 4.9874725341796875
+      },
+      "latency": {
+        "model": 4.987730979919434,
+        "tool": 7.867813110351562e-06,
+        "total": 4.9877402782440186
+      }
+    }
+  ]
+}
