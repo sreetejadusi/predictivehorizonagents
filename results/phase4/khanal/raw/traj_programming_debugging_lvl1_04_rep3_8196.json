@@ -1,0 +1,254 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_programming_debugging_lvl1_04_rep3_8196",
+    "task": {
+      "task_id": "programming_debugging_lvl1_04",
+      "category": "programming_debugging",
+      "difficulty": 1,
+      "task_instruction": "The script 'hello.py' throws a SyntaxError due to a missing closing parenthesis. Fix the syntax error so the script runs successfully and prints 'Hello World'.",
+      "initial_workspace_state": {
+        "files": {
+          "hello.py": "print('Hello World'\n"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "Outputs Hello World.",
+      "failure_criteria": "SyntaxError persists.",
+      "dependency_structure": {
+        "nodes": [
+          "Read code",
+          "Identify missing parenthesis",
+          "Fix syntax",
+          "Execute code"
+        ],
+        "edges": [
+          [
+            "Read code",
+            "Identify missing parenthesis"
+          ],
+          [
+            "Identify missing parenthesis",
+            "Fix syntax"
+          ],
+          [
+            "Fix syntax",
+            "Execute code"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Code modified"
+        ],
+        "terminal_state": "Execution succeeds"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        6
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_output_matches",
+            "path": "hello.py",
+            "expected_output": "Hello World"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 6,
+    "total_tool_calls": 6,
+    "total_tokens": {
+      "input": 3206,
+      "output": 143,
+      "total": 3349
+    },
+    "total_latency": {
+      "model": 25.71766209602356,
+      "tool": 0.2422940731048584,
+      "total": 25.959961652755737
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T17:32:35.874375",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "hello.py"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "hello.py"
+      },
+      "tool_output": "print('Hello World'\n",
+      "error": null,
+      "tokens": {
+        "input": 431,
+        "output": 22,
+        "total": 453,
+        "latency": 3.8942630290985107
+      },
+      "latency": {
+        "model": 3.8944709300994873,
+        "tool": 0.0001571178436279297,
+        "total": 3.8946287631988525
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T17:32:40.355842",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "hello.py",
+          "content": "print('Hello World')"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "hello.py",
+        "content": "print('Hello World')"
+      },
+      "tool_output": "File hello.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 469,
+        "output": 31,
+        "total": 500,
+        "latency": 4.480893850326538
+      },
+      "latency": {
+        "model": 4.48110032081604,
+        "tool": 0.0003082752227783203,
+        "total": 4.481409311294556
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T17:32:44.971759",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "print('Hello World')"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "print('Hello World')"
+      },
+      "tool_output": "Hello World\n",
+      "error": null,
+      "tokens": {
+        "input": 518,
+        "output": 25,
+        "total": 543,
+        "latency": 4.531613349914551
+      },
+      "latency": {
+        "model": 4.531845569610596,
+        "tool": 0.084014892578125,
+        "total": 4.615861892700195
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T17:32:49.729542",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "print('Hello World')"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "print('Hello World')"
+      },
+      "tool_output": "Hello World\n",
+      "error": null,
+      "tokens": {
+        "input": 557,
+        "output": 25,
+        "total": 582,
+        "latency": 4.677778720855713
+      },
+      "latency": {
+        "model": 4.678003549575806,
+        "tool": 0.07972550392150879,
+        "total": 4.757730007171631
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T17:32:54.277648",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "print('Hello World')"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "print('Hello World')"
+      },
+      "tool_output": "Hello World\n",
+      "error": null,
+      "tokens": {
+        "input": 596,
+        "output": 25,
+        "total": 621,
+        "latency": 4.469742774963379
+      },
+      "latency": {
+        "model": 4.4699766635894775,
+        "tool": 0.07807636260986328,
+        "total": 4.548053979873657
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T17:32:57.939990",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 635,
+        "output": 15,
+        "total": 650,
+        "latency": 3.6619133949279785
+      },
+      "latency": {
+        "model": 3.6622650623321533,
+        "tool": 1.1920928955078125e-05,
+        "total": 3.6622776985168457
+      }
+    }
+  ]
+}
