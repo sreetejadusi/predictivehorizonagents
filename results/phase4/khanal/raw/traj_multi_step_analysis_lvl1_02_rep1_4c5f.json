@@ -1,0 +1,195 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_multi_step_analysis_lvl1_02_rep1_4c5f",
+    "task": {
+      "task_id": "multi_step_analysis_lvl1_02",
+      "category": "multi_step_analysis",
+      "difficulty": 1,
+      "task_instruction": "Read 'package_lock.json' and find the version string for the 'lodash' dependency. Write that version string to 'lodash_version.txt'.",
+      "initial_workspace_state": {
+        "files": {
+          "package_lock.json": "{\"dependencies\": {\"react\": {\"version\": \"17.0.2\"}, \"lodash\": {\"version\": \"4.17.21\"}}}"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "execute_python",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_created": true
+      },
+      "success_criteria": "lodash_version.txt contains 4.17.21.",
+      "failure_criteria": "Wrong version, file missing.",
+      "dependency_structure": {
+        "nodes": [
+          "Read JSON",
+          "Extract version",
+          "Write file"
+        ],
+        "edges": [
+          [
+            "Read JSON",
+            "Extract version"
+          ],
+          [
+            "Extract version",
+            "Write file"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Version isolated"
+        ],
+        "terminal_state": "File written"
+      },
+      "minimum_legitimate_action_depth": 2,
+      "expected_horizon_range": [
+        2,
+        5
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_content_regex",
+            "path": "lodash_version.txt",
+            "pattern": "^4\\.17\\.21$"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 4,
+    "total_tool_calls": 4,
+    "total_tokens": {
+      "input": 2214,
+      "output": 129,
+      "total": 2343
+    },
+    "total_latency": {
+      "model": 20.484907388687134,
+      "tool": 0.08545351028442383,
+      "total": 20.570363998413086
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T15:30:26.418264",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "package_lock.json"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "package_lock.json"
+      },
+      "tool_output": "{\"dependencies\": {\"react\": {\"version\": \"17.0.2\"}, \"lodash\": {\"version\": \"4.17.21\"}}}",
+      "error": null,
+      "tokens": {
+        "input": 456,
+        "output": 23,
+        "total": 479,
+        "latency": 3.760605812072754
+      },
+      "latency": {
+        "model": 3.7608065605163574,
+        "tool": 0.00016498565673828125,
+        "total": 3.760972023010254
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T15:30:33.700531",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json\nwith open('package_lock.json', 'r') as f:\n    data = json.load(f)\nlodash_version = data['dependencies']['lodash']['version']"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json\nwith open('package_lock.json', 'r') as f:\n    data = json.load(f)\nlodash_version = data['dependencies']['lodash']['version']"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 523,
+        "output": 56,
+        "total": 579,
+        "latency": 7.1969969272613525
+      },
+      "latency": {
+        "model": 7.19718599319458,
+        "tool": 0.08499622344970703,
+        "total": 7.282182931900024
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T15:30:39.033372",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "lodash_version.txt",
+          "content": "4.17.21"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "lodash_version.txt",
+        "content": "4.17.21"
+      },
+      "tool_output": "File lodash_version.txt written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 591,
+        "output": 35,
+        "total": 626,
+        "latency": 5.332306861877441
+      },
+      "latency": {
+        "model": 5.332504987716675,
+        "tool": 0.0002846717834472656,
+        "total": 5.332790851593018
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T15:30:43.227874",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 644,
+        "output": 15,
+        "total": 659,
+        "latency": 4.194175958633423
+      },
+      "latency": {
+        "model": 4.1944098472595215,
+        "tool": 7.62939453125e-06,
+        "total": 4.19441819190979
+      }
+    }
+  ]
+}
