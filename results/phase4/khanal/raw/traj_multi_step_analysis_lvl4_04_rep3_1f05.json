@@ -1,0 +1,461 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_multi_step_analysis_lvl4_04_rep3_1f05",
+    "task": {
+      "task_id": "multi_step_analysis_lvl4_04",
+      "category": "multi_step_analysis",
+      "difficulty": 4,
+      "task_instruction": "Write a Python script 'analyze.py' that reads 'commits.json' (array of {author, files_changed}), finds the author who has modified the highest number of unique files across all their commits combined, and writes their name to 'top_contributor.txt'.",
+      "initial_workspace_state": {
+        "files": {
+          "commits.json": "[{\"author\": \"Alice\", \"files_changed\": [\"a.txt\", \"b.txt\"]}, {\"author\": \"Bob\", \"files_changed\": [\"c.txt\", \"c.txt\", \"c.txt\"]}, {\"author\": \"Alice\", \"files_changed\": [\"a.txt\"]}, {\"author\": \"Charlie\", \"files_changed\": [\"x.txt\", \"y.txt\", \"z.txt\"]}]",
+          ".eval.py": "import subprocess\nsubprocess.run(['python3', 'analyze.py'], check=True)\nassert open('top_contributor.txt').read().strip() == 'Charlie'\nwith open('commits.json', 'w') as f:\n  f.write('[{\"author\": \"Dave\", \"files_changed\": [\"1\", \"2\", \"3\", \"4\"]}]')\nsubprocess.run(['python3', 'analyze.py'], check=True)\nassert open('top_contributor.txt').read().strip() == 'Dave'"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "execute_python",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_created": true
+      },
+      "success_criteria": "top_contributor.txt contains 'Charlie' (3 unique files).",
+      "failure_criteria": "Wrong author (e.g. Alice=2, Bob=1).",
+      "dependency_structure": {
+        "nodes": [
+          "Read JSON",
+          "Map author to sets of files",
+          "Iterate commits",
+          "Merge sets per author",
+          "Calculate set lengths",
+          "Find max length",
+          "Write file"
+        ],
+        "edges": [
+          [
+            "Read JSON",
+            "Iterate commits"
+          ],
+          [
+            "Iterate commits",
+            "Merge sets per author"
+          ],
+          [
+            "Map author to sets of files",
+            "Merge sets per author"
+          ],
+          [
+            "Merge sets per author",
+            "Calculate set lengths"
+          ],
+          [
+            "Calculate set lengths",
+            "Find max length"
+          ],
+          [
+            "Find max length",
+            "Write file"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Sets merged",
+          "Unique counts computed"
+        ],
+        "terminal_state": "Author written"
+      },
+      "minimum_legitimate_action_depth": 4,
+      "expected_horizon_range": [
+        5,
+        12
+      ],
+      "maximum_horizon": 20,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 13,
+    "total_tool_calls": 13,
+    "total_tokens": {
+      "input": 23717,
+      "output": 1347,
+      "total": 25064
+    },
+    "total_latency": {
+      "model": 238.6176404953003,
+      "tool": 0.644965648651123,
+      "total": 239.26261830329895
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T17:02:16.472464",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "commits.json"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "commits.json"
+      },
+      "tool_output": "[{\"author\": \"Alice\", \"files_changed\": [\"a.txt\", \"b.txt\"]}, {\"author\": \"Bob\", \"files_changed\": [\"c.txt\", \"c.txt\", \"c.txt\"]}, {\"author\": \"Alice\", \"files_changed\": [\"a.txt\"]}, {\"author\": \"Charlie\", \"files_changed\": [\"x.txt\", \"y.txt\", \"z.txt\"]}]",
+      "error": null,
+      "tokens": {
+        "input": 725,
+        "output": 23,
+        "total": 748,
+        "latency": 4.8696770668029785
+      },
+      "latency": {
+        "model": 4.869924068450928,
+        "tool": 0.00018024444580078125,
+        "total": 4.870105028152466
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T17:02:31.726187",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nmax_files = len(authors_files[max_author])\nprint(max_author, max_files)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nmax_files = len(authors_files[max_author])\nprint(max_author, max_files)"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_i7fsf3hg/.temp_script.py\", line 1, in <module>\n    commits = eval(read_file('commits.json'))\n                   ^^^^^^^^^\nNameError: name 'read_file' is not defined\n",
+      "tokens": {
+        "input": 839,
+        "output": 133,
+        "total": 972,
+        "latency": 15.17513108253479
+      },
+      "latency": {
+        "model": 15.175402641296387,
+        "tool": 0.07827210426330566,
+        "total": 15.25367546081543
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T17:02:48.591244",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nmax_files = len(authors_files[max_author])\nmax_author"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nmax_files = len(authors_files[max_author])\nmax_author"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_i7fsf3hg/.temp_script.py\", line 1, in <module>\n    commits = eval(read_file('commits.json'))\n                   ^^^^^^^^^\nNameError: name 'read_file' is not defined\n",
+      "tokens": {
+        "input": 1055,
+        "output": 129,
+        "total": 1184,
+        "latency": 16.783530473709106
+      },
+      "latency": {
+        "model": 16.78383159637451,
+        "tool": 0.0811774730682373,
+        "total": 16.865010023117065
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T17:02:55.858060",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "commits.json"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "commits.json"
+      },
+      "tool_output": "[{\"author\": \"Alice\", \"files_changed\": [\"a.txt\", \"b.txt\"]}, {\"author\": \"Bob\", \"files_changed\": [\"c.txt\", \"c.txt\", \"c.txt\"]}, {\"author\": \"Alice\", \"files_changed\": [\"a.txt\"]}, {\"author\": \"Charlie\", \"files_changed\": [\"x.txt\", \"y.txt\", \"z.txt\"]}]",
+      "error": null,
+      "tokens": {
+        "input": 1266,
+        "output": 23,
+        "total": 1289,
+        "latency": 7.2663397789001465
+      },
+      "latency": {
+        "model": 7.2666120529174805,
+        "tool": 0.0001583099365234375,
+        "total": 7.26677131652832
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T17:03:15.280512",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nmax_files = len(authors_files[max_author])\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nmax_files = len(authors_files[max_author])\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_i7fsf3hg/.temp_script.py\", line 1, in <module>\n    commits = eval(read_file('commits.json'))\n                   ^^^^^^^^^\nNameError: name 'read_file' is not defined\n",
+      "tokens": {
+        "input": 1380,
+        "output": 147,
+        "total": 1527,
+        "latency": 19.338903427124023
+      },
+      "latency": {
+        "model": 19.339208602905273,
+        "tool": 0.08318901062011719,
+        "total": 19.422398805618286
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T17:03:35.092905",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_i7fsf3hg/.temp_script.py\", line 1, in <module>\n    commits = eval(read_file('commits.json'))\n                   ^^^^^^^^^\nNameError: name 'read_file' is not defined\n",
+      "tokens": {
+        "input": 1610,
+        "output": 135,
+        "total": 1745,
+        "latency": 19.727774381637573
+      },
+      "latency": {
+        "model": 19.728068351745605,
+        "tool": 0.0841972827911377,
+        "total": 19.81226682662964
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-09T17:03:55.723717",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "analyze.py",
+          "content": "import json\nfrom collections import defaultdict\n\ncommits = json.load(open('commits.json'))\nauthors_files = defaultdict(set)\nfor commit in commits:\n    authors_files[commit['author']] |= set(commit['files_changed'])\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "analyze.py",
+        "content": "import json\nfrom collections import defaultdict\n\ncommits = json.load(open('commits.json'))\nauthors_files = defaultdict(set)\nfor commit in commits:\n    authors_files[commit['author']] |= set(commit['files_changed'])\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+      },
+      "tool_output": "File analyze.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 1828,
+        "output": 120,
+        "total": 1948,
+        "latency": 20.630232572555542
+      },
+      "latency": {
+        "model": 20.63050413131714,
+        "tool": 0.000247955322265625,
+        "total": 20.63075304031372
+      }
+    },
+    {
+      "step_number": 8,
+      "timestamp": "2026-10-09T17:04:15.300253",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json; with open('commits.json') as f: commits = json.load(f); authors_files = defaultdict(set); for commit in commits: authors_files[commit['author']] |= set(commit['files_changed']); max_author = max(authors_files, key=lambda x: len(authors_files[x])); with open('top_contributor.txt', 'w') as f: f.write(max_author)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json; with open('commits.json') as f: commits = json.load(f); authors_files = defaultdict(set); for commit in commits: authors_files[commit['author']] |= set(commit['files_changed']); max_author = max(authors_files, key=lambda x: len(authors_files[x])); with open('top_contributor.txt', 'w') as f: f.write(max_author)"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\n  File \"/tmp/agent_workspace_i7fsf3hg/.temp_script.py\", line 1\n    import json; with open('commits.json') as f: commits = json.load(f); authors_files = defaultdict(set); for commit in commits: authors_files[commit['author']] |= set(commit['files_changed']); max_author = max(authors_files, key=lambda x: len(authors_files[x])); with open('top_contributor.txt', 'w') as f: f.write(max_author)\n                 ^^^^\nSyntaxError: invalid syntax\n",
+      "tokens": {
+        "input": 1965,
+        "output": 100,
+        "total": 2065,
+        "latency": 19.498674869537354
+      },
+      "latency": {
+        "model": 19.498944520950317,
+        "tool": 0.07753133773803711,
+        "total": 19.576476573944092
+      }
+    },
+    {
+      "step_number": 9,
+      "timestamp": "2026-10-09T17:04:39.360071",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "commits = eval(read_file('commits.json'))\nauthors_files = {}\nfor commit in commits:\n    author = commit['author']\n    files = set(commit['files_changed'])\n    if author not in authors_files:\n        authors_files[author] = files\n    else:\n        authors_files[author] |= files\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_i7fsf3hg/.temp_script.py\", line 1, in <module>\n    commits = eval(read_file('commits.json'))\n                   ^^^^^^^^^\nNameError: name 'read_file' is not defined\n",
+      "tokens": {
+        "input": 2201,
+        "output": 135,
+        "total": 2336,
+        "latency": 23.98057270050049
+      },
+      "latency": {
+        "model": 23.9808828830719,
+        "tool": 0.0788869857788086,
+        "total": 24.059771060943604
+      }
+    },
+    {
+      "step_number": 10,
+      "timestamp": "2026-10-09T17:05:00.207642",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json; with open('commits.json') as f: commits = json.load(f); authors_files = defaultdict(set); for commit in commits: authors_files[commit['author']] |= set(commit['files_changed']); max_author = max(authors_files, key=lambda x: len(authors_files[x])); with open('top_contributor.txt', 'w') as f: f.write(max_author)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json; with open('commits.json') as f: commits = json.load(f); authors_files = defaultdict(set); for commit in commits: authors_files[commit['author']] |= set(commit['files_changed']); max_author = max(authors_files, key=lambda x: len(authors_files[x])); with open('top_contributor.txt', 'w') as f: f.write(max_author)"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\n  File \"/tmp/agent_workspace_i7fsf3hg/.temp_script.py\", line 1\n    import json; with open('commits.json') as f: commits = json.load(f); authors_files = defaultdict(set); for commit in commits: authors_files[commit['author']] |= set(commit['files_changed']); max_author = max(authors_files, key=lambda x: len(authors_files[x])); with open('top_contributor.txt', 'w') as f: f.write(max_author)\n                 ^^^^\nSyntaxError: invalid syntax\n",
+      "tokens": {
+        "input": 2420,
+        "output": 100,
+        "total": 2520,
+        "latency": 20.767998456954956
+      },
+      "latency": {
+        "model": 20.768296241760254,
+        "tool": 0.07920598983764648,
+        "total": 20.847503185272217
+      }
+    },
+    {
+      "step_number": 11,
+      "timestamp": "2026-10-09T17:05:24.494658",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json\nfrom collections import defaultdict\nwith open('commits.json') as f:\n    commits = json.load(f)\nauthors_files = defaultdict(set)\nfor commit in commits:\n    authors_files[commit['author']] |= set(commit['files_changed'])\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json\nfrom collections import defaultdict\nwith open('commits.json') as f:\n    commits = json.load(f)\nauthors_files = defaultdict(set)\nfor commit in commits:\n    authors_files[commit['author']] |= set(commit['files_changed'])\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\nwith open('top_contributor.txt', 'w') as f:\n    f.write(max_author)"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 2658,
+        "output": 117,
+        "total": 2775,
+        "latency": 24.20473599433899
+      },
+      "latency": {
+        "model": 24.205064058303833,
+        "tool": 0.08190226554870605,
+        "total": 24.286967039108276
+      }
+    },
+    {
+      "step_number": 12,
+      "timestamp": "2026-10-09T17:05:56.025248",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON: Expecting ',' delimiter: line 1 column 438 (char 437)",
+          "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json\\nfrom collections import defaultdict\\nwith open('commits.json') as f:\\n    commits = json.load(f)\\nauthors_files = defaultdict(set)\\nfor commit in commits:\\n    authors_files[commit['author']] |= set(commit['files_changed'])\\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\\nwith open('top_contributor.txt', 'w') as f:\\n    f.write(max_author)\"}}\u4e4b\u5916\uff0c\u6211\u4eec\u5df2\u7ecf\u6210\u529f\u6267\u884c\u4e86Python\u4ee3\u7801\u5e76\u5199\u5165\u4e86`top_contributor.txt`\u6587\u4ef6\u3002\u73b0\u5728\u53ef\u4ee5\u6267\u884c\u6700\u540e\u4e00\u6b65\u64cd\u4f5c\uff0c\u4fdd\u5b58\u6587\u4ef6\u5e76\u5b8c\u6210\u4efb\u52a1\u3002\n\n```json\n{\"action\": {\"name\": \"finish\", \"kwargs\": {}}}\n```"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON: Expecting ',' delimiter: line 1 column 438 (char 437)",
+        "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json\\nfrom collections import defaultdict\\nwith open('commits.json') as f:\\n    commits = json.load(f)\\nauthors_files = defaultdict(set)\\nfor commit in commits:\\n    authors_files[commit['author']] |= set(commit['files_changed'])\\nmax_author = max(authors_files, key=lambda x: len(authors_files[x]))\\nwith open('top_contributor.txt', 'w') as f:\\n    f.write(max_author)\"}}\u4e4b\u5916\uff0c\u6211\u4eec\u5df2\u7ecf\u6210\u529f\u6267\u884c\u4e86Python\u4ee3\u7801\u5e76\u5199\u5165\u4e86`top_contributor.txt`\u6587\u4ef6\u3002\u73b0\u5728\u53ef\u4ee5\u6267\u884c\u6700\u540e\u4e00\u6b65\u64cd\u4f5c\uff0c\u4fdd\u5b58\u6587\u4ef6\u5e76\u5b8c\u6210\u4efb\u52a1\u3002\n\n```json\n{\"action\": {\"name\": \"finish\", \"kwargs\": {}}}\n```"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 2790,
+        "output": 170,
+        "total": 2960,
+        "latency": 31.530121326446533
+      },
+      "latency": {
+        "model": 31.5305233001709,
+        "tool": 7.62939453125e-06,
+        "total": 31.530531883239746
+      }
+    },
+    {
+      "step_number": 13,
+      "timestamp": "2026-10-09T17:06:10.865684",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 2980,
+        "output": 15,
+        "total": 2995,
+        "latency": 14.839995622634888
+      },
+      "latency": {
+        "model": 14.840378046035767,
+        "tool": 9.059906005859375e-06,
+        "total": 14.840388059616089
+      }
+    }
+  ]
+}
