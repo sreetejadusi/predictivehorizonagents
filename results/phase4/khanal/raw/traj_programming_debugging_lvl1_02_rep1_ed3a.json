@@ -1,0 +1,224 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_programming_debugging_lvl1_02_rep1_ed3a",
+    "task": {
+      "task_id": "programming_debugging_lvl1_02",
+      "category": "programming_debugging",
+      "difficulty": 1,
+      "task_instruction": "The script 'hello.py' throws a NameError because a variable is misspelled. Fix the typo so the script correctly prints 'Hello, World!'.",
+      "initial_workspace_state": {
+        "files": {
+          "hello.py": "message = 'Hello, World!'\nprint(mesage)\n"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "Script runs and prints.",
+      "failure_criteria": "NameError remains.",
+      "dependency_structure": {
+        "nodes": [
+          "Read code",
+          "Fix typo",
+          "Test execution"
+        ],
+        "edges": [
+          [
+            "Read code",
+            "Fix typo"
+          ],
+          [
+            "Fix typo",
+            "Test execution"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Typo fixed"
+        ],
+        "terminal_state": "Execution passes"
+      },
+      "minimum_legitimate_action_depth": 2,
+      "expected_horizon_range": [
+        2,
+        5
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_output_matches",
+            "path": "hello.py",
+            "expected_output": "Hello, World!\n"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 5,
+    "total_tool_calls": 5,
+    "total_tokens": {
+      "input": 2642,
+      "output": 137,
+      "total": 2779
+    },
+    "total_latency": {
+      "model": 22.63051128387451,
+      "tool": 0.16155624389648438,
+      "total": 22.792072057724
+    },
+    "termination_reason": "finished",
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": false,
+      "partial_completion": false,
+      "failure_information": [
+        "Script output mismatch or failure."
+      ]
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T17:24:33.192212",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "hello.py"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "hello.py"
+      },
+      "tool_output": "message = 'Hello, World!'\nprint(mesage)\n",
+      "error": null,
+      "tokens": {
+        "input": 427,
+        "output": 22,
+        "total": 449,
+        "latency": 3.8608994483947754
+      },
+      "latency": {
+        "model": 3.8611316680908203,
+        "tool": 0.00016236305236816406,
+        "total": 3.861294746398926
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T17:24:38.237942",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "hello.py",
+          "content": "message = 'Hello, World!'\nprint(message)"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "hello.py",
+        "content": "message = 'Hello, World!'\nprint(message)"
+      },
+      "tool_output": "File hello.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 472,
+        "output": 38,
+        "total": 510,
+        "latency": 5.045116662979126
+      },
+      "latency": {
+        "model": 5.045294523239136,
+        "tool": 0.0003800392150878906,
+        "total": 5.045675754547119
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T17:24:44.169930",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "with open('hello.py', 'r') as file:\n    print(file.read())\n"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "with open('hello.py', 'r') as file:\n    print(file.read())\n"
+      },
+      "tool_output": "message = 'Hello, World!'\nprint(message)\n",
+      "error": null,
+      "tokens": {
+        "input": 528,
+        "output": 40,
+        "total": 568,
+        "latency": 5.8511881828308105
+      },
+      "latency": {
+        "model": 5.851372718811035,
+        "tool": 0.08055257797241211,
+        "total": 5.931926488876343
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T17:24:48.478203",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import hello"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import hello"
+      },
+      "tool_output": "Hello, World!\n",
+      "error": null,
+      "tokens": {
+        "input": 589,
+        "output": 22,
+        "total": 611,
+        "latency": 4.227534770965576
+      },
+      "latency": {
+        "model": 4.2277672290802,
+        "tool": 0.08045291900634766,
+        "total": 4.308221101760864
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T17:24:52.123214",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 626,
+        "output": 15,
+        "total": 641,
+        "latency": 3.6446964740753174
+      },
+      "latency": {
+        "model": 3.6449451446533203,
+        "tool": 8.344650268554688e-06,
+        "total": 3.644953966140747
+      }
+    }
+  ]
+}
