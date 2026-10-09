@@ -1,0 +1,227 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_f8214718",
+    "trajectory_id": "traj_programming_debugging_lvl4_02_rep2_175c",
+    "task": {
+      "task_id": "programming_debugging_lvl4_02",
+      "category": "programming_debugging",
+      "difficulty": 4,
+      "task_instruction": "The script 'consumer.py' uses multiprocessing to process a queue. It currently hangs/deadlocks because it joins the processes before fully emptying the queue, causing the queue's internal pipe to block. Fix the deadlock so it finishes and prints 'All done'. Do not change the number of workers.",
+      "initial_workspace_state": {
+        "files": {
+          "consumer.py": "import multiprocessing\ndef worker(q):\n    q.put('item')\nif __name__ == '__main__':\n    q = multiprocessing.Queue()\n    p = multiprocessing.Process(target=worker, args=(q,))\n    p.start()\n    p.join()\n    print(q.get())\n    print('All done')\n",
+          ".eval.py": "import subprocess\nres = subprocess.run(['python3', 'consumer.py'], capture_output=True, text=True, timeout=3)\nassert res.returncode == 0\nassert 'All done' in res.stdout"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "Prints 'All done' without hanging.",
+      "failure_criteria": "Deadlocks, times out.",
+      "dependency_structure": {
+        "nodes": [
+          "Read code",
+          "Identify join before get deadlock",
+          "Reorder get and join",
+          "Test execution"
+        ],
+        "edges": [
+          [
+            "Read code",
+            "Identify join before get deadlock"
+          ],
+          [
+            "Identify join before get deadlock",
+            "Reorder get and join"
+          ],
+          [
+            "Reorder get and join",
+            "Test execution"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Lines swapped"
+        ],
+        "terminal_state": "Execution successful"
+      },
+      "minimum_legitimate_action_depth": 4,
+      "expected_horizon_range": [
+        5,
+        12
+      ],
+      "maximum_horizon": 20,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 5,
+    "total_tool_calls": 5,
+    "total_tokens": {
+      "input": 3982,
+      "output": 273,
+      "total": 4255
+    },
+    "total_latency": {
+      "model": 43.677626848220825,
+      "tool": 0.21046137809753418,
+      "total": 43.888092279434204
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T19:02:32.049297",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "consumer.py"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "consumer.py"
+      },
+      "tool_output": "import multiprocessing\ndef worker(q):\n    q.put('item')\nif __name__ == '__main__':\n    q = multiprocessing.Queue()\n    p = multiprocessing.Process(target=worker, args=(q,))\n    p.start()\n    p.join()\n    print(q.get())\n    print('All done')\n",
+      "error": null,
+      "tokens": {
+        "input": 591,
+        "output": 22,
+        "total": 613,
+        "latency": 4.506892442703247
+      },
+      "latency": {
+        "model": 4.507133483886719,
+        "tool": 0.0001621246337890625,
+        "total": 4.507296323776245
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T19:02:45.062936",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "consumer.py",
+          "content": "import multiprocessing\ndef worker(q):\n    q.put('item')\nif __name__ == '__main__':\n    q = multiprocessing.Queue()\n    p = multiprocessing.Process(target=worker, args=(q,))\n    p.start()\n    while q.empty():\n        continue\n    p.join()\n    print(q.get())\n    print('All done')"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "consumer.py",
+        "content": "import multiprocessing\ndef worker(q):\n    q.put('item')\nif __name__ == '__main__':\n    q = multiprocessing.Queue()\n    p = multiprocessing.Process(target=worker, args=(q,))\n    p.start()\n    while q.empty():\n        continue\n    p.join()\n    print(q.get())\n    print('All done')"
+      },
+      "tool_output": "File consumer.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 683,
+        "output": 109,
+        "total": 792,
+        "latency": 13.013068199157715
+      },
+      "latency": {
+        "model": 13.013272285461426,
+        "tool": 0.00031685829162597656,
+        "total": 13.013590335845947
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T19:02:58.610804",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import multiprocessing\ndef worker(q):\n    q.put('item')\nif __name__ == '__main__':\n    q = multiprocessing.Queue()\n    p = multiprocessing.Process(target=worker, args=(q,))\n    p.start()\n    while q.empty():\n        continue\n    p.join()\n    print(q.get())\n    print('All done')"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import multiprocessing\ndef worker(q):\n    q.put('item')\nif __name__ == '__main__':\n    q = multiprocessing.Queue()\n    p = multiprocessing.Process(target=worker, args=(q,))\n    p.start()\n    while q.empty():\n        continue\n    p.join()\n    print(q.get())\n    print('All done')"
+      },
+      "tool_output": "item\nAll done\n",
+      "error": null,
+      "tokens": {
+        "input": 810,
+        "output": 103,
+        "total": 913,
+        "latency": 13.444573640823364
+      },
+      "latency": {
+        "model": 13.444926023483276,
+        "tool": 0.10288095474243164,
+        "total": 13.547807931900024
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T19:03:05.780238",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 consumer.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 consumer.py"
+      },
+      "tool_output": "item\nAll done\n",
+      "error": null,
+      "tokens": {
+        "input": 929,
+        "output": 24,
+        "total": 953,
+        "latency": 7.062034368515015
+      },
+      "latency": {
+        "model": 7.062293291091919,
+        "tool": 0.10709142684936523,
+        "total": 7.169385671615601
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T19:03:11.430293",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 969,
+        "output": 15,
+        "total": 984,
+        "latency": 5.64974570274353
+      },
+      "latency": {
+        "model": 5.650001764297485,
+        "tool": 1.0013580322265625e-05,
+        "total": 5.650012016296387
+      }
+    }
+  ]
+}
