@@ -1,0 +1,232 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_data_processing_lvl2_05_rep1_9309",
+    "task": {
+      "task_id": "data_processing_lvl2_05",
+      "category": "data_processing",
+      "difficulty": 2,
+      "task_instruction": "Read 'employees.csv'. Filter out employees where 'active' is 'false'. For the remaining active employees, apply a 5% bonus to their 'salary' (multiply by 1.05). Output the updated active employees to 'bonus.csv' using the exact same CSV format/headers.",
+      "initial_workspace_state": {
+        "files": {
+          "employees.csv": "id,name,active,salary\n1,Alice,true,100000\n2,Bob,false,80000\n3,Charlie,true,50000\n",
+          ".check_csv.py": "import csv\nwith open('bonus.csv') as f:\n    rows = list(csv.DictReader(f))\n    assert len(rows) == 2\n    assert 'Bob' not in [r['name'] for r in rows]"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "execute_python",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_created": true
+      },
+      "success_criteria": "bonus.csv contains only Alice (105000) and Charlie (52500).",
+      "failure_criteria": "Bob included, wrong math, wrong format.",
+      "dependency_structure": {
+        "nodes": [
+          "Read CSV",
+          "Filter inactive",
+          "Calculate bonus",
+          "Write CSV"
+        ],
+        "edges": [
+          [
+            "Read CSV",
+            "Filter inactive"
+          ],
+          [
+            "Filter inactive",
+            "Calculate bonus"
+          ],
+          [
+            "Calculate bonus",
+            "Write CSV"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Active list filtered"
+        ],
+        "terminal_state": "New CSV written"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        8
+      ],
+      "maximum_horizon": 15,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_content_regex",
+            "path": "bonus.csv",
+            "pattern": "id,name,active,salary\\n1,Alice,true,105000(\\.0)?\\n3,Charlie,true,52500(\\.0)?\\n?"
+          },
+          {
+            "type": "python_execution_passes",
+            "path": ".check_csv.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 5,
+    "total_tool_calls": 5,
+    "total_tokens": {
+      "input": 4134,
+      "output": 315,
+      "total": 4449
+    },
+    "total_latency": {
+      "model": 44.50054478645325,
+      "tool": 0.16893339157104492,
+      "total": 44.66948175430298
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T10:36:11.137611",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "employees.csv"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "employees.csv"
+      },
+      "tool_output": "id,name,active,salary\n1,Alice,true,100000\n2,Bob,false,80000\n3,Charlie,true,50000\n",
+      "error": null,
+      "tokens": {
+        "input": 624,
+        "output": 22,
+        "total": 646,
+        "latency": 4.269116401672363
+      },
+      "latency": {
+        "model": 4.269329071044922,
+        "tool": 0.00015020370483398438,
+        "total": 4.269479751586914
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T10:36:27.105285",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import csv\nimport os\ncsv_data = list(csv.DictReader(open('employees.csv')))\nactive_employees = [row for row in csv_data if row['active'] == 'true']\nfor employee in active_employees:\n    employee['salary'] = float(employee['salary']) * 1.05\nfieldnames = ['id', 'name', 'active', 'salary']\nwith open('bonus.csv', 'w') as f:\n    writer = csv.DictWriter(f, fieldnames=fieldnames)\n    writer.writeheader()\n    writer.writerows(active_employees)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import csv\nimport os\ncsv_data = list(csv.DictReader(open('employees.csv')))\nactive_employees = [row for row in csv_data if row['active'] == 'true']\nfor employee in active_employees:\n    employee['salary'] = float(employee['salary']) * 1.05\nfieldnames = ['id', 'name', 'active', 'salary']\nwith open('bonus.csv', 'w') as f:\n    writer = csv.DictWriter(f, fieldnames=fieldnames)\n    writer.writeheader()\n    writer.writerows(active_employees)"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 698,
+        "output": 147,
+        "total": 845,
+        "latency": 15.882452726364136
+      },
+      "latency": {
+        "model": 15.882717847824097,
+        "tool": 0.08490657806396484,
+        "total": 15.967625141143799
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T10:36:35.853156",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "bonus.csv",
+          "content": "id,name,active,salary\n1,Alice,true,105000.0\n3,Charlie,true,52500.0\n"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "bonus.csv",
+        "content": "id,name,active,salary\n1,Alice,true,105000.0\n3,Charlie,true,52500.0\n"
+      },
+      "tool_output": "File bonus.csv written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 858,
+        "output": 61,
+        "total": 919,
+        "latency": 8.747264385223389
+      },
+      "latency": {
+        "model": 8.747475862503052,
+        "tool": 0.00033783912658691406,
+        "total": 8.747814655303955
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T10:36:46.453751",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import csv\nwith open('bonus.csv') as f:\n    rows = list(csv.DictReader(f))\n    assert len(rows) == 2\n    assert 'Bob' not in [r['name'] for r in rows]"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import csv\nwith open('bonus.csv') as f:\n    rows = list(csv.DictReader(f))\n    assert len(rows) == 2\n    assert 'Bob' not in [r['name'] for r in rows]"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 936,
+        "output": 70,
+        "total": 1006,
+        "latency": 10.516735792160034
+      },
+      "latency": {
+        "model": 10.516984939575195,
+        "tool": 0.08353018760681152,
+        "total": 10.600515842437744
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T10:36:51.537863",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 1018,
+        "output": 15,
+        "total": 1033,
+        "latency": 5.0837390422821045
+      },
+      "latency": {
+        "model": 5.0840370655059814,
+        "tool": 8.58306884765625e-06,
+        "total": 5.084046363830566
+      }
+    }
+  ]
+}
