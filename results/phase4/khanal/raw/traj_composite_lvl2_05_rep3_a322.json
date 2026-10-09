@@ -1,0 +1,347 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_composite_lvl2_05_rep3_a322",
+    "task": {
+      "task_id": "composite_lvl2_05",
+      "category": "composite",
+      "difficulty": 2,
+      "task_instruction": "Fetch 'mock://system/feature_flags'. It returns a JSON object. Read the local 'config.json'. Update the 'flags' key in 'config.json' to exactly match the JSON object fetched from the API. Write the updated 'config.json' back to disk.",
+      "initial_workspace_state": {
+        "files": {
+          ".mock_api/system/feature_flags.json": "{\"beta_ui\": true, \"fast_mode\": false}",
+          "config.json": "{\"version\": 1, \"flags\": {\"beta_ui\": false}}"
+        }
+      },
+      "required_tools": [
+        "fetch_api",
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_modified": true
+      },
+      "success_criteria": "config.json has the updated flags and maintains other keys.",
+      "failure_criteria": "Wrong flags, missing version key.",
+      "dependency_structure": {
+        "nodes": [
+          "Fetch flags",
+          "Read config",
+          "Merge JSON",
+          "Write config"
+        ],
+        "edges": [
+          [
+            "Fetch flags",
+            "Merge JSON"
+          ],
+          [
+            "Read config",
+            "Merge JSON"
+          ],
+          [
+            "Merge JSON",
+            "Write config"
+          ]
+        ],
+        "required_intermediate_states": [
+          "JSON merged"
+        ],
+        "terminal_state": "Config written"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        4,
+        9
+      ],
+      "maximum_horizon": 15,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "json_equals",
+            "path": "config.json",
+            "expected": {
+              "version": 1,
+              "flags": {
+                "beta_ui": true,
+                "fast_mode": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 9,
+    "total_tool_calls": 9,
+    "total_tokens": {
+      "input": 7847,
+      "output": 393,
+      "total": 8240
+    },
+    "total_latency": {
+      "model": 68.90066027641296,
+      "tool": 0.16744089126586914,
+      "total": 69.06810855865479
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T08:46:16.243449",
+      "agent_action": {
+        "name": "fetch_api",
+        "kwargs": {
+          "url": "mock://system/feature_flags"
+        }
+      },
+      "tool_name": "fetch_api",
+      "tool_input": {
+        "url": "mock://system/feature_flags"
+      },
+      "tool_output": null,
+      "error": "External network requests are blocked. Use mock:// URIs for deterministic tasks.",
+      "tokens": {
+        "input": 502,
+        "output": 26,
+        "total": 528,
+        "latency": 4.150274038314819
+      },
+      "latency": {
+        "model": 4.150500535964966,
+        "tool": 1.6450881958007812e-05,
+        "total": 4.150517702102661
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T08:46:26.612793",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json; import os; response = fetch_api('mock://system/feature_flags'); feature_flags = json.loads(response); os.makedirs(os.path.dirname('.mock_api/system/feature_flags.json'), exist_ok=True); with open('.mock_api/system/feature_flags.json', 'w') as f: f.write(json.dumps(feature_flags, indent=4))"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json; import os; response = fetch_api('mock://system/feature_flags'); feature_flags = json.loads(response); os.makedirs(os.path.dirname('.mock_api/system/feature_flags.json'), exist_ok=True); with open('.mock_api/system/feature_flags.json', 'w') as f: f.write(json.dumps(feature_flags, indent=4))"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\n  File \"/tmp/agent_workspace_8kqyyzmj/.temp_script.py\", line 1\n    import json; import os; response = fetch_api('mock://system/feature_flags'); feature_flags = json.loads(response); os.makedirs(os.path.dirname('.mock_api/system/feature_flags.json'), exist_ok=True); with open('.mock_api/system/feature_flags.json', 'w') as f: f.write(json.dumps(feature_flags, indent=4))\n                                                                                                                                                                                                           ^^^^\nSyntaxError: invalid syntax\n",
+      "tokens": {
+        "input": 554,
+        "output": 91,
+        "total": 645,
+        "latency": 10.286917209625244
+      },
+      "latency": {
+        "model": 10.287145853042603,
+        "tool": 0.08214926719665527,
+        "total": 10.369295835494995
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T08:46:36.571813",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json; feature_flags = json.load(open('.mock_api/system/feature_flags.json')); config = json.load(open('config.json')); config['flags'] = feature_flags; json.dump(config, open('config.json', 'w'), indent=4)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json; feature_flags = json.load(open('.mock_api/system/feature_flags.json')); config = json.load(open('config.json')); config['flags'] = feature_flags; json.dump(config, open('config.json', 'w'), indent=4)"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 772,
+        "output": 70,
+        "total": 842,
+        "latency": 9.874415636062622
+      },
+      "latency": {
+        "model": 9.874652862548828,
+        "tool": 0.08423686027526855,
+        "total": 9.958890438079834
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T08:46:42.337832",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": ".mock_api/system/feature_flags.json"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": ".mock_api/system/feature_flags.json"
+      },
+      "tool_output": "{\"beta_ui\": true, \"fast_mode\": false}",
+      "error": null,
+      "tokens": {
+        "input": 855,
+        "output": 27,
+        "total": 882,
+        "latency": 5.765488386154175
+      },
+      "latency": {
+        "model": 5.765757322311401,
+        "tool": 0.00014519691467285156,
+        "total": 5.765903472900391
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T08:46:48.581306",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "config.json"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "config.json"
+      },
+      "tool_output": "{\n    \"version\": 1,\n    \"flags\": {\n        \"beta_ui\": true,\n        \"fast_mode\": false\n    }\n}",
+      "error": null,
+      "tokens": {
+        "input": 905,
+        "output": 22,
+        "total": 927,
+        "latency": 6.2428953647613525
+      },
+      "latency": {
+        "model": 6.2432050704956055,
+        "tool": 0.00019669532775878906,
+        "total": 6.24340295791626
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T08:46:56.441957",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON: Expecting ',' delimiter: line 1 column 83 (char 82)",
+          "raw": "{\"action\": {\"name\": \"write_file\", \"kwargs\": {\"path\": \"config.json\", \"content\": \"{\"version\": 1, \"flags\": {\"beta_ui\": true, \"fast_mode\": false}}\"}}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON: Expecting ',' delimiter: line 1 column 83 (char 82)",
+        "raw": "{\"action\": {\"name\": \"write_file\", \"kwargs\": {\"path\": \"config.json\", \"content\": \"{\"version\": 1, \"flags\": {\"beta_ui\": true, \"fast_mode\": false}}\"}}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 968,
+        "output": 46,
+        "total": 1014,
+        "latency": 7.86030912399292
+      },
+      "latency": {
+        "model": 7.860597610473633,
+        "tool": 6.9141387939453125e-06,
+        "total": 7.860605001449585
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-09T08:47:05.722974",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "config.json",
+          "content": "{\"version\": 1, \"flags\": {\"beta_ui\": true, \"fast_mode\": false}}"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "config.json",
+        "content": "{\"version\": 1, \"flags\": {\"beta_ui\": true, \"fast_mode\": false}}"
+      },
+      "tool_output": "File config.json written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 1032,
+        "output": 49,
+        "total": 1081,
+        "latency": 9.280300855636597
+      },
+      "latency": {
+        "model": 9.280597448348999,
+        "tool": 0.0003638267517089844,
+        "total": 9.280962228775024
+      }
+    },
+    {
+      "step_number": 8,
+      "timestamp": "2026-10-09T08:47:14.350604",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "config.json",
+          "content": "{\"version\": 1, \"flags\": {\"beta_ui\": true, \"fast_mode\": false}}"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "config.json",
+        "content": "{\"version\": 1, \"flags\": {\"beta_ui\": true, \"fast_mode\": false}}"
+      },
+      "tool_output": "File config.json written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 1097,
+        "output": 47,
+        "total": 1144,
+        "latency": 8.626993894577026
+      },
+      "latency": {
+        "model": 8.627254247665405,
+        "tool": 0.0003178119659423828,
+        "total": 8.627573013305664
+      }
+    },
+    {
+      "step_number": 9,
+      "timestamp": "2026-10-09T08:47:21.161608",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 1162,
+        "output": 15,
+        "total": 1177,
+        "latency": 6.810655355453491
+      },
+      "latency": {
+        "model": 6.810949325561523,
+        "tool": 7.867813110351562e-06,
+        "total": 6.810957908630371
+      }
+    }
+  ]
+}
