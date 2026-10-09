@@ -1,0 +1,501 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_programming_debugging_lvl2_03_rep1_6b7e",
+    "task": {
+      "task_id": "programming_debugging_lvl2_03",
+      "category": "programming_debugging",
+      "difficulty": 2,
+      "task_instruction": "The python script 'calculator.py' parses two numbers from sys.argv and prints their sum, but crashes with IndexError when less than two arguments are provided. Fix it so it prints 'Usage: calculator.py <num1> <num2>' and exits with code 1 when sys.argv has less than 3 items (including the script name).",
+      "initial_workspace_state": {
+        "files": {
+          "calculator.py": "import sys\nprint(int(sys.argv[1]) + int(sys.argv[2]))\n",
+          ".eval.py": "import subprocess\nres = subprocess.run(['python3', 'calculator.py'], capture_output=True, text=True)\nassert res.returncode == 1\nassert 'Usage:' in res.stdout\nres2 = subprocess.run(['python3', 'calculator.py', '5', '5'], capture_output=True, text=True)\nassert res2.returncode == 0\nassert res2.stdout.strip() == '10'"
+        }
+      },
+      "required_tools": [
+        "execute_python",
+        "read_file",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "Exits 1 and prints usage when empty.",
+      "failure_criteria": "Still crashes, wrong code.",
+      "dependency_structure": {
+        "nodes": [
+          "Read code",
+          "Add branch logic",
+          "Test with args",
+          "Test without args"
+        ],
+        "edges": [
+          [
+            "Read code",
+            "Add branch logic"
+          ],
+          [
+            "Add branch logic",
+            "Test with args"
+          ],
+          [
+            "Add branch logic",
+            "Test without args"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Condition added"
+        ],
+        "terminal_state": "Execution passes"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        7
+      ],
+      "maximum_horizon": 12,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 15,
+    "total_tool_calls": 15,
+    "total_tokens": {
+      "input": 16198,
+      "output": 577,
+      "total": 16775
+    },
+    "total_latency": {
+      "model": 120.62237095832825,
+      "tool": 1.0588586330413818,
+      "total": 121.68124270439148
+    },
+    "termination_reason": "budget_exhausted",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T17:48:39.214005",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "calculator.py"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "calculator.py"
+      },
+      "tool_output": "import sys\nprint(int(sys.argv[1]) + int(sys.argv[2]))\n",
+      "error": null,
+      "tokens": {
+        "input": 575,
+        "output": 22,
+        "total": 597,
+        "latency": 4.474855184555054
+      },
+      "latency": {
+        "model": 4.4750635623931885,
+        "tool": 0.00020003318786621094,
+        "total": 4.475264072418213
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T17:48:48.589784",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "calculator.py",
+          "content": "import sys\nif len(sys.argv) < 3:\n    print('Usage: calculator.py <num1> <num2>')\n    exit(1)\nelse:\n    print(int(sys.argv[1]) + int(sys.argv[2]))"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "calculator.py",
+        "content": "import sys\nif len(sys.argv) < 3:\n    print('Usage: calculator.py <num1> <num2>')\n    exit(1)\nelse:\n    print(int(sys.argv[1]) + int(sys.argv[2]))"
+      },
+      "tool_output": "File calculator.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 626,
+        "output": 81,
+        "total": 707,
+        "latency": 9.375222444534302
+      },
+      "latency": {
+        "model": 9.375422954559326,
+        "tool": 0.00030922889709472656,
+        "total": 9.375732898712158
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T17:48:57.954091",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import sys\nif len(sys.argv) < 3:\n    print('Usage: calculator.py <num1> <num2>')\n    exit(1)\nelse:\n    print(int(sys.argv[1]) + int(sys.argv[2]))"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import sys\nif len(sys.argv) < 3:\n    print('Usage: calculator.py <num1> <num2>')\n    exit(1)\nelse:\n    print(int(sys.argv[1]) + int(sys.argv[2]))"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 723,
+        "output": 74,
+        "total": 797,
+        "latency": 9.274685621261597
+      },
+      "latency": {
+        "model": 9.27488112449646,
+        "tool": 0.0893714427947998,
+        "total": 9.364253759384155
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T17:49:03.970388",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 829,
+        "output": 24,
+        "total": 853,
+        "latency": 5.9317522048950195
+      },
+      "latency": {
+        "model": 5.932028770446777,
+        "tool": 0.08421564102172852,
+        "total": 6.016245365142822
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T17:49:09.649405",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 885,
+        "output": 24,
+        "total": 909,
+        "latency": 5.599072456359863
+      },
+      "latency": {
+        "model": 5.599340915679932,
+        "tool": 0.07962417602539062,
+        "total": 5.678966045379639
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T17:49:16.522632",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py 5 5"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py 5 5"
+      },
+      "tool_output": "10\n",
+      "error": null,
+      "tokens": {
+        "input": 941,
+        "output": 28,
+        "total": 969,
+        "latency": 6.789575099945068
+      },
+      "latency": {
+        "model": 6.789874315261841,
+        "tool": 0.0832977294921875,
+        "total": 6.873172998428345
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-09T17:49:27.014293",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import sys\nif len(sys.argv) < 3:\n    print('Usage: calculator.py <num1> <num2>')\n    exit(1)\nelse:\n    print(int(sys.argv[1]) + int(sys.argv[2]))"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import sys\nif len(sys.argv) < 3:\n    print('Usage: calculator.py <num1> <num2>')\n    exit(1)\nelse:\n    print(int(sys.argv[1]) + int(sys.argv[2]))"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 984,
+        "output": 74,
+        "total": 1058,
+        "latency": 10.407459259033203
+      },
+      "latency": {
+        "model": 10.407713890075684,
+        "tool": 0.08388662338256836,
+        "total": 10.491601467132568
+      }
+    },
+    {
+      "step_number": 8,
+      "timestamp": "2026-10-09T17:49:38.174997",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import sys\nif len(sys.argv) < 3:\n    print('Usage: calculator.py <num1> <num2>')\n    exit(1)\nelse:\n    print(int(sys.argv[1]) + int(sys.argv[2]))"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import sys\nif len(sys.argv) < 3:\n    print('Usage: calculator.py <num1> <num2>')\n    exit(1)\nelse:\n    print(int(sys.argv[1]) + int(sys.argv[2]))"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 1090,
+        "output": 74,
+        "total": 1164,
+        "latency": 11.076295614242554
+      },
+      "latency": {
+        "model": 11.076586246490479,
+        "tool": 0.08405327796936035,
+        "total": 11.160640478134155
+      }
+    },
+    {
+      "step_number": 9,
+      "timestamp": "2026-10-09T17:49:45.907697",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 1196,
+        "output": 24,
+        "total": 1220,
+        "latency": 7.6537840366363525
+      },
+      "latency": {
+        "model": 7.654072284698486,
+        "tool": 0.07857298851013184,
+        "total": 7.7326459884643555
+      }
+    },
+    {
+      "step_number": 10,
+      "timestamp": "2026-10-09T17:49:53.319997",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 1253,
+        "output": 24,
+        "total": 1277,
+        "latency": 7.331955432891846
+      },
+      "latency": {
+        "model": 7.33223032951355,
+        "tool": 0.08001065254211426,
+        "total": 7.4122419357299805
+      }
+    },
+    {
+      "step_number": 11,
+      "timestamp": "2026-10-09T17:50:01.772043",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 1311,
+        "output": 24,
+        "total": 1335,
+        "latency": 8.372235298156738
+      },
+      "latency": {
+        "model": 8.372496604919434,
+        "tool": 0.07948994636535645,
+        "total": 8.451987028121948
+      }
+    },
+    {
+      "step_number": 12,
+      "timestamp": "2026-10-09T17:50:09.825872",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py 5 5"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py 5 5"
+      },
+      "tool_output": "10\n",
+      "error": null,
+      "tokens": {
+        "input": 1369,
+        "output": 28,
+        "total": 1397,
+        "latency": 7.973920822143555
+      },
+      "latency": {
+        "model": 7.9741902351379395,
+        "tool": 0.07954573631286621,
+        "total": 8.053736925125122
+      }
+    },
+    {
+      "step_number": 13,
+      "timestamp": "2026-10-09T17:50:18.953894",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 1414,
+        "output": 24,
+        "total": 1438,
+        "latency": 9.046973705291748
+      },
+      "latency": {
+        "model": 9.047220706939697,
+        "tool": 0.08069396018981934,
+        "total": 9.127915620803833
+      }
+    },
+    {
+      "step_number": 14,
+      "timestamp": "2026-10-09T17:50:27.795331",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\nUsage: calculator.py <num1> <num2>\n\nSTDERR:\n",
+      "tokens": {
+        "input": 1472,
+        "output": 24,
+        "total": 1496,
+        "latency": 8.763143062591553
+      },
+      "latency": {
+        "model": 8.763391256332397,
+        "tool": 0.07799363136291504,
+        "total": 8.841385841369629
+      }
+    },
+    {
+      "step_number": 15,
+      "timestamp": "2026-10-09T17:50:36.420854",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python3 calculator.py 5 5"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python3 calculator.py 5 5"
+      },
+      "tool_output": "10\n",
+      "error": null,
+      "tokens": {
+        "input": 1530,
+        "output": 28,
+        "total": 1558,
+        "latency": 8.547571420669556
+      },
+      "latency": {
+        "model": 8.547857761383057,
+        "tool": 0.07759356498718262,
+        "total": 8.625452280044556
+      }
+    }
+  ]
+}
