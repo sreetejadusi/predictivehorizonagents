@@ -184,5 +184,14 @@ def run_phase4_collection():
             workspace.cleanup()
             current_runs += 1
 
+            # Auto-sync to GitHub
+            try:
+                import subprocess
+                subprocess.run(["git", "add", "results/phase4/khanal/raw/"], check=False)
+                subprocess.run(["git", "commit", "-m", f"Auto-save: {trajectory_id}"], check=False)
+                subprocess.run(["git", "push"], check=False)
+            except Exception as e:
+                print(f"[Warning] Failed to auto-push to GitHub: {e}")
+
 if __name__ == "__main__":
     run_phase4_collection()
