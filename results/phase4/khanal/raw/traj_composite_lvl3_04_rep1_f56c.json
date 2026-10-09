@@ -1,0 +1,462 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_composite_lvl3_04_rep1_f56c",
+    "task": {
+      "task_id": "composite_lvl3_04",
+      "category": "composite",
+      "difficulty": 3,
+      "task_instruction": "Fetch 'mock://tickets/unassigned'. Identify the ticket with the highest integer 'priority'. Read 'teams.json' to find the team handling that ticket's 'category'. Modify the python script 'assigner.py' to change the 'target_team' variable to this team, and run it. The script must complete successfully.",
+      "initial_workspace_state": {
+        "files": {
+          ".mock_api/tickets/unassigned.json": "[{\"id\": 1, \"priority\": 10, \"category\": \"billing\"}, {\"id\": 2, \"priority\": 99, \"category\": \"network\"}]",
+          "teams.json": "{\"billing\": \"Finance\", \"network\": \"Infra\"}",
+          "assigner.py": "target_team = 'NONE'\nif target_team == 'Infra':\n    print('Assigned!')\nelse:\n    raise ValueError('Wrong team')"
+        }
+      },
+      "required_tools": [
+        "fetch_api",
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "assigner.py prints 'Assigned!' without crashing.",
+      "failure_criteria": "Script crashes due to wrong team.",
+      "dependency_structure": {
+        "nodes": [
+          "Fetch tickets",
+          "Sort by priority",
+          "Read teams.json",
+          "Map category to team",
+          "Modify assigner.py",
+          "Execute assigner"
+        ],
+        "edges": [
+          [
+            "Fetch tickets",
+            "Sort by priority"
+          ],
+          [
+            "Sort by priority",
+            "Map category to team"
+          ],
+          [
+            "Read teams.json",
+            "Map category to team"
+          ],
+          [
+            "Map category to team",
+            "Modify assigner.py"
+          ],
+          [
+            "Modify assigner.py",
+            "Execute assigner"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Highest priority category found",
+          "Team mapped",
+          "Code modified"
+        ],
+        "terminal_state": "Execution succeeds"
+      },
+      "minimum_legitimate_action_depth": 4,
+      "expected_horizon_range": [
+        5,
+        12
+      ],
+      "maximum_horizon": 20,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_output_matches",
+            "path": "assigner.py",
+            "expected_output": "Assigned!\n"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 13,
+    "total_tool_calls": 13,
+    "total_tokens": {
+      "input": 12856,
+      "output": 457,
+      "total": 13313
+    },
+    "total_latency": {
+      "model": 94.77442264556885,
+      "tool": 0.2658665180206299,
+      "total": 95.04030084609985
+    },
+    "termination_reason": "finished",
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": false,
+      "partial_completion": false,
+      "failure_information": [
+        "Script output mismatch or failure."
+      ]
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T09:01:01.309295",
+      "agent_action": {
+        "name": "fetch_api",
+        "kwargs": {
+          "url": "mock://tickets/unassigned"
+        }
+      },
+      "tool_name": "fetch_api",
+      "tool_input": {
+        "url": "mock://tickets/unassigned"
+      },
+      "tool_output": null,
+      "error": "External network requests are blocked. Use mock:// URIs for deterministic tasks.",
+      "tokens": {
+        "input": 625,
+        "output": 25,
+        "total": 650,
+        "latency": 4.588528633117676
+      },
+      "latency": {
+        "model": 4.588800430297852,
+        "tool": 2.1219253540039062e-05,
+        "total": 4.588822364807129
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T09:01:06.585879",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": ".mock_api/tickets/unassigned.json"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": ".mock_api/tickets/unassigned.json"
+      },
+      "tool_output": "[{\"id\": 1, \"priority\": 10, \"category\": \"billing\"}, {\"id\": 2, \"priority\": 99, \"category\": \"network\"}]",
+      "error": null,
+      "tokens": {
+        "input": 676,
+        "output": 27,
+        "total": 703,
+        "latency": 5.276087999343872
+      },
+      "latency": {
+        "model": 5.276331663131714,
+        "tool": 0.0002090930938720703,
+        "total": 5.276541233062744
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T09:01:15.813541",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "echo '[{\"id\": 1, \"priority\": 10, \"category\": \"billing\"}, {\"id\": 2, \"priority\": 99, \"category\": \"network\"}]' > .mock_api/tickets/unassigned.json"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "echo '[{\"id\": 1, \"priority\": 10, \"category\": \"billing\"}, {\"id\": 2, \"priority\": 99, \"category\": \"network\"}]' > .mock_api/tickets/unassigned.json"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 753,
+        "output": 73,
+        "total": 826,
+        "latency": 9.225643157958984
+      },
+      "latency": {
+        "model": 9.22585153579712,
+        "tool": 0.0017621517181396484,
+        "total": 9.227614641189575
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T09:01:22.075029",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON: Unterminated string starting at: line 1 column 62 (char 61)",
+          "raw": "{\"action\": {\"name\": \"execute_command\", \"kwargs\": {\"command\": \"echo '2' > .mock_api/tickets/unsorted priorities'}}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON: Unterminated string starting at: line 1 column 62 (char 61)",
+        "raw": "{\"action\": {\"name\": \"execute_command\", \"kwargs\": {\"command\": \"echo '2' > .mock_api/tickets/unsorted priorities'}}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 838,
+        "output": 33,
+        "total": 871,
+        "latency": 6.2611188888549805
+      },
+      "latency": {
+        "model": 6.261436939239502,
+        "tool": 6.9141387939453125e-06,
+        "total": 6.261444807052612
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T09:01:29.974094",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "sort -t , -k 3,3 .mock_api/tickets/unassigned.json -o .mock_api/tickets/unsorted_priorities.json"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "sort -t , -k 3,3 .mock_api/tickets/unassigned.json -o .mock_api/tickets/unsorted_priorities.json"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 888,
+        "output": 50,
+        "total": 938,
+        "latency": 7.890197992324829
+      },
+      "latency": {
+        "model": 7.890426158905029,
+        "tool": 0.008587121963500977,
+        "total": 7.899013996124268
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T09:01:38.231980",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "jq '.[1]' .mock_api/tickets/unassigned.json > .mock_api/tickets/unsorted_priorities.json"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "jq '.[1]' .mock_api/tickets/unassigned.json > .mock_api/tickets/unsorted_priorities.json"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 950,
+        "output": 44,
+        "total": 994,
+        "latency": 8.251802682876587
+      },
+      "latency": {
+        "model": 8.252049207687378,
+        "tool": 0.005764961242675781,
+        "total": 8.25781512260437
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-09T09:01:45.178503",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "cat .mock_api/tickets/unsorted_priorities.json | jq .category"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "cat .mock_api/tickets/unsorted_priorities.json | jq .category"
+      },
+      "tool_output": "\"network\"\n",
+      "error": null,
+      "tokens": {
+        "input": 1006,
+        "output": 35,
+        "total": 1041,
+        "latency": 6.940119981765747
+      },
+      "latency": {
+        "model": 6.94037389755249,
+        "tool": 0.006094455718994141,
+        "total": 6.946469306945801
+      }
+    },
+    {
+      "step_number": 8,
+      "timestamp": "2026-10-09T09:01:52.056884",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "teams.json"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "teams.json"
+      },
+      "tool_output": "{\"billing\": \"Finance\", \"network\": \"Infra\"}",
+      "error": null,
+      "tokens": {
+        "input": 1055,
+        "output": 22,
+        "total": 1077,
+        "latency": 6.877890586853027
+      },
+      "latency": {
+        "model": 6.878158330917358,
+        "tool": 0.0001761913299560547,
+        "total": 6.878335237503052
+      }
+    },
+    {
+      "step_number": 9,
+      "timestamp": "2026-10-09T09:02:02.177304",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "assigner.py",
+          "content": "target_team = 'Infra'\nif target_team == 'Infra':\n    print('Assigned!')\nelse:\n    raise ValueError('Wrong team')"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "assigner.py",
+        "content": "target_team = 'Infra'\nif target_team == 'Infra':\n    print('Assigned!')\nelse:\n    raise ValueError('Wrong team')"
+      },
+      "tool_output": "File assigner.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 1101,
+        "output": 64,
+        "total": 1165,
+        "latency": 10.119738817214966
+      },
+      "latency": {
+        "model": 10.120017766952515,
+        "tool": 0.0003428459167480469,
+        "total": 10.120362043380737
+      }
+    },
+    {
+      "step_number": 10,
+      "timestamp": "2026-10-09T09:02:09.800784",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import assigner"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import assigner"
+      },
+      "tool_output": "Assigned!\n",
+      "error": null,
+      "tokens": {
+        "input": 1184,
+        "output": 23,
+        "total": 1207,
+        "latency": 7.545405864715576
+      },
+      "latency": {
+        "model": 7.5457236766815186,
+        "tool": 0.07769560813903809,
+        "total": 7.623420238494873
+      }
+    },
+    {
+      "step_number": 11,
+      "timestamp": "2026-10-09T09:02:17.055349",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import assigner"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import assigner"
+      },
+      "tool_output": "Assigned!\n",
+      "error": null,
+      "tokens": {
+        "input": 1222,
+        "output": 23,
+        "total": 1245,
+        "latency": 7.169789791107178
+      },
+      "latency": {
+        "model": 7.17018723487854,
+        "tool": 0.08432555198669434,
+        "total": 7.254513740539551
+      }
+    },
+    {
+      "step_number": 12,
+      "timestamp": "2026-10-09T09:02:24.302269",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import assigner"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import assigner"
+      },
+      "tool_output": "Assigned!\n",
+      "error": null,
+      "tokens": {
+        "input": 1260,
+        "output": 23,
+        "total": 1283,
+        "latency": 7.165685415267944
+      },
+      "latency": {
+        "model": 7.165990591049194,
+        "tool": 0.0808720588684082,
+        "total": 7.246863603591919
+      }
+    },
+    {
+      "step_number": 13,
+      "timestamp": "2026-10-09T09:02:31.761400",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 1298,
+        "output": 15,
+        "total": 1313,
+        "latency": 7.458790063858032
+      },
+      "latency": {
+        "model": 7.459075212478638,
+        "tool": 8.344650268554688e-06,
+        "total": 7.459084510803223
+      }
+    }
+  ]
+}
