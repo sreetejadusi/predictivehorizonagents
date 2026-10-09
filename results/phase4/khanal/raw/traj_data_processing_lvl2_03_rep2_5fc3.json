@@ -1,0 +1,200 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_data_processing_lvl2_03_rep2_5fc3",
+    "task": {
+      "task_id": "data_processing_lvl2_03",
+      "category": "data_processing",
+      "difficulty": 2,
+      "task_instruction": "Read 'inventory.csv' (item,location,qty). Merge the quantities for items that have the exact same 'item' and 'location'. Modify 'inventory.csv' in-place so it contains only the deduplicated rows with summed quantities.",
+      "initial_workspace_state": {
+        "files": {
+          "inventory.csv": "item,location,qty\napple,storeA,10\napple,storeA,5\napple,storeB,20\nbanana,storeA,15\n",
+          ".eval.py": "\ndata = open('inventory.csv').read().strip().split('\\n')\nassert len(data) == 4\nassert 'item,location,qty' in data[0]\nassert 'apple,storeA,15' in data\nassert 'apple,storeB,20' in data\nassert 'banana,storeA,15' in data\n"
+        }
+      },
+      "required_tools": [
+        "execute_command",
+        "read_file",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_modified": true
+      },
+      "success_criteria": "inventory.csv has summed quantities.",
+      "failure_criteria": "Missing rows, wrong sums.",
+      "dependency_structure": {
+        "nodes": [
+          "Read CSV",
+          "Group by item/location",
+          "Sum quantities",
+          "Write CSV in-place"
+        ],
+        "edges": [
+          [
+            "Read CSV",
+            "Group by item/location"
+          ],
+          [
+            "Group by item/location",
+            "Sum quantities"
+          ],
+          [
+            "Sum quantities",
+            "Write CSV in-place"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Data grouped"
+        ],
+        "terminal_state": "File overwritten"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        8
+      ],
+      "maximum_horizon": 15,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 4,
+    "total_tool_calls": 4,
+    "total_tokens": {
+      "input": 2810,
+      "output": 227,
+      "total": 3037
+    },
+    "total_latency": {
+      "model": 31.676578283309937,
+      "tool": 0.0038788318634033203,
+      "total": 31.680460453033447
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T10:30:38.213813",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "inventory.csv"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "inventory.csv"
+      },
+      "tool_output": "item,location,qty\napple,storeA,10\napple,storeA,5\napple,storeB,20\nbanana,storeA,15\n",
+      "error": null,
+      "tokens": {
+        "input": 559,
+        "output": 22,
+        "total": 581,
+        "latency": 4.402413845062256
+      },
+      "latency": {
+        "model": 4.402653217315674,
+        "tool": 0.0002493858337402344,
+        "total": 4.4029035568237305
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T10:30:52.103763",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "awk -F, '{if (NR==1) {print; next} split($1,a,\"_\"); split(a[1],b,\" \"); if (!(b[2] in map) || map[b[2]] != $3) {map[b[2]] += $3; print b[1],\"store\"(index(b[2],\"store\")/3),map[b[2]]; delete map[b[2]]; } } END {for (i in map) print i,map[i];}' inventory.csv > temp.csv"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "awk -F, '{if (NR==1) {print; next} split($1,a,\"_\"); split(a[1],b,\" \"); if (!(b[2] in map) || map[b[2]] != $3) {map[b[2]] += $3; print b[1],\"store\"(index(b[2],\"store\")/3),map[b[2]]; delete map[b[2]]; } } END {for (i in map) print i,map[i];}' inventory.csv > temp.csv"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 629,
+        "output": 133,
+        "total": 762,
+        "latency": 13.886447668075562
+      },
+      "latency": {
+        "model": 13.886671304702759,
+        "tool": 0.003225564956665039,
+        "total": 13.889897346496582
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T10:31:00.817943",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "inventory.csv",
+          "content": "item,location,qty\napple,storeA,15\napple,storeB,20\nbanana,storeA,15\n"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "inventory.csv",
+        "content": "item,location,qty\napple,storeA,15\napple,storeB,20\nbanana,storeA,15\n"
+      },
+      "tool_output": "File inventory.csv written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 774,
+        "output": 57,
+        "total": 831,
+        "latency": 8.713509798049927
+      },
+      "latency": {
+        "model": 8.713726997375488,
+        "tool": 0.00039577484130859375,
+        "total": 8.714123964309692
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T10:31:05.491539",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 848,
+        "output": 15,
+        "total": 863,
+        "latency": 4.673275470733643
+      },
+      "latency": {
+        "model": 4.673526763916016,
+        "tool": 8.106231689453125e-06,
+        "total": 4.673535585403442
+      }
+    }
+  ]
+}
