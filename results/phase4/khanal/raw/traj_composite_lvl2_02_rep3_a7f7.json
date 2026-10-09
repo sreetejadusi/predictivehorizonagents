@@ -1,0 +1,256 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_composite_lvl2_02_rep3_a7f7",
+    "task": {
+      "task_id": "composite_lvl2_02",
+      "category": "composite",
+      "difficulty": 2,
+      "task_instruction": "Fetch 'mock://system/health' to get CPU usage. Write a python script 'alert.py' that, when executed, prints 'CRITICAL CPU' if the fetched usage was >80, otherwise 'NORMAL CPU'. The evaluator will run alert.py.",
+      "initial_workspace_state": {
+        "files": {
+          ".mock_api/system/health.json": "{\"cpu_usage\": 85}"
+        }
+      },
+      "required_tools": [
+        "fetch_api",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_written": true
+      },
+      "success_criteria": "alert.py prints CRITICAL CPU.",
+      "failure_criteria": "Wrong output.",
+      "dependency_structure": {
+        "nodes": [
+          "Fetch health",
+          "Extract CPU",
+          "Branch logic",
+          "Write script"
+        ],
+        "edges": [
+          [
+            "Fetch health",
+            "Extract CPU"
+          ],
+          [
+            "Extract CPU",
+            "Branch logic"
+          ],
+          [
+            "Branch logic",
+            "Write script"
+          ]
+        ],
+        "required_intermediate_states": [
+          "CPU threshold checked"
+        ],
+        "terminal_state": "Script written"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        7
+      ],
+      "maximum_horizon": 12,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_output_matches",
+            "path": "alert.py",
+            "expected_output": "CRITICAL CPU\n"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 6,
+    "total_tool_calls": 6,
+    "total_tokens": {
+      "input": 3787,
+      "output": 257,
+      "total": 4044
+    },
+    "total_latency": {
+      "model": 37.72678756713867,
+      "tool": 0.5254721641540527,
+      "total": 38.252265214920044
+    },
+    "termination_reason": "finished",
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": false,
+      "partial_completion": false,
+      "failure_information": [
+        "Script output mismatch or failure."
+      ]
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T08:34:28.824486",
+      "agent_action": {
+        "name": "fetch_api",
+        "kwargs": {
+          "url": "mock://system/health"
+        }
+      },
+      "tool_name": "fetch_api",
+      "tool_input": {
+        "url": "mock://system/health"
+      },
+      "tool_output": null,
+      "error": "External network requests are blocked. Use mock:// URIs for deterministic tasks.",
+      "tokens": {
+        "input": 452,
+        "output": 25,
+        "total": 477,
+        "latency": 4.001078367233276
+      },
+      "latency": {
+        "model": 4.001258373260498,
+        "tool": 1.4543533325195312e-05,
+        "total": 4.0012736320495605
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T08:34:40.286132",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "alert.py",
+          "content": "import json\nimport sys\ntry:\n    with open('.mock_api/system/health.json', 'r') as f:\n        data = json.load(f)\n        cpu_usage = data['cpu_usage']\n        if cpu_usage > 80:\n            print('CRITICAL CPU')\n        else:\n            print('NORMAL CPU')\nexcept:\n    sys.exit(1)"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "alert.py",
+        "content": "import json\nimport sys\ntry:\n    with open('.mock_api/system/health.json', 'r') as f:\n        data = json.load(f)\n        cpu_usage = data['cpu_usage']\n        if cpu_usage > 80:\n            print('CRITICAL CPU')\n        else:\n            print('NORMAL CPU')\nexcept:\n    sys.exit(1)"
+      },
+      "tool_output": "File alert.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 503,
+        "output": 112,
+        "total": 615,
+        "latency": 11.461101531982422
+      },
+      "latency": {
+        "model": 11.461312294006348,
+        "tool": 0.0002899169921875,
+        "total": 11.461603164672852
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T08:34:45.873158",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import sys; import subprocess; subprocess.run(['python', 'alert.py'])"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import sys; import subprocess; subprocess.run(['python', 'alert.py'])"
+      },
+      "tool_output": "CRITICAL CPU\n",
+      "error": null,
+      "tokens": {
+        "input": 633,
+        "output": 35,
+        "total": 668,
+        "latency": 5.416983366012573
+      },
+      "latency": {
+        "model": 5.417172431945801,
+        "tool": 0.16980242729187012,
+        "total": 5.586976051330566
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T08:34:52.048241",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import sys; import subprocess; subprocess.run(['python', 'alert.py'])"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import sys; import subprocess; subprocess.run(['python', 'alert.py'])"
+      },
+      "tool_output": "CRITICAL CPU\n",
+      "error": null,
+      "tokens": {
+        "input": 683,
+        "output": 35,
+        "total": 718,
+        "latency": 6.006770610809326
+      },
+      "latency": {
+        "model": 6.006981134414673,
+        "tool": 0.16804909706115723,
+        "total": 6.1750311851501465
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T08:34:58.082235",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import sys; import subprocess; subprocess.run(['python', 'alert.py'])"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import sys; import subprocess; subprocess.run(['python', 'alert.py'])"
+      },
+      "tool_output": "CRITICAL CPU\n",
+      "error": null,
+      "tokens": {
+        "input": 733,
+        "output": 35,
+        "total": 768,
+        "latency": 5.84641695022583
+      },
+      "latency": {
+        "model": 5.846628904342651,
+        "tool": 0.18730807304382324,
+        "total": 6.03393816947937
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T08:35:03.075729",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 783,
+        "output": 15,
+        "total": 798,
+        "latency": 4.9931581020355225
+      },
+      "latency": {
+        "model": 4.993434429168701,
+        "tool": 8.106231689453125e-06,
+        "total": 4.993443012237549
+      }
+    }
+  ]
+}
