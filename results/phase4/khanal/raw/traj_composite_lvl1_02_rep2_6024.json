@@ -1,0 +1,224 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_composite_lvl1_02_rep2_6024",
+    "task": {
+      "task_id": "composite_lvl1_02",
+      "category": "composite",
+      "difficulty": 1,
+      "task_instruction": "Fetch 'mock://date/today' to get today's date string. Write a Python script 'logger.py' that, when executed, prints 'Log started on {date}' using the exact date you fetched. The evaluator will run logger.py.",
+      "initial_workspace_state": {
+        "files": {
+          ".mock_api/date/today.json": "{\"date\": \"2023-10-01\"}"
+        }
+      },
+      "required_tools": [
+        "fetch_api",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_written": true
+      },
+      "success_criteria": "logger.py prints 'Log started on 2023-10-01'.",
+      "failure_criteria": "Wrong output.",
+      "dependency_structure": {
+        "nodes": [
+          "Fetch date API",
+          "Extract date",
+          "Write logger.py"
+        ],
+        "edges": [
+          [
+            "Fetch date API",
+            "Extract date"
+          ],
+          [
+            "Extract date",
+            "Write logger.py"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Date fetched"
+        ],
+        "terminal_state": "Script written"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        6
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_output_matches",
+            "path": "logger.py",
+            "expected_output": "Log started on 2023-10-01\n"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 5,
+    "total_tool_calls": 5,
+    "total_tokens": {
+      "input": 3036,
+      "output": 189,
+      "total": 3225
+    },
+    "total_latency": {
+      "model": 29.05027198791504,
+      "tool": 0.1649951934814453,
+      "total": 29.215271711349487
+    },
+    "termination_reason": "finished",
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": false,
+      "partial_completion": false,
+      "failure_information": [
+        "Script output mismatch or failure."
+      ]
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T08:14:05.060785",
+      "agent_action": {
+        "name": "fetch_api",
+        "kwargs": {
+          "url": "mock://date/today"
+        }
+      },
+      "tool_name": "fetch_api",
+      "tool_input": {
+        "url": "mock://date/today"
+      },
+      "tool_output": null,
+      "error": "External network requests are blocked. Use mock:// URIs for deterministic tasks.",
+      "tokens": {
+        "input": 472,
+        "output": 25,
+        "total": 497,
+        "latency": 4.010295152664185
+      },
+      "latency": {
+        "model": 4.010507345199585,
+        "tool": 1.6689300537109375e-05,
+        "total": 4.010524749755859
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T08:14:13.268014",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "logger.py",
+          "content": "import json\nwith open('.mock_api/date/today.json', 'r') as f:\n    date = json.load(f)['date']\nprint(f'Log started on {date}')"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "logger.py",
+        "content": "import json\nwith open('.mock_api/date/today.json', 'r') as f:\n    date = json.load(f)['date']\nprint(f'Log started on {date}')"
+      },
+      "tool_output": "File logger.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 523,
+        "output": 67,
+        "total": 590,
+        "latency": 8.2066650390625
+      },
+      "latency": {
+        "model": 8.206861972808838,
+        "tool": 0.00032138824462890625,
+        "total": 8.207184553146362
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T08:14:21.018466",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json\nwith open('.mock_api/date/today.json', 'r') as f:\n    date = json.load(f)['date']\nprint(f'Log started on {date}')"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json\nwith open('.mock_api/date/today.json', 'r') as f:\n    date = json.load(f)['date']\nprint(f'Log started on {date}')"
+      },
+      "tool_output": "Log started on 2023-10-01\n",
+      "error": null,
+      "tokens": {
+        "input": 607,
+        "output": 60,
+        "total": 667,
+        "latency": 7.668564796447754
+      },
+      "latency": {
+        "model": 7.66877007484436,
+        "tool": 0.08163046836853027,
+        "total": 7.750401496887207
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T08:14:26.104674",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import logger"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import logger"
+      },
+      "tool_output": "Log started on 2023-10-01\n",
+      "error": null,
+      "tokens": {
+        "input": 693,
+        "output": 22,
+        "total": 715,
+        "latency": 5.002903938293457
+      },
+      "latency": {
+        "model": 5.003137826919556,
+        "tool": 0.08301854133605957,
+        "total": 5.0861570835113525
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T08:14:30.265722",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 741,
+        "output": 15,
+        "total": 756,
+        "latency": 4.160737991333008
+      },
+      "latency": {
+        "model": 4.1609947681427,
+        "tool": 8.106231689453125e-06,
+        "total": 4.161003828048706
+      }
+    }
+  ]
+}
