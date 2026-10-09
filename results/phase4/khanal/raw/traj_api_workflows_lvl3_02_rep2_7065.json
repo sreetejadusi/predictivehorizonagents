@@ -1,0 +1,527 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_f10b6b60",
+    "trajectory_id": "traj_api_workflows_lvl3_02_rep2_7065",
+    "task": {
+      "task_id": "api_workflows_lvl3_02",
+      "category": "api_workflows",
+      "difficulty": 3,
+      "task_instruction": "Fetch 'mock://jobs/queue' to get a list of job IDs. For each ID, fetch 'mock://jobs/status/{id}'. Keep only jobs where status is 'failed'. Then fetch 'mock://jobs/details/{id}' for the failed jobs. Extract the 'error_code' for each and write a comma-separated list of error codes to 'errors.txt'.",
+      "initial_workspace_state": {
+        "files": {
+          ".mock_api/jobs/queue.json": "[\"j1\", \"j2\", \"j3\"]",
+          ".mock_api/jobs/status/j1.json": "{\"status\": \"completed\"}",
+          ".mock_api/jobs/status/j2.json": "{\"status\": \"failed\"}",
+          ".mock_api/jobs/status/j3.json": "{\"status\": \"failed\"}",
+          ".mock_api/jobs/details/j2.json": "{\"error_code\": \"E500\"}",
+          ".mock_api/jobs/details/j3.json": "{\"error_code\": \"E404\"}"
+        }
+      },
+      "required_tools": [
+        "fetch_api",
+        "execute_python",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_created": true
+      },
+      "success_criteria": "errors.txt contains E500,E404.",
+      "failure_criteria": "Missing errors, wrong format.",
+      "dependency_structure": {
+        "nodes": [
+          "Fetch queue",
+          "Loop fetch status",
+          "Filter failed",
+          "Loop fetch details",
+          "Extract codes",
+          "Write file"
+        ],
+        "edges": [
+          [
+            "Fetch queue",
+            "Loop fetch status"
+          ],
+          [
+            "Loop fetch status",
+            "Filter failed"
+          ],
+          [
+            "Filter failed",
+            "Loop fetch details"
+          ],
+          [
+            "Loop fetch details",
+            "Extract codes"
+          ],
+          [
+            "Extract codes",
+            "Write file"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Failed jobs isolated",
+          "Codes extracted"
+        ],
+        "terminal_state": "Codes written"
+      },
+      "minimum_legitimate_action_depth": 4,
+      "expected_horizon_range": [
+        4,
+        9
+      ],
+      "maximum_horizon": 15,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_content_regex",
+            "path": "errors.txt",
+            "pattern": "^E500,E404\\n?$"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 15,
+    "total_tool_calls": 15,
+    "total_tokens": {
+      "input": 19945,
+      "output": 704,
+      "total": 20649
+    },
+    "total_latency": {
+      "model": 151.3975784778595,
+      "tool": 0.7568798065185547,
+      "total": 152.1544725894928
+    },
+    "termination_reason": "budget_exhausted",
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": false,
+      "partial_completion": false,
+      "failure_information": [
+        "File missing for regex: errors.txt"
+      ]
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T07:10:00.385584",
+      "agent_action": {
+        "name": "fetch_api",
+        "kwargs": {
+          "url": "mock://jobs/queue"
+        }
+      },
+      "tool_name": "fetch_api",
+      "tool_input": {
+        "url": "mock://jobs/queue"
+      },
+      "tool_output": null,
+      "error": "External network requests are blocked. Use mock:// URIs for deterministic tasks.",
+      "tokens": {
+        "input": 626,
+        "output": 25,
+        "total": 651,
+        "latency": 4.536781072616577
+      },
+      "latency": {
+        "model": 4.537014484405518,
+        "tool": 1.5974044799804688e-05,
+        "total": 4.537030935287476
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T07:10:06.802638",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json\nqueue = fetch_api('mock://jobs/queue').json()\nqueue"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json\nqueue = fetch_api('mock://jobs/queue').json()\nqueue"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_aitwzg1b/.temp_script.py\", line 2, in <module>\n    queue = fetch_api('mock://jobs/queue').json()\n            ^^^^^^^^^\nNameError: name 'fetch_api' is not defined\n",
+      "tokens": {
+        "input": 677,
+        "output": 38,
+        "total": 715,
+        "latency": 6.333612442016602
+      },
+      "latency": {
+        "model": 6.333814382553101,
+        "tool": 0.0831904411315918,
+        "total": 6.417006015777588
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T07:10:14.129124",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json\nqueue = fetch_api('mock://jobs/queue')['jobs']\nqueue"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json\nqueue = fetch_api('mock://jobs/queue')['jobs']\nqueue"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_aitwzg1b/.temp_script.py\", line 2, in <module>\n    queue = fetch_api('mock://jobs/queue')['jobs']\n            ^^^^^^^^^\nNameError: name 'fetch_api' is not defined\n",
+      "tokens": {
+        "input": 801,
+        "output": 39,
+        "total": 840,
+        "latency": 7.24400782585144
+      },
+      "latency": {
+        "model": 7.244235515594482,
+        "tool": 0.0821988582611084,
+        "total": 7.326435327529907
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T07:10:21.913653",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json; queue = json.loads(fetch_api('mock://jobs/queue'))['jobs']"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json; queue = json.loads(fetch_api('mock://jobs/queue'))['jobs']"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_aitwzg1b/.temp_script.py\", line 1, in <module>\n    import json; queue = json.loads(fetch_api('mock://jobs/queue'))['jobs']\n                                    ^^^^^^^^^\nNameError: name 'fetch_api' is not defined\n",
+      "tokens": {
+        "input": 926,
+        "output": 39,
+        "total": 965,
+        "latency": 7.699274301528931
+      },
+      "latency": {
+        "model": 7.699493169784546,
+        "tool": 0.08497953414916992,
+        "total": 7.784473657608032
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T07:10:31.500451",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON: Invalid \\escape: line 1 column 126 (char 125)",
+          "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json; queue = json.loads('.mock_api/jobs/queue.json').strip(\\'[\\']\\').strip(\\']\\').split(\\', \\')\"}}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON: Invalid \\escape: line 1 column 126 (char 125)",
+        "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json; queue = json.loads('.mock_api/jobs/queue.json').strip(\\'[\\']\\').strip(\\']\\').split(\\', \\')\"}}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 1057,
+        "output": 52,
+        "total": 1109,
+        "latency": 9.586450815200806
+      },
+      "latency": {
+        "model": 9.586743593215942,
+        "tool": 7.867813110351562e-06,
+        "total": 9.586751937866211
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T07:10:40.199357",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON: Invalid \\escape: line 1 column 131 (char 130)",
+          "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json; queue = json.loads('.mock_api/jobs/queue.json').strip(\\\"[\\\"\\'])}.split(\\', \\')\"}}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON: Invalid \\escape: line 1 column 131 (char 130)",
+        "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json; queue = json.loads('.mock_api/jobs/queue.json').strip(\\\"[\\\"\\'])}.split(\\', \\')\"}}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 1126,
+        "output": 47,
+        "total": 1173,
+        "latency": 8.698430299758911
+      },
+      "latency": {
+        "model": 8.698846578598022,
+        "tool": 8.106231689453125e-06,
+        "total": 8.698855638504028
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-09T07:10:50.245571",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON: Invalid \\escape: line 1 column 143 (char 142)",
+          "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json; queue = json.loads(open('.mock_api/jobs/queue.json').read().strip(\\\"[\\\"\\'])}.split(\\', \\')\"}}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON: Invalid \\escape: line 1 column 143 (char 142)",
+        "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json; queue = json.loads(open('.mock_api/jobs/queue.json').read().strip(\\\"[\\\"\\'])}.split(\\', \\')\"}}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 1190,
+        "output": 50,
+        "total": 1240,
+        "latency": 10.045873403549194
+      },
+      "latency": {
+        "model": 10.046151638031006,
+        "tool": 7.3909759521484375e-06,
+        "total": 10.046159982681274
+      }
+    },
+    {
+      "step_number": 8,
+      "timestamp": "2026-10-09T07:10:59.965760",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON: Invalid \\escape: line 1 column 143 (char 142)",
+          "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json; queue = json.loads(open('.mock_api/jobs/queue.json').read().strip(\\\"[\\\"\\'])}.split(\\', \\'))\"}}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON: Invalid \\escape: line 1 column 143 (char 142)",
+        "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"import json; queue = json.loads(open('.mock_api/jobs/queue.json').read().strip(\\\"[\\\"\\'])}.split(\\', \\'))\"}}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 1257,
+        "output": 50,
+        "total": 1307,
+        "latency": 9.719838857650757
+      },
+      "latency": {
+        "model": 9.720133781433105,
+        "tool": 8.106231689453125e-06,
+        "total": 9.720142602920532
+      }
+    },
+    {
+      "step_number": 9,
+      "timestamp": "2026-10-09T07:11:10.484518",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json; queue = json.loads(open('.mock_api/jobs/queue.json').read())[1:-1].split(', ')"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json; queue = json.loads(open('.mock_api/jobs/queue.json').read())[1:-1].split(', ')"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_aitwzg1b/.temp_script.py\", line 1, in <module>\n    import json; queue = json.loads(open('.mock_api/jobs/queue.json').read())[1:-1].split(', ')\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'list' object has no attribute 'split'\n",
+      "tokens": {
+        "input": 1324,
+        "output": 46,
+        "total": 1370,
+        "latency": 10.435136795043945
+      },
+      "latency": {
+        "model": 10.435439825057983,
+        "tool": 0.08326411247253418,
+        "total": 10.518704891204834
+      }
+    },
+    {
+      "step_number": 10,
+      "timestamp": "2026-10-09T07:11:23.951560",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import json; queue = json.loads(open('.mock_api/jobs/queue.json').read())[1:-1].split(', ') if isinstance(json.loads(open('.mock_api/jobs/queue.json').read()), list) else json.loads(open('.mock_api/jobs/queue.json').read())"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import json; queue = json.loads(open('.mock_api/jobs/queue.json').read())[1:-1].split(', ') if isinstance(json.loads(open('.mock_api/jobs/queue.json').read()), list) else json.loads(open('.mock_api/jobs/queue.json').read())"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_aitwzg1b/.temp_script.py\", line 1, in <module>\n    import json; queue = json.loads(open('.mock_api/jobs/queue.json').read())[1:-1].split(', ') if isinstance(json.loads(open('.mock_api/jobs/queue.json').read()), list) else json.loads(open('.mock_api/jobs/queue.json').read())\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'list' object has no attribute 'split'\n",
+      "tokens": {
+        "input": 1487,
+        "output": 79,
+        "total": 1566,
+        "latency": 13.378981351852417
+      },
+      "latency": {
+        "model": 13.37933874130249,
+        "tool": 0.08764791488647461,
+        "total": 13.46698808670044
+      }
+    },
+    {
+      "step_number": 11,
+      "timestamp": "2026-10-09T07:11:35.101467",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "queue = ['j1', 'j2', 'j3']"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "queue = ['j1', 'j2', 'j3']"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 1716,
+        "output": 34,
+        "total": 1750,
+        "latency": 11.069454193115234
+      },
+      "latency": {
+        "model": 11.069738149642944,
+        "tool": 0.08011269569396973,
+        "total": 11.149852275848389
+      }
+    },
+    {
+      "step_number": 12,
+      "timestamp": "2026-10-09T07:11:47.038092",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "failed_jobs = [job for job in queue if fetch_api(f'mock://jobs/status/{job}').json()['status'] == 'failed'"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "failed_jobs = [job for job in queue if fetch_api(f'mock://jobs/status/{job}').json()['status'] == 'failed'"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\n  File \"/tmp/agent_workspace_aitwzg1b/.temp_script.py\", line 1\n    failed_jobs = [job for job in queue if fetch_api(f'mock://jobs/status/{job}').json()['status'] == 'failed'\n                  ^\nSyntaxError: '[' was never closed\n",
+      "tokens": {
+        "input": 1764,
+        "output": 50,
+        "total": 1814,
+        "latency": 11.854563474655151
+      },
+      "latency": {
+        "model": 11.854870080947876,
+        "tool": 0.08170032501220703,
+        "total": 11.936571598052979
+      }
+    },
+    {
+      "step_number": 13,
+      "timestamp": "2026-10-09T07:11:59.262548",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON: Expecting ',' delimiter: line 1 column 159 (char 158)",
+          "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"failed_jobs = [job for job in queue if fetch_api(f'mock://jobs/status/{job}')['status'] == 'failed'\"]}}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON: Expecting ',' delimiter: line 1 column 159 (char 158)",
+        "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"failed_jobs = [job for job in queue if fetch_api(f'mock://jobs/status/{job}')['status'] == 'failed'\"]}}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 1900,
+        "output": 48,
+        "total": 1948,
+        "latency": 12.224116086959839
+      },
+      "latency": {
+        "model": 12.2243971824646,
+        "tool": 7.867813110351562e-06,
+        "total": 12.224405527114868
+      }
+    },
+    {
+      "step_number": 14,
+      "timestamp": "2026-10-09T07:12:13.227500",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "failed_jobs = [job for job in queue if fetch_api(f'mock://jobs/status/{job}')['status'] == 'failed']"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "failed_jobs = [job for job in queue if fetch_api(f'mock://jobs/status/{job}')['status'] == 'failed']"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_aitwzg1b/.temp_script.py\", line 1, in <module>\n    failed_jobs = [job for job in queue if fetch_api(f'mock://jobs/status/{job}')['status'] == 'failed']\n                                  ^^^^^\nNameError: name 'queue' is not defined. Did you forget to import 'queue'?\n",
+      "tokens": {
+        "input": 1968,
+        "output": 48,
+        "total": 2016,
+        "latency": 13.884522438049316
+      },
+      "latency": {
+        "model": 13.884772300720215,
+        "tool": 0.08012771606445312,
+        "total": 13.964900970458984
+      }
+    },
+    {
+      "step_number": 15,
+      "timestamp": "2026-10-09T07:12:28.003744",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "failed_jobs = [job for job in ['j1', 'j2', 'j3'] if fetch_api(f'mock://jobs/status/{job}')['status'] == 'failed']"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "failed_jobs = [job for job in ['j1', 'j2', 'j3'] if fetch_api(f'mock://jobs/status/{job}')['status'] == 'failed']"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_aitwzg1b/.temp_script.py\", line 1, in <module>\n    failed_jobs = [job for job in ['j1', 'j2', 'j3'] if fetch_api(f'mock://jobs/status/{job}')['status'] == 'failed']\n                                                        ^^^^^^^^^\nNameError: name 'fetch_api' is not defined\n",
+      "tokens": {
+        "input": 2126,
+        "output": 59,
+        "total": 2185,
+        "latency": 14.68232798576355
+      },
+      "latency": {
+        "model": 14.682589054107666,
+        "tool": 0.09360289573669434,
+        "total": 14.776193141937256
+      }
+    }
+  ]
+}
