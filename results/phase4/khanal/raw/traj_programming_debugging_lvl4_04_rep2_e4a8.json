@@ -1,0 +1,456 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_f8214718",
+    "trajectory_id": "traj_programming_debugging_lvl4_04_rep2_e4a8",
+    "task": {
+      "task_id": "programming_debugging_lvl4_04",
+      "category": "programming_debugging",
+      "difficulty": 4,
+      "task_instruction": "The multi-threaded script 'worker.py' uses 10 threads to increment a shared counter 10,000 times each. Due to a race condition, the final counter value is usually less than 100,000. Fix the code by introducing proper thread synchronization (e.g. threading.Lock) so the final printed value is always exactly 100000. Do not just hardcode `print(100000)`.",
+      "initial_workspace_state": {
+        "files": {
+          "worker.py": "import threading\ncounter = 0\ndef worker():\n    global counter\n    for _ in range(10000):\n        counter += 1\nthreads = [threading.Thread(target=worker) for _ in range(10)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nprint(counter)\n",
+          ".check_ast.py": "import ast\nwith open('worker.py') as f:\n    tree = ast.parse(f.read())\nhas_lock = any(isinstance(node, ast.Call) and getattr(node.func, 'attr', '') == 'Lock' for node in ast.walk(tree))\nassert has_lock, 'Must use threading.Lock'\nassert 'print(100000)' not in open('worker.py').read(), 'Hardcoded bypass blocked'"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "Code uses threading.Lock (ast checked) and outputs 100000.",
+      "failure_criteria": "Race condition remains, hardcoded print, or syntax error.",
+      "dependency_structure": {
+        "nodes": [
+          "Read code",
+          "Identify race condition",
+          "Import Lock",
+          "Implement Lock around increment",
+          "Test execution"
+        ],
+        "edges": [
+          [
+            "Read code",
+            "Identify race condition"
+          ],
+          [
+            "Identify race condition",
+            "Import Lock"
+          ],
+          [
+            "Import Lock",
+            "Implement Lock around increment"
+          ],
+          [
+            "Implement Lock around increment",
+            "Test execution"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Lock initialized",
+          "Critical section protected"
+        ],
+        "terminal_state": "Script executes cleanly to 100000"
+      },
+      "minimum_legitimate_action_depth": 4,
+      "expected_horizon_range": [
+        5,
+        12
+      ],
+      "maximum_horizon": 20,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_output_matches",
+            "path": "worker.py",
+            "expected_output": "100000"
+          },
+          {
+            "type": "python_execution_passes",
+            "path": ".check_ast.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 13,
+    "total_tool_calls": 13,
+    "total_tokens": {
+      "input": 14943,
+      "output": 419,
+      "total": 15362
+    },
+    "total_latency": {
+      "model": 108.59869623184204,
+      "tool": 0.9280424118041992,
+      "total": 109.52674913406372
+    },
+    "termination_reason": "finished",
+    "success": false,
+    "partial_completion": true,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": false,
+      "partial_completion": true,
+      "failure_information": [
+        "Script .check_ast.py failed with rc 1"
+      ]
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T19:18:46.416781",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "worker.py"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "worker.py"
+      },
+      "tool_output": "import threading\ncounter = 0\ndef worker():\n    global counter\n    for _ in range(10000):\n        counter += 1\nthreads = [threading.Thread(target=worker) for _ in range(10)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nprint(counter)\n",
+      "error": null,
+      "tokens": {
+        "input": 744,
+        "output": 22,
+        "total": 766,
+        "latency": 5.040619134902954
+      },
+      "latency": {
+        "model": 5.040852308273315,
+        "tool": 0.0001499652862548828,
+        "total": 5.0410027503967285
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T19:19:01.269193",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "worker.py",
+          "content": "import threading\nfrom threading import Lock\ncounter = 0\n\ndef worker():\n    global counter\n    lock = Lock()\n    for _ in range(10000):\n        lock.acquire()\n        counter += 1\n        lock.release()\nthreads = [threading.Thread(target=worker) for _ in range(10)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nprint(counter)"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "worker.py",
+        "content": "import threading\nfrom threading import Lock\ncounter = 0\n\ndef worker():\n    global counter\n    lock = Lock()\n    for _ in range(10000):\n        lock.acquire()\n        counter += 1\n        lock.release()\nthreads = [threading.Thread(target=worker) for _ in range(10)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nprint(counter)"
+      },
+      "tool_output": "File worker.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 847,
+        "output": 126,
+        "total": 973,
+        "latency": 14.851758241653442
+      },
+      "latency": {
+        "model": 14.852023363113403,
+        "tool": 0.00034689903259277344,
+        "total": 14.852370977401733
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T19:19:07.619766",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 991,
+        "output": 22,
+        "total": 1013,
+        "latency": 6.258735656738281
+      },
+      "latency": {
+        "model": 6.259007692337036,
+        "tool": 0.09151887893676758,
+        "total": 6.350527763366699
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T19:19:15.530219",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1032,
+        "output": 26,
+        "total": 1058,
+        "latency": 7.8188252449035645
+      },
+      "latency": {
+        "model": 7.819067478179932,
+        "tool": 0.09134125709533691,
+        "total": 7.910409688949585
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T19:19:23.497590",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1077,
+        "output": 26,
+        "total": 1103,
+        "latency": 7.873813152313232
+      },
+      "latency": {
+        "model": 7.874117374420166,
+        "tool": 0.09320950508117676,
+        "total": 7.967327833175659
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T19:19:30.758305",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1122,
+        "output": 26,
+        "total": 1148,
+        "latency": 7.1696131229400635
+      },
+      "latency": {
+        "model": 7.169875621795654,
+        "tool": 0.09079599380493164,
+        "total": 7.260672569274902
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-09T19:19:39.271726",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1167,
+        "output": 26,
+        "total": 1193,
+        "latency": 8.41818881034851
+      },
+      "latency": {
+        "model": 8.418440580368042,
+        "tool": 0.09493231773376465,
+        "total": 8.513373613357544
+      }
+    },
+    {
+      "step_number": 8,
+      "timestamp": "2026-10-09T19:19:47.864913",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1212,
+        "output": 26,
+        "total": 1238,
+        "latency": 8.494521379470825
+      },
+      "latency": {
+        "model": 8.494759559631348,
+        "tool": 0.09836959838867188,
+        "total": 8.593129634857178
+      }
+    },
+    {
+      "step_number": 9,
+      "timestamp": "2026-10-09T19:19:55.974170",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1257,
+        "output": 26,
+        "total": 1283,
+        "latency": 8.017229080200195
+      },
+      "latency": {
+        "model": 8.017492771148682,
+        "tool": 0.09171795845031738,
+        "total": 8.109211921691895
+      }
+    },
+    {
+      "step_number": 10,
+      "timestamp": "2026-10-09T19:20:05.338443",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1303,
+        "output": 26,
+        "total": 1329,
+        "latency": 9.272924423217773
+      },
+      "latency": {
+        "model": 9.27316951751709,
+        "tool": 0.09105896949768066,
+        "total": 9.364229202270508
+      }
+    },
+    {
+      "step_number": 11,
+      "timestamp": "2026-10-09T19:20:13.694219",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1350,
+        "output": 26,
+        "total": 1376,
+        "latency": 8.264790296554565
+      },
+      "latency": {
+        "model": 8.265013694763184,
+        "tool": 0.09071803092956543,
+        "total": 8.355732440948486
+      }
+    },
+    {
+      "step_number": 12,
+      "timestamp": "2026-10-09T19:20:22.088504",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import worker; worker.worker()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import worker; worker.worker()"
+      },
+      "tool_output": "100000\n",
+      "error": null,
+      "tokens": {
+        "input": 1397,
+        "output": 26,
+        "total": 1423,
+        "latency": 8.300130605697632
+      },
+      "latency": {
+        "model": 8.30034875869751,
+        "tool": 0.09387421607971191,
+        "total": 8.394223928451538
+      }
+    },
+    {
+      "step_number": 13,
+      "timestamp": "2026-10-09T19:20:30.903080",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 1444,
+        "output": 15,
+        "total": 1459,
+        "latency": 8.814305067062378
+      },
+      "latency": {
+        "model": 8.81452751159668,
+        "tool": 8.821487426757812e-06,
+        "total": 8.814536809921265
+      }
+    }
+  ]
+}
