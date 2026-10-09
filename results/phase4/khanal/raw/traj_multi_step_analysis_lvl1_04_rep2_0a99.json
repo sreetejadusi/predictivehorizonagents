@@ -1,0 +1,208 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_multi_step_analysis_lvl1_04_rep2_0a99",
+    "task": {
+      "task_id": "multi_step_analysis_lvl1_04",
+      "category": "multi_step_analysis",
+      "difficulty": 1,
+      "task_instruction": "Look at 'system_config.yaml'. Find the `primary_node` ID. Then read the file in `nodes/{primary_node_id}.txt` to find its IP address. Write the IP address to 'ip.txt'.",
+      "initial_workspace_state": {
+        "files": {
+          "system_config.yaml": "cluster: prod\\nprimary_node: node_42\\n",
+          "nodes/node_42.txt": "IP: 192.168.1.100\\n",
+          "nodes/node_01.txt": "IP: 192.168.1.101\\n"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_created": true
+      },
+      "success_criteria": "ip.txt contains '192.168.1.100'.",
+      "failure_criteria": "File missing or wrong IP.",
+      "dependency_structure": {
+        "nodes": [
+          "Read yaml",
+          "Extract node ID",
+          "Read node txt",
+          "Extract IP",
+          "Write IP"
+        ],
+        "edges": [
+          [
+            "Read yaml",
+            "Extract node ID"
+          ],
+          [
+            "Extract node ID",
+            "Read node txt"
+          ],
+          [
+            "Read node txt",
+            "Extract IP"
+          ],
+          [
+            "Extract IP",
+            "Write IP"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Node ID found"
+        ],
+        "terminal_state": "IP written"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        7
+      ],
+      "maximum_horizon": 15,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_content_regex",
+            "path": "ip.txt",
+            "pattern": "192\\.168\\.1\\.100"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 4,
+    "total_tool_calls": 4,
+    "total_tokens": {
+      "input": 2484,
+      "output": 118,
+      "total": 2602
+    },
+    "total_latency": {
+      "model": 21.072793006896973,
+      "tool": 0.0008406639099121094,
+      "total": 21.073637008666992
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T15:37:18.251105",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "system_config.yaml"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "system_config.yaml"
+      },
+      "tool_output": "cluster: prod\\nprimary_node: node_42\\n",
+      "error": null,
+      "tokens": {
+        "input": 543,
+        "output": 23,
+        "total": 566,
+        "latency": 4.488090515136719
+      },
+      "latency": {
+        "model": 4.488341569900513,
+        "tool": 0.00018715858459472656,
+        "total": 4.488529920578003
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T15:37:24.006855",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "ip.txt",
+          "content": "192.168.1.100"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "ip.txt",
+        "content": "192.168.1.100"
+      },
+      "tool_output": "File ip.txt written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 590,
+        "output": 40,
+        "total": 630,
+        "latency": 5.755220413208008
+      },
+      "latency": {
+        "model": 5.755402565002441,
+        "tool": 0.00027632713317871094,
+        "total": 5.755679607391357
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T15:37:30.490068",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "ip.txt",
+          "content": "192.168.1.100"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "ip.txt",
+        "content": "192.168.1.100"
+      },
+      "tool_output": "File ip.txt written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 647,
+        "output": 40,
+        "total": 687,
+        "latency": 6.482604265213013
+      },
+      "latency": {
+        "model": 6.482783555984497,
+        "tool": 0.00036835670471191406,
+        "total": 6.483152866363525
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T15:37:34.836397",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 704,
+        "output": 15,
+        "total": 719,
+        "latency": 4.346043586730957
+      },
+      "latency": {
+        "model": 4.3462653160095215,
+        "tool": 8.821487426757812e-06,
+        "total": 4.3462746143341064
+      }
+    }
+  ]
+}
