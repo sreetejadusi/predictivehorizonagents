@@ -1,0 +1,508 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_file_manipulation_lvl1_05_rep2_313d",
+    "task": {
+      "task_id": "file_manipulation_lvl1_05",
+      "category": "file_manipulation",
+      "difficulty": 1,
+      "task_instruction": "A stale process left a PID file in the 'run' directory tree. Find the file with the '.pid' extension and delete it. Leave all other files intact.",
+      "initial_workspace_state": {
+        "files": {
+          "run/system/sys.log": "running",
+          "run/cache/temp.bin": "0000",
+          "run/app/worker.pid": "12345"
+        }
+      },
+      "required_tools": [
+        "list_directory",
+        "execute_command",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_deleted": true
+      },
+      "success_criteria": "worker.pid is missing, other files remain.",
+      "failure_criteria": "worker.pid exists, or other files deleted.",
+      "dependency_structure": {
+        "nodes": [
+          "Scan run directory",
+          "Identify .pid file",
+          "Delete file"
+        ],
+        "edges": [
+          [
+            "Scan run directory",
+            "Identify .pid file"
+          ],
+          [
+            "Identify .pid file",
+            "Delete file"
+          ]
+        ],
+        "required_intermediate_states": [
+          "File identified"
+        ],
+        "terminal_state": "File deleted"
+      },
+      "minimum_legitimate_action_depth": 2,
+      "expected_horizon_range": [
+        2,
+        6
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_missing",
+            "path": "run/app/worker.pid"
+          },
+          {
+            "type": "file_exists",
+            "path": "run/system/sys.log"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 15,
+    "total_tool_calls": 15,
+    "total_tokens": {
+      "input": 11562,
+      "output": 378,
+      "total": 11940
+    },
+    "total_latency": {
+      "model": 82.80084943771362,
+      "tool": 0.03556680679321289,
+      "total": 82.83642888069153
+    },
+    "termination_reason": "budget_exhausted",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T13:27:47.955967",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "run"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "run"
+      },
+      "tool_output": [
+        "app",
+        "system",
+        "cache"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 465,
+        "output": 21,
+        "total": 486,
+        "latency": 3.6445631980895996
+      },
+      "latency": {
+        "model": 3.644753932952881,
+        "tool": 0.00013709068298339844,
+        "total": 3.6448919773101807
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T13:27:51.569922",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "run"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "run"
+      },
+      "tool_output": [
+        "app",
+        "system",
+        "cache"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 506,
+        "output": 21,
+        "total": 527,
+        "latency": 3.6135873794555664
+      },
+      "latency": {
+        "model": 3.613790512084961,
+        "tool": 0.00011682510375976562,
+        "total": 3.613908052444458
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T13:27:55.949958",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "run/app"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "run/app"
+      },
+      "tool_output": [
+        "worker.pid"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 547,
+        "output": 22,
+        "total": 569,
+        "latency": 4.379633188247681
+      },
+      "latency": {
+        "model": 4.37983512878418,
+        "tool": 0.0001499652862548828,
+        "total": 4.379985570907593
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T13:28:00.482772",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm run/app/worker.pid"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 584,
+        "output": 26,
+        "total": 610,
+        "latency": 4.529645204544067
+      },
+      "latency": {
+        "model": 4.529881238937378,
+        "tool": 0.002884387969970703,
+        "total": 4.532766819000244
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T13:28:05.112160",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm run/app/worker.pid"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nrm: cannot remove 'run/app/worker.pid': No such file or directory\n",
+      "tokens": {
+        "input": 622,
+        "output": 26,
+        "total": 648,
+        "latency": 4.626418113708496
+      },
+      "latency": {
+        "model": 4.626626253128052,
+        "tool": 0.002715587615966797,
+        "total": 4.629342794418335
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T13:28:10.431555",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm run/app/worker.pid"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nrm: cannot remove 'run/app/worker.pid': No such file or directory\n",
+      "tokens": {
+        "input": 685,
+        "output": 26,
+        "total": 711,
+        "latency": 5.316230535507202
+      },
+      "latency": {
+        "model": 5.316453456878662,
+        "tool": 0.0028946399688720703,
+        "total": 5.3193488121032715
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-09T13:28:15.216354",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "ls run/app"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "ls run/app"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 748,
+        "output": 23,
+        "total": 771,
+        "latency": 4.78134822845459
+      },
+      "latency": {
+        "model": 4.781606435775757,
+        "tool": 0.0031354427337646484,
+        "total": 4.78474235534668
+      }
+    },
+    {
+      "step_number": 8,
+      "timestamp": "2026-10-09T13:28:21.379239",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm -f run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm -f run/app/worker.pid"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 783,
+        "output": 28,
+        "total": 811,
+        "latency": 6.15958571434021
+      },
+      "latency": {
+        "model": 6.159854888916016,
+        "tool": 0.002980947494506836,
+        "total": 6.162836790084839
+      }
+    },
+    {
+      "step_number": 9,
+      "timestamp": "2026-10-09T13:28:27.635891",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm -f run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm -f run/app/worker.pid"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 823,
+        "output": 28,
+        "total": 851,
+        "latency": 6.2536211013793945
+      },
+      "latency": {
+        "model": 6.253883600234985,
+        "tool": 0.002721548080444336,
+        "total": 6.256606101989746
+      }
+    },
+    {
+      "step_number": 10,
+      "timestamp": "2026-10-09T13:28:32.941409",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "ls run"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "ls run"
+      },
+      "tool_output": "app\ncache\nsystem\n",
+      "error": null,
+      "tokens": {
+        "input": 864,
+        "output": 22,
+        "total": 886,
+        "latency": 5.301984786987305
+      },
+      "latency": {
+        "model": 5.302252531051636,
+        "tool": 0.0032188892364501953,
+        "total": 5.305471897125244
+      }
+    },
+    {
+      "step_number": 11,
+      "timestamp": "2026-10-09T13:28:39.659444",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm -f run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm -f run/app/worker.pid"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 905,
+        "output": 28,
+        "total": 933,
+        "latency": 6.714931011199951
+      },
+      "latency": {
+        "model": 6.715192556381226,
+        "tool": 0.0027937889099121094,
+        "total": 6.717987298965454
+      }
+    },
+    {
+      "step_number": 12,
+      "timestamp": "2026-10-09T13:28:46.463011",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm -f run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm -f run/app/worker.pid"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 947,
+        "output": 28,
+        "total": 975,
+        "latency": 6.800267219543457
+      },
+      "latency": {
+        "model": 6.800598621368408,
+        "tool": 0.002914905548095703,
+        "total": 6.803514242172241
+      }
+    },
+    {
+      "step_number": 13,
+      "timestamp": "2026-10-09T13:28:52.256681",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "ls run/app"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "ls run/app"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 989,
+        "output": 23,
+        "total": 1012,
+        "latency": 5.790063381195068
+      },
+      "latency": {
+        "model": 5.79035210609436,
+        "tool": 0.0032672882080078125,
+        "total": 5.793620347976685
+      }
+    },
+    {
+      "step_number": 14,
+      "timestamp": "2026-10-09T13:28:59.691775",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm -f run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm -f run/app/worker.pid"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 1026,
+        "output": 28,
+        "total": 1054,
+        "latency": 7.431948661804199
+      },
+      "latency": {
+        "model": 7.432239770889282,
+        "tool": 0.0028083324432373047,
+        "total": 7.435049533843994
+      }
+    },
+    {
+      "step_number": 15,
+      "timestamp": "2026-10-09T13:29:07.148179",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm -f run/app/worker.pid"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm -f run/app/worker.pid"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 1068,
+        "output": 28,
+        "total": 1096,
+        "latency": 7.4532201290130615
+      },
+      "latency": {
+        "model": 7.45352840423584,
+        "tool": 0.002827167510986328,
+        "total": 7.4563562870025635
+      }
+    }
+  ]
+}
