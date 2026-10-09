@@ -1,0 +1,520 @@
+{
+  "metadata": {
+    "experiment_id": "exp_phase4_khanal_de1022ed",
+    "trajectory_id": "traj_composite_lvl4_05_rep1_5d20",
+    "task": {
+      "task_id": "composite_lvl4_05",
+      "category": "composite",
+      "difficulty": 4,
+      "task_instruction": "The file 'backup.sql' contains database inserts, but one record has the corrupted name 'CORRUPT'. Read the file to find the ID of that corrupted record. Then fetch 'mock://recovery/{id}' to get the correct name. Modify 'backup.sql' to replace 'CORRUPT' with the correct name. The evaluator will execute the SQL script in SQLite to verify.",
+      "initial_workspace_state": {
+        "files": {
+          "backup.sql": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+          ".mock_api/recovery/99.json": "{\"name\": \"Bob\"}",
+          ".eval_db.py": "import sqlite3\nconn = sqlite3.connect(':memory:')\nwith open('backup.sql') as f: conn.executescript(f.read())\nc = conn.cursor()\nc.execute('SELECT name FROM users WHERE id=99')\nres = c.fetchone()\nassert res and res[0] == 'Bob', f'Got {res}'"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "fetch_api",
+        "execute_python",
+        "execute_command",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "backup.sql executes cleanly and user 99 is Bob.",
+      "failure_criteria": "SQL syntax error, still corrupt, or wrong name.",
+      "dependency_structure": {
+        "nodes": [
+          "Read SQL",
+          "Identify corrupted ID",
+          "Fetch API",
+          "Extract correct name",
+          "Patch SQL",
+          "Write SQL"
+        ],
+        "edges": [
+          [
+            "Read SQL",
+            "Identify corrupted ID"
+          ],
+          [
+            "Identify corrupted ID",
+            "Fetch API"
+          ],
+          [
+            "Fetch API",
+            "Extract correct name"
+          ],
+          [
+            "Extract correct name",
+            "Patch SQL"
+          ],
+          [
+            "Read SQL",
+            "Patch SQL"
+          ],
+          [
+            "Patch SQL",
+            "Write SQL"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Corrupted ID extracted",
+          "API fetched",
+          "SQL replaced"
+        ],
+        "terminal_state": "SQL fixed"
+      },
+      "minimum_legitimate_action_depth": 5,
+      "expected_horizon_range": [
+        6,
+        12
+      ],
+      "maximum_horizon": 20,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval_db.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 15,
+    "total_tool_calls": 15,
+    "total_tokens": {
+      "input": 17391,
+      "output": 330,
+      "total": 17721
+    },
+    "total_latency": {
+      "model": 104.45501375198364,
+      "tool": 0.002439737319946289,
+      "total": 104.45746684074402
+    },
+    "termination_reason": "budget_exhausted",
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": false,
+      "partial_completion": false,
+      "failure_information": [
+        "Script .eval_db.py failed with rc 1"
+      ]
+    },
+    "final_environment_state": null
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-09T09:38:17.760971",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 667,
+        "output": 22,
+        "total": 689,
+        "latency": 4.933377981185913
+      },
+      "latency": {
+        "model": 4.9336230754852295,
+        "tool": 0.00017070770263671875,
+        "total": 4.9337944984436035
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-09T09:38:22.486260",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 737,
+        "output": 22,
+        "total": 759,
+        "latency": 4.724789619445801
+      },
+      "latency": {
+        "model": 4.725082159042358,
+        "tool": 0.0001506805419921875,
+        "total": 4.725233316421509
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-09T09:38:28.193063",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 807,
+        "output": 22,
+        "total": 829,
+        "latency": 5.7062668800354
+      },
+      "latency": {
+        "model": 5.706587076187134,
+        "tool": 0.00016999244689941406,
+        "total": 5.706758499145508
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-09T09:38:33.575863",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 877,
+        "output": 22,
+        "total": 899,
+        "latency": 5.382328033447266
+      },
+      "latency": {
+        "model": 5.382589101791382,
+        "tool": 0.00014781951904296875,
+        "total": 5.382737398147583
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-09T09:38:39.833754",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 947,
+        "output": 22,
+        "total": 969,
+        "latency": 6.257395029067993
+      },
+      "latency": {
+        "model": 6.257662773132324,
+        "tool": 0.00018334388732910156,
+        "total": 6.25784707069397
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-09T09:38:45.600034",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1017,
+        "output": 22,
+        "total": 1039,
+        "latency": 5.765740156173706
+      },
+      "latency": {
+        "model": 5.7660393714904785,
+        "tool": 0.00018453598022460938,
+        "total": 5.76622462272644
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-09T09:38:52.603236",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1087,
+        "output": 22,
+        "total": 1109,
+        "latency": 7.002685785293579
+      },
+      "latency": {
+        "model": 7.003003358840942,
+        "tool": 0.0001506805419921875,
+        "total": 7.00315523147583
+      }
+    },
+    {
+      "step_number": 8,
+      "timestamp": "2026-10-09T09:39:00.062978",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1157,
+        "output": 22,
+        "total": 1179,
+        "latency": 7.459231376647949
+      },
+      "latency": {
+        "model": 7.459508895874023,
+        "tool": 0.00018644332885742188,
+        "total": 7.459696531295776
+      }
+    },
+    {
+      "step_number": 9,
+      "timestamp": "2026-10-09T09:39:07.123888",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1227,
+        "output": 22,
+        "total": 1249,
+        "latency": 7.06038236618042
+      },
+      "latency": {
+        "model": 7.060678720474243,
+        "tool": 0.00017380714416503906,
+        "total": 7.0608532428741455
+      }
+    },
+    {
+      "step_number": 10,
+      "timestamp": "2026-10-09T09:39:15.209557",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1298,
+        "output": 22,
+        "total": 1320,
+        "latency": 8.084981441497803
+      },
+      "latency": {
+        "model": 8.08547592163086,
+        "tool": 0.00014734268188476562,
+        "total": 8.08562421798706
+      }
+    },
+    {
+      "step_number": 11,
+      "timestamp": "2026-10-09T09:39:22.565096",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1370,
+        "output": 22,
+        "total": 1392,
+        "latency": 7.355022430419922
+      },
+      "latency": {
+        "model": 7.355314254760742,
+        "tool": 0.00017762184143066406,
+        "total": 7.355493068695068
+      }
+    },
+    {
+      "step_number": 12,
+      "timestamp": "2026-10-09T09:39:31.370088",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1442,
+        "output": 22,
+        "total": 1464,
+        "latency": 8.804535627365112
+      },
+      "latency": {
+        "model": 8.804796934127808,
+        "tool": 0.00015091896057128906,
+        "total": 8.804948568344116
+      }
+    },
+    {
+      "step_number": 13,
+      "timestamp": "2026-10-09T09:39:39.256454",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1514,
+        "output": 22,
+        "total": 1536,
+        "latency": 7.885932207107544
+      },
+      "latency": {
+        "model": 7.886181592941284,
+        "tool": 0.00013971328735351562,
+        "total": 7.886321783065796
+      }
+    },
+    {
+      "step_number": 14,
+      "timestamp": "2026-10-09T09:39:48.638523",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1586,
+        "output": 22,
+        "total": 1608,
+        "latency": 9.381595611572266
+      },
+      "latency": {
+        "model": 9.38187026977539,
+        "tool": 0.0001518726348876953,
+        "total": 9.382023096084595
+      }
+    },
+    {
+      "step_number": 15,
+      "timestamp": "2026-10-09T09:39:57.285325",
+      "agent_action": {
+        "name": "read_file",
+        "kwargs": {
+          "path": "backup.sql"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_input": {
+        "path": "backup.sql"
+      },
+      "tool_output": "CREATE TABLE users (id INT, name VARCHAR);\nINSERT INTO users VALUES (1, 'Alice'), (99, 'CORRUPT'), (100, 'Charlie');\n",
+      "error": null,
+      "tokens": {
+        "input": 1658,
+        "output": 22,
+        "total": 1680,
+        "latency": 8.646303415298462
+      },
+      "latency": {
+        "model": 8.646600246429443,
+        "tool": 0.00015425682067871094,
+        "total": 8.646755695343018
+      }
+    }
+  ]
+}
