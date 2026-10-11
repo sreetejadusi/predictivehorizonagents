@@ -1,0 +1,171 @@
+{
+  "metadata": {
+    "phase": "4.8",
+    "name": "Baseline Intervention & Error Repair Evaluation",
+    "intended_reference": "Dubey et al. (2026), Real-Time Detection and Repair of LLM Agent Failures (arXiv:2608.02464)",
+    "evaluation_dataset_size": 310,
+    "evaluation_failures": 167,
+    "evaluation_successes": 143,
+    "base_prevalence": 0.5387096774193548
+  },
+  "condition_1_no_intervention": {
+    "description": "Observed empirical execution without runtime intervention (control)",
+    "total_trajectories": 310,
+    "success_count": 143,
+    "success_rate": 0.4612903225806452,
+    "success_rate_95ci": [
+      0.4066095936506306,
+      0.5169187085247343
+    ],
+    "failure_count": 167,
+    "failure_rate": 0.5387096774193548,
+    "avg_steps": 11.470967741935484,
+    "avg_tokens": 14349.503225806451,
+    "avg_latency_seconds": 129.76662803080774
+  },
+  "condition_2_error_triggered": {
+    "description": "Runtime intervention triggered by cumulative tool errors (f_err >= 3)",
+    "trigger_rule": "Cumulative tool execution errors >= 3",
+    "total_triggers_fired": 196,
+    "trigger_rate": 0.632258064516129,
+    "trigger_rate_95ci": [
+      0.5772664150597172,
+      0.6840118858411194
+    ],
+    "avg_trigger_step": 4.811224489795919,
+    "avg_remaining_steps": 8.290816326530612,
+    "unassisted_recovery_count": 68,
+    "unassisted_recovery_rate": 0.3469387755102041,
+    "unassisted_recovery_95ci": [
+      0.28381971905230263,
+      0.41594249261934124
+    ],
+    "failed_after_trigger_count": 128,
+    "failed_after_trigger_rate": 0.6530612244897959,
+    "false_alarm_rate_on_successes": 0.4755244755244755,
+    "failed_root_causes": {
+      "guardrails_triggered": {
+        "count": 39,
+        "percentage": 30.46875
+      },
+      "plan_adherence_under_execution": {
+        "count": 14,
+        "percentage": 10.9375
+      },
+      "misinterpretation_of_tool_output": {
+        "count": 22,
+        "percentage": 17.1875
+      },
+      "plan_adherence_over_execution": {
+        "count": 25,
+        "percentage": 19.53125
+      },
+      "invalid_invocation": {
+        "count": 25,
+        "percentage": 19.53125
+      },
+      "system_failure": {
+        "count": 3,
+        "percentage": 2.34375
+      }
+    },
+    "counterfactual_repair": {
+      "literature_benchmark_45pct": {
+        "recovered_failures": 58,
+        "counterfactual_success_count": 201,
+        "counterfactual_success_rate": 0.6483870967741936,
+        "success_delta_percentage_points": 18.709677419354843,
+        "relative_gain_percent": 40.55944055944057
+      },
+      "conservative_benchmark_25pct": {
+        "recovered_failures": 32,
+        "counterfactual_success_count": 175,
+        "counterfactual_success_rate": 0.5645161290322581,
+        "success_delta_percentage_points": 10.322580645161295
+      },
+      "theoretical_amenable_ceiling": {
+        "recovered_failures": 89,
+        "counterfactual_success_rate": 0.7483870967741936,
+        "success_delta_percentage_points": 28.70967741935484
+      },
+      "break_even_regression_rate": 0.8529411764705882
+    },
+    "overhead": {
+      "token_overhead_per_triggered_run": 75,
+      "token_overhead_population_average": 47.41935483870967,
+      "latency_detection_per_step_ms": 0.15,
+      "max_interventions_budget": 2
+    }
+  },
+  "condition_3_composite_monitor_triggered": {
+    "description": "Runtime intervention triggered by Phase 4.7 composite monitor (p_hat >= 0.56)",
+    "trigger_rule": "Composite logistic hazard score >= 0.56",
+    "total_triggers_fired": 167,
+    "trigger_rate": 0.5387096774193548,
+    "trigger_rate_95ci": [
+      0.4830812914752657,
+      0.5933904063493695
+    ],
+    "unassisted_recovery_count": 57,
+    "unassisted_recovery_rate": 0.3413173652694611,
+    "unassisted_recovery_95ci": [
+      0.2736949382303018,
+      0.4160761713823453
+    ],
+    "failed_after_trigger_count": 110,
+    "failed_after_trigger_rate": 0.6586826347305389,
+    "false_alarm_rate_on_successes": 0.3986013986013986,
+    "avg_lead_time_steps": 8.554545454545455,
+    "counterfactual_repair": {
+      "literature_benchmark_45pct": {
+        "recovered_failures": 50,
+        "counterfactual_success_count": 193,
+        "counterfactual_success_rate": 0.6225806451612903,
+        "success_delta_percentage_points": 16.129032258064512,
+        "relative_gain_percent": 34.96503496503496
+      },
+      "conservative_benchmark_25pct": {
+        "recovered_failures": 28,
+        "counterfactual_success_count": 171,
+        "counterfactual_success_rate": 0.5516129032258065,
+        "success_delta_percentage_points": 9.03225806451613
+      },
+      "break_even_regression_rate": 0.8771929824561403
+    },
+    "overhead": {
+      "token_overhead_per_triggered_run": 75,
+      "token_overhead_population_average": 40.40322580645161,
+      "latency_detection_per_step_ms": 0.25,
+      "max_interventions_budget": 2
+    }
+  },
+  "amenability_breakdown_128_error_failures": {
+    "highly_amenable": {
+      "categories": [
+        "guardrails_triggered",
+        "invalid_invocation",
+        "plan_adherence_over_execution"
+      ],
+      "count": 89,
+      "percentage": 69.53125,
+      "repair_mechanism": "Targeted diagnostic injection (mock:// URI redirection, syntax correction, loop interruption)"
+    },
+    "moderately_amenable": {
+      "categories": [
+        "misinterpretation_of_tool_output",
+        "plan_adherence_under_execution"
+      ],
+      "count": 36,
+      "percentage": 28.125,
+      "repair_mechanism": "Pre-finish deliverable validation prompt"
+    },
+    "structurally_irreparable": {
+      "categories": [
+        "system_failure"
+      ],
+      "count": 3,
+      "percentage": 2.34375,
+      "repair_mechanism": "None (Infrastructure GPU OOM crash)"
+    }
+  }
+}

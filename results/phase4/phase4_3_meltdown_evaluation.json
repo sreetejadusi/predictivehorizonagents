@@ -1,0 +1,272 @@
+{
+  "integrity": {
+    "source_method": "Khanal et al. (2026), Section 3.5 (Definition 6), Section 6.4, Appendix A.2",
+    "evaluated_datasets": {
+      "phase4_unseen_eval_size": 310,
+      "phase4_pilot_size": 50,
+      "phase4_total_size": 360,
+      "phase3_baseline_size": 120
+    },
+    "hard_budget_horizon": 15,
+    "failure_point_treatment": "Treated strictly as undetermined per Phase 3.7 audit; evaluation performed on valid terminal failure outcomes and pilot audited labels without treating unknown failure steps as known."
+  },
+  "configurations": {
+    "calibrated": {
+      "name": "calibrated_local",
+      "description": "Locally calibrated on 50 pilot episodes via F1 optimization (Phase 4.1 / Appendix A.2)",
+      "theta_h": 0.5,
+      "delta": 0.2,
+      "window_size": 5,
+      "log_base": "nat",
+      "unit": "nats"
+    },
+    "published": {
+      "name": "published_global",
+      "description": "Khanal et al. (2026) Section 6.4 / Table 12 published global thresholds",
+      "theta_h": 1.711,
+      "delta": 0.0,
+      "window_size": 5,
+      "log_base": "bit",
+      "unit": "bits"
+    }
+  },
+  "primary_evaluation_phase4_unseen_310": {
+    "ground_truth_label": "Terminal Task Failure (is_failure == True)",
+    "calibrated_thresholds": {
+      "total_evaluated": 310,
+      "tp": 154,
+      "fp": 143,
+      "tn": 0,
+      "fn": 13,
+      "precision": 0.5185185185185185,
+      "recall": 0.9221556886227545,
+      "f1": 0.6637931034482758,
+      "accuracy": 0.4967741935483871,
+      "false_alarm_rate": 1.0,
+      "specificity": 0.0,
+      "detection_rate": 0.9580645161290322,
+      "avg_mop_step": 3.3501683501683504,
+      "avg_lead_time_to_termination": 7.966329966329966
+    },
+    "published_thresholds": {
+      "total_evaluated": 310,
+      "tp": 36,
+      "fp": 53,
+      "tn": 90,
+      "fn": 131,
+      "precision": 0.4044943820224719,
+      "recall": 0.2155688622754491,
+      "f1": 0.28125,
+      "accuracy": 0.4064516129032258,
+      "false_alarm_rate": 0.3706293706293706,
+      "specificity": 0.6293706293706294,
+      "detection_rate": 0.2870967741935484,
+      "avg_mop_step": 5.629213483146067,
+      "avg_lead_time_to_termination": 4.168539325842697
+    }
+  },
+  "pilot_evaluation_audited_labels_50": {
+    "ground_truth_label": "Audited Qualitative Meltdown (mop_pilot_labels.csv: 24 meltdowns, 26 non-meltdowns)",
+    "calibrated_thresholds": {
+      "total_evaluated": 50,
+      "tp": 24,
+      "fp": 26,
+      "tn": 0,
+      "fn": 0,
+      "precision": 0.48,
+      "recall": 1.0,
+      "f1": 0.6486486486486487,
+      "accuracy": 0.48,
+      "false_alarm_rate": 1.0,
+      "specificity": 0.0,
+      "detection_rate": 1.0,
+      "avg_mop_step": 2.72,
+      "avg_lead_time_to_termination": 7.96
+    },
+    "published_thresholds": {
+      "total_evaluated": 50,
+      "tp": 9,
+      "fp": 13,
+      "tn": 13,
+      "fn": 15,
+      "precision": 0.4090909090909091,
+      "recall": 0.375,
+      "f1": 0.3913043478260869,
+      "accuracy": 0.44,
+      "false_alarm_rate": 0.5,
+      "specificity": 0.5,
+      "detection_rate": 0.44,
+      "avg_mop_step": 5.7727272727272725,
+      "avg_lead_time_to_termination": 3.8181818181818183
+    }
+  },
+  "full_phase4_bucket_stratification_360": {
+    "calibrated_thresholds": {
+      "level_1": {
+        "total_evaluated": 90,
+        "tp": 29,
+        "fp": 61,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.32222222222222224,
+        "recall": 1.0,
+        "f1": 0.4873949579831933,
+        "accuracy": 0.32222222222222224,
+        "false_alarm_rate": 1.0,
+        "specificity": 0.0,
+        "detection_rate": 1.0,
+        "avg_mop_step": 3.111111111111111,
+        "avg_lead_time_to_termination": 6.522222222222222
+      },
+      "level_2": {
+        "total_evaluated": 90,
+        "tp": 42,
+        "fp": 48,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.4666666666666667,
+        "recall": 1.0,
+        "f1": 0.6363636363636364,
+        "accuracy": 0.4666666666666667,
+        "false_alarm_rate": 1.0,
+        "specificity": 0.0,
+        "detection_rate": 1.0,
+        "avg_mop_step": 3.2777777777777777,
+        "avg_lead_time_to_termination": 7.677777777777778
+      },
+      "level_3": {
+        "total_evaluated": 90,
+        "tp": 50,
+        "fp": 33,
+        "tn": 0,
+        "fn": 7,
+        "precision": 0.6024096385542169,
+        "recall": 0.8771929824561403,
+        "f1": 0.7142857142857143,
+        "accuracy": 0.5555555555555556,
+        "false_alarm_rate": 1.0,
+        "specificity": 0.0,
+        "detection_rate": 0.9222222222222223,
+        "avg_mop_step": 3.4457831325301207,
+        "avg_lead_time_to_termination": 8.987951807228916
+      },
+      "level_4": {
+        "total_evaluated": 90,
+        "tp": 56,
+        "fp": 28,
+        "tn": 0,
+        "fn": 6,
+        "precision": 0.6666666666666666,
+        "recall": 0.9032258064516129,
+        "f1": 0.7671232876712328,
+        "accuracy": 0.6222222222222222,
+        "false_alarm_rate": 1.0,
+        "specificity": 0.0,
+        "detection_rate": 0.9333333333333333,
+        "avg_mop_step": 3.2142857142857144,
+        "avg_lead_time_to_termination": 8.80952380952381
+      }
+    },
+    "published_thresholds": {
+      "level_1": {
+        "total_evaluated": 90,
+        "tp": 14,
+        "fp": 24,
+        "tn": 37,
+        "fn": 15,
+        "precision": 0.3684210526315789,
+        "recall": 0.4827586206896552,
+        "f1": 0.417910447761194,
+        "accuracy": 0.5666666666666667,
+        "false_alarm_rate": 0.39344262295081966,
+        "specificity": 0.6065573770491803,
+        "detection_rate": 0.4222222222222222,
+        "avg_mop_step": 5.2631578947368425,
+        "avg_lead_time_to_termination": 2.763157894736842
+      },
+      "level_2": {
+        "total_evaluated": 90,
+        "tp": 7,
+        "fp": 22,
+        "tn": 26,
+        "fn": 35,
+        "precision": 0.2413793103448276,
+        "recall": 0.16666666666666666,
+        "f1": 0.19718309859154928,
+        "accuracy": 0.36666666666666664,
+        "false_alarm_rate": 0.4583333333333333,
+        "specificity": 0.5416666666666666,
+        "detection_rate": 0.32222222222222224,
+        "avg_mop_step": 5.689655172413793,
+        "avg_lead_time_to_termination": 4.206896551724138
+      },
+      "level_3": {
+        "total_evaluated": 90,
+        "tp": 8,
+        "fp": 13,
+        "tn": 20,
+        "fn": 49,
+        "precision": 0.38095238095238093,
+        "recall": 0.14035087719298245,
+        "f1": 0.20512820512820512,
+        "accuracy": 0.3111111111111111,
+        "false_alarm_rate": 0.3939393939393939,
+        "specificity": 0.6060606060606061,
+        "detection_rate": 0.23333333333333334,
+        "avg_mop_step": 5.428571428571429,
+        "avg_lead_time_to_termination": 6.190476190476191
+      },
+      "level_4": {
+        "total_evaluated": 90,
+        "tp": 15,
+        "fp": 8,
+        "tn": 20,
+        "fn": 47,
+        "precision": 0.6521739130434783,
+        "recall": 0.24193548387096775,
+        "f1": 0.35294117647058826,
+        "accuracy": 0.3888888888888889,
+        "false_alarm_rate": 0.2857142857142857,
+        "specificity": 0.7142857142857143,
+        "detection_rate": 0.25555555555555554,
+        "avg_mop_step": 6.478260869565218,
+        "avg_lead_time_to_termination": 4.260869565217392
+      }
+    }
+  },
+  "phase3_baseline_ood_check_120": {
+    "ground_truth_label": "Terminal Task Failure (is_failure == True)",
+    "calibrated_thresholds": {
+      "total_evaluated": 120,
+      "tp": 66,
+      "fp": 49,
+      "tn": 2,
+      "fn": 3,
+      "precision": 0.5739130434782609,
+      "recall": 0.9565217391304348,
+      "f1": 0.7173913043478262,
+      "accuracy": 0.5666666666666667,
+      "false_alarm_rate": 0.9607843137254902,
+      "specificity": 0.0392156862745098,
+      "detection_rate": 0.9583333333333334,
+      "avg_mop_step": 2.6608695652173915,
+      "avg_lead_time_to_termination": 8.495652173913044
+    },
+    "published_thresholds": {
+      "total_evaluated": 120,
+      "tp": 19,
+      "fp": 19,
+      "tn": 32,
+      "fn": 50,
+      "precision": 0.5,
+      "recall": 0.2753623188405797,
+      "f1": 0.35514018691588783,
+      "accuracy": 0.425,
+      "false_alarm_rate": 0.37254901960784315,
+      "specificity": 0.6274509803921569,
+      "detection_rate": 0.31666666666666665,
+      "avg_mop_step": 5.394736842105263,
+      "avg_lead_time_to_termination": 4.578947368421052
+    }
+  }
+}

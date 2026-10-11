@@ -1,0 +1,830 @@
+{
+  "metadata": {
+    "protocol": "Phase 4.7 Consolidated Baseline Online Failure Prediction Benchmark",
+    "evaluation_dataset": "310 Unseen Phase 4 Trajectories (120 tasks x 3 repetitions minus 50 seed-4242 pilot trajectories)",
+    "sample_size": 310,
+    "terminal_failures": 167,
+    "terminal_successes": 143,
+    "test_failure_prevalence": 0.5387096774193548,
+    "calibration_prior_base_rate": 0.46,
+    "critical_distinction_1": "Continuous ranking metrics (AUROC, PR-AUC) evaluate score discrimination across all thresholds; thresholded metrics evaluate performance at fixed operational decision points.",
+    "critical_distinction_2": "Terminal-outcome prediction from prefix tau_{1:t} is observational early detection, not earliest-error root-cause localization (undetermined per Phase 3.7) and not demonstrated intervention efficacy.",
+    "superiority_verdict": "Cumulative-Error-Only Baseline (AUROC=0.7467, PR-AUC=0.8102) is superior to Composite Monitor (AUROC=0.7157, PR-AUC=0.7566). Composite monitor only improves FPR (39.86% vs 47.55%)."
+  },
+  "consolidated_benchmark_models": {
+    "cumulative_error_baseline": {
+      "name": "Cumulative-Error-Only Baseline",
+      "type": "Single-Feature Observable Heuristic",
+      "operational_rule": "Alarm if cumulative tool execution errors >= 3 (calibrated on pilot set)",
+      "ranking_metrics": {
+        "auroc": 0.7467442736903814,
+        "auroc_se": 0.02746463670150835,
+        "auroc_95ci": [
+          0.6929146843408931,
+          0.8005738630398698
+        ],
+        "pr_auc": 0.8101737796044879
+      },
+      "classification_metrics": {
+        "decision_threshold": "f_err >= 3",
+        "tp": 128,
+        "fp": 68,
+        "tn": 75,
+        "fn": 39,
+        "precision": 0.6530612244897959,
+        "precision_95ci": [
+          0.5840589500647938,
+          0.7161790738343431
+        ],
+        "recall": 0.7664670658682635,
+        "recall_95ci": [
+          0.6967519287327594,
+          0.8241989502350348
+        ],
+        "f1_score": 0.7052341597796142,
+        "accuracy": 0.6548387096774193,
+        "accuracy_95ci": [
+          0.6003112115530133,
+          0.7055757325697015
+        ],
+        "false_positive_rate": 0.4755244755244755,
+        "fpr_95ci": [
+          0.39538816489957734,
+          0.5569413692743026
+        ],
+        "specificity": 0.5244755244755245,
+        "balanced_accuracy": 0.6454712951718939
+      },
+      "lead_time_metrics": {
+        "avg_lead_time_steps_tp": 8.9453125,
+        "early_alarm_rate_tp": 1.0,
+        "lead_time_interpretation": "Observational early detection of eventual failure; not demonstrated prevention."
+      },
+      "relative_rank_auroc": 1,
+      "relative_rank_pr_auc": 1,
+      "relative_rank_f1": 3
+    },
+    "action_repetition_baseline": {
+      "name": "Action-Repetition-Only Baseline",
+      "type": "Single-Feature Observable Heuristic",
+      "operational_rule": "Alarm if cumulative identical action repeats >= 1 (calibrated on pilot set)",
+      "ranking_metrics": {
+        "auroc": 0.7319626481303128,
+        "auroc_se": 0.028098302644249458,
+        "auroc_95ci": [
+          0.6768910988796896,
+          0.7870341973809359
+        ],
+        "pr_auc": 0.7800139139644995
+      },
+      "classification_metrics": {
+        "decision_threshold": "f_rep >= 1",
+        "tp": 152,
+        "fp": 107,
+        "tn": 36,
+        "fn": 15,
+        "precision": 0.5868725868725869,
+        "precision_95ci": [
+          0.5260623716031394,
+          0.64514350617575
+        ],
+        "recall": 0.9101796407185628,
+        "recall_95ci": [
+          0.8571010324338205,
+          0.9448121183368289
+        ],
+        "f1_score": 0.7136150234741784,
+        "accuracy": 0.6064516129032258,
+        "accuracy_95ci": [
+          0.5510837414840439,
+          0.6592135326003226
+        ],
+        "false_positive_rate": 0.7482517482517482,
+        "fpr_95ci": [
+          0.6712587427972051,
+          0.8122559820105825
+        ],
+        "specificity": 0.2517482517482518,
+        "balanced_accuracy": 0.5809639462334073
+      },
+      "lead_time_metrics": {
+        "avg_lead_time_steps_tp": 8.355263157894736,
+        "early_alarm_rate_tp": 0.9868421052631579,
+        "lead_time_interpretation": "Observational early detection of eventual failure; not demonstrated prevention."
+      },
+      "relative_rank_auroc": 2,
+      "relative_rank_pr_auc": 3,
+      "relative_rank_f1": 1
+    },
+    "step_budget_baseline": {
+      "name": "Step-Budget-Only Baseline (t/15)",
+      "type": "Horizon Consumption Heuristic",
+      "operational_rule": "Alarm if elapsed step t >= 5 (calibrated on pilot set)",
+      "ranking_metrics": {
+        "auroc": 0.7223106235082283,
+        "auroc_se": 0.02848870372920171,
+        "auroc_95ci": [
+          0.6664739037471421,
+          0.7781473432693145
+        ],
+        "pr_auc": 0.7847343890654889
+      },
+      "classification_metrics": {
+        "decision_threshold": "t >= 5 (t/15 >= 0.3333)",
+        "tp": 161,
+        "fp": 126,
+        "tn": 17,
+        "fn": 6,
+        "precision": 0.5609756097560976,
+        "precision_95ci": [
+          0.503130353078316,
+          0.6172101307767974
+        ],
+        "recall": 0.9640718562874252,
+        "recall_95ci": [
+          0.9238423536062084,
+          0.9834316490905117
+        ],
+        "f1_score": 0.709251101321586,
+        "accuracy": 0.5741935483870968,
+        "accuracy_95ci": [
+          0.5185728370698823,
+          0.6279979903222519
+        ],
+        "false_positive_rate": 0.8811188811188811,
+        "fpr_95ci": [
+          0.817860028043996,
+          0.9244372255341569
+        ],
+        "specificity": 0.11888111888111888,
+        "balanced_accuracy": 0.541476487584272
+      },
+      "lead_time_metrics": {
+        "avg_lead_time_steps_tp": 8.173913043478262,
+        "early_alarm_rate_tp": 0.9627329192546584,
+        "lead_time_interpretation": "Observational early detection of eventual failure; not demonstrated prevention."
+      },
+      "relative_rank_auroc": 3,
+      "relative_rank_pr_auc": 2,
+      "relative_rank_f1": 2
+    },
+    "composite_observable_monitor": {
+      "name": "Composite Observable Monitor",
+      "type": "Calibrated Logistic Hazard Model (Adapted AgentForesight/PrefixGuard Protocol)",
+      "operational_rule": "Alarm if p_hat(t) >= 0.56 (calibrated on pilot set)",
+      "weights": [
+        0.014847996559969621,
+        1.0318517372310927,
+        -0.2764127800906642,
+        0.04248407592969375,
+        -0.3623918517887275
+      ],
+      "ranking_metrics": {
+        "auroc": 0.7156526108621917,
+        "auroc_se": 0.028747485275933456,
+        "auroc_95ci": [
+          0.6593086896207732,
+          0.7719965321036102
+        ],
+        "pr_auc": 0.756558497019218
+      },
+      "classification_metrics": {
+        "decision_threshold": "p_hat >= 0.56",
+        "tp": 110,
+        "fp": 57,
+        "tn": 86,
+        "fn": 57,
+        "precision": 0.6586826347305389,
+        "precision_95ci": [
+          0.5839253947504955,
+          0.7263037803651572
+        ],
+        "recall": 0.6586826347305389,
+        "recall_95ci": [
+          0.5839253947504955,
+          0.7263037803651572
+        ],
+        "f1_score": 0.6586826347305389,
+        "accuracy": 0.632258064516129,
+        "accuracy_95ci": [
+          0.5772675572252158,
+          0.6840108742129364
+        ],
+        "false_positive_rate": 0.3986013986013986,
+        "fpr_95ci": [
+          0.32201904399521253,
+          0.48048902615371913
+        ],
+        "specificity": 0.6013986013986014,
+        "balanced_accuracy": 0.6300406180645701
+      },
+      "lead_time_metrics": {
+        "avg_lead_time_steps_tp": 8.554545454545455,
+        "early_alarm_rate_tp": 1.0,
+        "lead_time_interpretation": "Observational early detection of eventual failure; not demonstrated prevention."
+      },
+      "relative_rank_auroc": 4,
+      "relative_rank_pr_auc": 4,
+      "relative_rank_f1": 5
+    },
+    "prevalence_baseline": {
+      "name": "Prevalence Constant Baseline",
+      "type": "Prior Base-Rate Benchmark",
+      "operational_rule": "Predict constant calibration split base rate (p_hat = 0.4600); threshold at >= 0.50 yields all negative",
+      "ranking_metrics": {
+        "auroc": 0.5,
+        "auroc_se": 0.03294301296490919,
+        "auroc_95ci": [
+          0.4354330123092966,
+          0.5645669876907033
+        ],
+        "pr_auc_theoretical_null": 0.5387096774193548,
+        "pr_auc_empirical_tie_artifact": 0.5604272825858747,
+        "audit_note": "The theoretical PR-AUC for an uninformative predictor is exactly the positive class test prevalence (167/310 = 0.5387). The empirical 0.5604 was an artifact of tie-order traversal in sorting."
+      },
+      "classification_metrics": {
+        "decision_threshold": "p_hat >= 0.50 (constant 0.4600 < 0.50 yields 0 alarms)",
+        "tp": 0,
+        "fp": 0,
+        "tn": 143,
+        "fn": 167,
+        "precision": null,
+        "precision_label": "undefined (0 positive alarms)",
+        "recall": 0.0,
+        "recall_95ci": [
+          0.0,
+          0.022485429352566033
+        ],
+        "f1_score": null,
+        "f1_label": "undefined (0 positive alarms)",
+        "accuracy": 0.4612903225806452,
+        "accuracy_95ci": [
+          0.4066106864552684,
+          0.516917577514053
+        ],
+        "false_positive_rate": 0.0,
+        "fpr_95ci": [
+          0.0,
+          0.0261604838378362
+        ],
+        "specificity": 1.0,
+        "balanced_accuracy": 0.5
+      },
+      "lead_time_metrics": {
+        "avg_lead_time_steps_tp": null,
+        "early_alarm_rate_tp": null,
+        "lead_time_interpretation": "N/A (no alarms triggered)"
+      },
+      "relative_rank_auroc": 5,
+      "relative_rank_pr_auc": 5,
+      "relative_rank_f1": "undefined"
+    },
+    "khanal26_mop_detector": {
+      "name": "Khanal26 MOP Detector Baseline",
+      "type": "Literature Failure Precursor Indicator (Khanal et al., 2026)",
+      "operational_rule": "Alarm if H_w(t) > 0.5 nats and Delta H_w(t) > 0.2 nats (w=5)",
+      "ranking_metrics": {
+        "auroc": 0.34847786943595327,
+        "auroc_se": 0.031320557019384604,
+        "auroc_95ci": [
+          0.2870908305002402,
+          0.40986490837166634
+        ],
+        "pr_auc": 0.4596500180901557
+      },
+      "classification_metrics": {
+        "decision_threshold": "H_w > 0.5 and Delta H_w > 0.2",
+        "tp": 154,
+        "fp": 143,
+        "tn": 0,
+        "fn": 13,
+        "precision": 0.5185185185185185,
+        "precision_95ci": [
+          0.46182033420434176,
+          0.5747437770528584
+        ],
+        "recall": 0.9221556886227545,
+        "recall_95ci": [
+          0.8713812373842519,
+          0.9539454360366356
+        ],
+        "f1_score": 0.6637931034482758,
+        "accuracy": 0.4967741935483871,
+        "accuracy_95ci": [
+          0.4414973757420301,
+          0.5521299795887468
+        ],
+        "false_positive_rate": 1.0,
+        "fpr_95ci": [
+          0.9738395161621638,
+          1.0
+        ],
+        "specificity": 0.0,
+        "balanced_accuracy": 0.46107784431137727
+      },
+      "lead_time_metrics": {
+        "avg_lead_time_steps_tp": 8.811688311688311,
+        "early_alarm_rate_tp": 0.922077922077922,
+        "lead_time_interpretation": "Severe false alarms (FPR=100%); tool entropy measures exploration diversity in bash."
+      },
+      "relative_rank_auroc": 6,
+      "relative_rank_pr_auc": 6,
+      "relative_rank_f1": 4
+    }
+  },
+  "step_stratified_progression": {
+    "1": {
+      "step": 1,
+      "active_trajectories": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "auroc": 0.602675767346426,
+      "pr_auc": 0.5683317741013585,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 143,
+        "fn": 167,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "accuracy": 0.4612903225806452,
+        "fpr": 0.0,
+        "specificity": 1.0
+      }
+    },
+    "2": {
+      "step": 2,
+      "active_trajectories": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "auroc": 0.6045391734014488,
+      "pr_auc": 0.5977718148124311,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 143,
+        "fn": 167,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "accuracy": 0.4612903225806452,
+        "fpr": 0.0,
+        "specificity": 1.0
+      }
+    },
+    "3": {
+      "step": 3,
+      "active_trajectories": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "auroc": 0.6139399522633056,
+      "pr_auc": 0.6445133637651804,
+      "confusion_matrix": {
+        "tp": 16,
+        "fp": 5,
+        "tn": 138,
+        "fn": 151,
+        "precision": 0.7619047619047619,
+        "recall": 0.09580838323353294,
+        "f1": 0.17021276595744683,
+        "accuracy": 0.4967741935483871,
+        "fpr": 0.03496503496503497,
+        "specificity": 0.965034965034965
+      }
+    },
+    "4": {
+      "step": 4,
+      "active_trajectories": 308,
+      "failures": 166,
+      "successes": 142,
+      "prevalence": 0.538961038961039,
+      "auroc": 0.6283090106906499,
+      "pr_auc": 0.6498958456615633,
+      "confusion_matrix": {
+        "tp": 38,
+        "fp": 21,
+        "tn": 121,
+        "fn": 128,
+        "precision": 0.6440677966101694,
+        "recall": 0.2289156626506024,
+        "f1": 0.3377777777777778,
+        "accuracy": 0.5162337662337663,
+        "fpr": 0.14788732394366197,
+        "specificity": 0.852112676056338
+      }
+    },
+    "5": {
+      "step": 5,
+      "active_trajectories": 287,
+      "failures": 161,
+      "successes": 126,
+      "prevalence": 0.5609756097560976,
+      "auroc": 0.6424381346741596,
+      "pr_auc": 0.6837288381326764,
+      "confusion_matrix": {
+        "tp": 73,
+        "fp": 30,
+        "tn": 96,
+        "fn": 88,
+        "precision": 0.7087378640776699,
+        "recall": 0.453416149068323,
+        "f1": 0.5530303030303031,
+        "accuracy": 0.5888501742160279,
+        "fpr": 0.23809523809523808,
+        "specificity": 0.7619047619047619
+      }
+    },
+    "6": {
+      "step": 6,
+      "active_trajectories": 271,
+      "failures": 155,
+      "successes": 116,
+      "prevalence": 0.5719557195571956,
+      "auroc": 0.6488598442714126,
+      "pr_auc": 0.7005573705486726,
+      "confusion_matrix": {
+        "tp": 84,
+        "fp": 36,
+        "tn": 80,
+        "fn": 71,
+        "precision": 0.7,
+        "recall": 0.5419354838709678,
+        "f1": 0.610909090909091,
+        "accuracy": 0.6051660516605166,
+        "fpr": 0.3103448275862069,
+        "specificity": 0.6896551724137931
+      }
+    },
+    "7": {
+      "step": 7,
+      "active_trajectories": 258,
+      "failures": 153,
+      "successes": 105,
+      "prevalence": 0.5930232558139535,
+      "auroc": 0.6561157796451914,
+      "pr_auc": 0.7443940064205877,
+      "confusion_matrix": {
+        "tp": 90,
+        "fp": 35,
+        "tn": 70,
+        "fn": 63,
+        "precision": 0.72,
+        "recall": 0.5882352941176471,
+        "f1": 0.6474820143884893,
+        "accuracy": 0.6201550387596899,
+        "fpr": 0.3333333333333333,
+        "specificity": 0.6666666666666666
+      }
+    },
+    "8": {
+      "step": 8,
+      "active_trajectories": 246,
+      "failures": 150,
+      "successes": 96,
+      "prevalence": 0.6097560975609756,
+      "auroc": 0.6653125,
+      "pr_auc": 0.7571507484879911,
+      "confusion_matrix": {
+        "tp": 91,
+        "fp": 32,
+        "tn": 64,
+        "fn": 59,
+        "precision": 0.7398373983739838,
+        "recall": 0.6066666666666667,
+        "f1": 0.6666666666666666,
+        "accuracy": 0.6300813008130082,
+        "fpr": 0.3333333333333333,
+        "specificity": 0.6666666666666666
+      }
+    },
+    "9": {
+      "step": 9,
+      "active_trajectories": 234,
+      "failures": 145,
+      "successes": 89,
+      "prevalence": 0.6196581196581197,
+      "auroc": 0.6721425803951957,
+      "pr_auc": 0.7558415296710831,
+      "confusion_matrix": {
+        "tp": 95,
+        "fp": 30,
+        "tn": 59,
+        "fn": 50,
+        "precision": 0.76,
+        "recall": 0.6551724137931034,
+        "f1": 0.7037037037037037,
+        "accuracy": 0.6581196581196581,
+        "fpr": 0.33707865168539325,
+        "specificity": 0.6629213483146067
+      }
+    },
+    "10": {
+      "step": 10,
+      "active_trajectories": 210,
+      "failures": 134,
+      "successes": 76,
+      "prevalence": 0.638095238095238,
+      "auroc": 0.6772388059701493,
+      "pr_auc": 0.767223635577778,
+      "confusion_matrix": {
+        "tp": 93,
+        "fp": 27,
+        "tn": 49,
+        "fn": 41,
+        "precision": 0.775,
+        "recall": 0.6940298507462687,
+        "f1": 0.7322834645669292,
+        "accuracy": 0.6761904761904762,
+        "fpr": 0.35526315789473684,
+        "specificity": 0.6447368421052632
+      }
+    },
+    "11": {
+      "step": 11,
+      "active_trajectories": 192,
+      "failures": 126,
+      "successes": 66,
+      "prevalence": 0.65625,
+      "auroc": 0.6723184223184223,
+      "pr_auc": 0.7883806141345008,
+      "confusion_matrix": {
+        "tp": 88,
+        "fp": 30,
+        "tn": 36,
+        "fn": 38,
+        "precision": 0.7457627118644068,
+        "recall": 0.6984126984126984,
+        "f1": 0.7213114754098361,
+        "accuracy": 0.6458333333333334,
+        "fpr": 0.45454545454545453,
+        "specificity": 0.5454545454545454
+      }
+    },
+    "12": {
+      "step": 12,
+      "active_trajectories": 176,
+      "failures": 123,
+      "successes": 53,
+      "prevalence": 0.6988636363636364,
+      "auroc": 0.6541647491946617,
+      "pr_auc": 0.8094904643057004,
+      "confusion_matrix": {
+        "tp": 89,
+        "fp": 26,
+        "tn": 27,
+        "fn": 34,
+        "precision": 0.7739130434782608,
+        "recall": 0.7235772357723578,
+        "f1": 0.7478991596638654,
+        "accuracy": 0.6590909090909091,
+        "fpr": 0.49056603773584906,
+        "specificity": 0.5094339622641509
+      }
+    },
+    "13": {
+      "step": 13,
+      "active_trajectories": 163,
+      "failures": 115,
+      "successes": 48,
+      "prevalence": 0.7055214723926381,
+      "auroc": 0.678804347826087,
+      "pr_auc": 0.819363089166316,
+      "confusion_matrix": {
+        "tp": 83,
+        "fp": 21,
+        "tn": 27,
+        "fn": 32,
+        "precision": 0.7980769230769231,
+        "recall": 0.7217391304347827,
+        "f1": 0.7579908675799086,
+        "accuracy": 0.6748466257668712,
+        "fpr": 0.4375,
+        "specificity": 0.5625
+      }
+    },
+    "14": {
+      "step": 14,
+      "active_trajectories": 144,
+      "failures": 110,
+      "successes": 34,
+      "prevalence": 0.7638888888888888,
+      "auroc": 0.6981283422459893,
+      "pr_auc": 0.8629439184943197,
+      "confusion_matrix": {
+        "tp": 81,
+        "fp": 14,
+        "tn": 20,
+        "fn": 29,
+        "precision": 0.8526315789473684,
+        "recall": 0.7363636363636363,
+        "f1": 0.7902439024390244,
+        "accuracy": 0.7013888888888888,
+        "fpr": 0.4117647058823529,
+        "specificity": 0.5882352941176471
+      }
+    },
+    "15": {
+      "step": 15,
+      "active_trajectories": 137,
+      "failures": 105,
+      "successes": 32,
+      "prevalence": 0.7664233576642335,
+      "auroc": 0.6934523809523809,
+      "pr_auc": 0.8635355400222641,
+      "confusion_matrix": {
+        "tp": 78,
+        "fp": 14,
+        "tn": 18,
+        "fn": 27,
+        "precision": 0.8478260869565217,
+        "recall": 0.7428571428571429,
+        "f1": 0.7918781725888325,
+        "accuracy": 0.7007299270072993,
+        "fpr": 0.4375,
+        "specificity": 0.5625
+      }
+    }
+  },
+  "difficulty_stratification": {
+    "level_1": {
+      "difficulty_level": 1,
+      "label": "H1: Level 1 (1-3 planned steps)",
+      "sample_size": 72,
+      "failures": 24,
+      "prevalence": 0.3333333333333333,
+      "auroc": 0.5694444444444444,
+      "auroc_se": 0.07290721421391969,
+      "auroc_95ci": [
+        0.4265492208737304,
+        0.7123396680151585
+      ],
+      "pr_auc": 0.4545361696283931,
+      "confusion_matrix": {
+        "tp": 11,
+        "fp": 16,
+        "tn": 32,
+        "fn": 13,
+        "precision": 0.4074074074074074,
+        "recall": 0.4583333333333333,
+        "f1": 0.4313725490196078,
+        "accuracy": 0.5972222222222222,
+        "fpr": 0.3333333333333333,
+        "specificity": 0.6666666666666666
+      },
+      "precision_95ci": [
+        0.24514784036245657,
+        0.5927326385983784
+      ],
+      "recall_95ci": [
+        0.2789136419773871,
+        0.6492510014458006
+      ],
+      "accuracy_95ci": [
+        0.48180694952842973,
+        0.7027886938164037
+      ],
+      "fpr_95ci": [
+        0.2167680053425214,
+        0.47459861155933625
+      ],
+      "avg_lead_time_tp": 9.727272727272727,
+      "early_alarm_rate_tp": 1.0
+    },
+    "level_2": {
+      "difficulty_level": 2,
+      "label": "H2: Level 2 (4-6 planned steps)",
+      "sample_size": 75,
+      "failures": 35,
+      "prevalence": 0.4666666666666667,
+      "auroc": 0.6989285714285715,
+      "auroc_se": 0.06119160712177483,
+      "auroc_95ci": [
+        0.5789954691341777,
+        0.8188616737229653
+      ],
+      "pr_auc": 0.7471927810300547,
+      "confusion_matrix": {
+        "tp": 20,
+        "fp": 13,
+        "tn": 27,
+        "fn": 15,
+        "precision": 0.6060606060606061,
+        "recall": 0.5714285714285714,
+        "f1": 0.588235294117647,
+        "accuracy": 0.6266666666666667,
+        "fpr": 0.325,
+        "specificity": 0.675
+      },
+      "precision_95ci": [
+        0.4368347379046943,
+        0.7531686765026978
+      ],
+      "recall_95ci": [
+        0.40857442330153465,
+        0.7201540581312569
+      ],
+      "accuracy_95ci": [
+        0.5135498825272174,
+        0.7274401251190964
+      ],
+      "fpr_95ci": [
+        0.20084522728974982,
+        0.4798222193628944
+      ],
+      "avg_lead_time_tp": 8.2,
+      "early_alarm_rate_tp": 1.0
+    },
+    "level_3": {
+      "difficulty_level": 3,
+      "label": "H3: Level 3 (7-9 planned steps)",
+      "sample_size": 81,
+      "failures": 51,
+      "prevalence": 0.6296296296296297,
+      "auroc": 0.7516339869281046,
+      "auroc_se": 0.053423731873250585,
+      "auroc_95ci": [
+        0.6469256094058083,
+        0.8563423644504008
+      ],
+      "pr_auc": 0.84660264492945,
+      "confusion_matrix": {
+        "tp": 39,
+        "fp": 16,
+        "tn": 14,
+        "fn": 12,
+        "precision": 0.7090909090909091,
+        "recall": 0.7647058823529411,
+        "f1": 0.7358490566037736,
+        "accuracy": 0.654320987654321,
+        "fpr": 0.5333333333333333,
+        "specificity": 0.4666666666666667
+      },
+      "precision_95ci": [
+        0.5785930720202406,
+        0.8122878912695006
+      ],
+      "recall_95ci": [
+        0.6323780393396252,
+        0.8599503609314361
+      ],
+      "accuracy_95ci": [
+        0.5458939778428249,
+        0.7487733339872564
+      ],
+      "fpr_95ci": [
+        0.3614233129877243,
+        0.6976758214104635
+      ],
+      "avg_lead_time_tp": 8.615384615384615,
+      "early_alarm_rate_tp": 1.0
+    },
+    "level_4": {
+      "difficulty_level": 4,
+      "label": "H4: Level 4 (10-12 planned steps)",
+      "sample_size": 82,
+      "failures": 57,
+      "prevalence": 0.6951219512195121,
+      "auroc": 0.7192982456140351,
+      "auroc_se": 0.05747584645365765,
+      "auroc_95ci": [
+        0.6066478855987243,
+        0.8319486056293459
+      ],
+      "pr_auc": 0.8215322055460379,
+      "confusion_matrix": {
+        "tp": 40,
+        "fp": 12,
+        "tn": 13,
+        "fn": 17,
+        "precision": 0.7692307692307693,
+        "recall": 0.7017543859649122,
+        "f1": 0.7339449541284404,
+        "accuracy": 0.6463414634146342,
+        "fpr": 0.48,
+        "specificity": 0.52
+      },
+      "precision_95ci": [
+        0.6386624624581583,
+        0.8627572429551453
+      ],
+      "recall_95ci": [
+        0.573357470445649,
+        0.8046743248191146
+      ],
+      "accuracy_95ci": [
+        0.5384410897051228,
+        0.7411441444764091
+      ],
+      "fpr_95ci": [
+        0.30031317155863396,
+        0.6650144997021259
+      ],
+      "avg_lead_time_tp": 8.35,
+      "early_alarm_rate_tp": 1.0
+    }
+  }
+}

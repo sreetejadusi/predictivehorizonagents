@@ -1,0 +1,4235 @@
+{
+  "metadata": {
+    "protocol": "Phase 4.4 Observable Prefix Failure Monitor Benchmark",
+    "methodological_status": "Documented Methodological Adaptation (Causal Prefix Monitoring)",
+    "ground_truth_target": "Terminal Task Failure (evaluator success == False)",
+    "critical_disclosure": "Predicting terminal outcome from prefix tau_{1:t} is not the same as identifying the earliest irrecoverable failure point. Failure points are undetermined per Phase 3.7 audit.",
+    "total_phase4_trajectories": 360,
+    "calibration_sample_size": 50,
+    "evaluation_sample_size": 310
+  },
+  "calibration": {
+    "features": [
+      "cum_errors",
+      "cum_repeats",
+      "entropy_window",
+      "budget_consumption"
+    ],
+    "standardization": {
+      "means": [
+        3.683520599250936,
+        2.245318352059925,
+        0.48442723971876817,
+        0.4491885143570537
+      ],
+      "stds": [
+        3.6233335384828376,
+        2.841947676576405,
+        0.45657237716608196,
+        0.27723426154356684
+      ]
+    },
+    "weights": [
+      0.014847996559969621,
+      1.0318517372310927,
+      -0.2764127800906642,
+      0.04248407592969375,
+      -0.3623918517887275
+    ],
+    "selected_theta": 0.56,
+    "pilot_f1": 0.7659574468085107,
+    "baselines_calibrated": {
+      "budget_threshold": 0.3333333333333333,
+      "budget_step_trigger": 5,
+      "error_threshold": 3,
+      "repeat_threshold": 1,
+      "mop_theta_h": 0.5,
+      "mop_delta": 0.2
+    }
+  },
+  "eval_benchmark": {
+    "composite": {
+      "model_type": "composite",
+      "sample_size": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "confusion_matrix": {
+        "tp": 110,
+        "fp": 57,
+        "tn": 86,
+        "fn": 57,
+        "precision": 0.6586826347305389,
+        "recall": 0.6586826347305389,
+        "f1": 0.6586826347305389,
+        "accuracy": 0.632258064516129,
+        "fpr": 0.3986013986013986,
+        "specificity": 0.6013986013986014
+      },
+      "auroc": 0.7156526108621917,
+      "auroc_se": 0.028747485275933456,
+      "auroc_95ci": [
+        0.6593086896207732,
+        0.7719965321036102
+      ],
+      "pr_auc": 0.756558497019218,
+      "precision_95ci": [
+        0.5839253947504955,
+        0.7263037803651572
+      ],
+      "recall_95ci": [
+        0.5839253947504955,
+        0.7263037803651572
+      ],
+      "accuracy_95ci": [
+        0.5772675572252158,
+        0.6840108742129364
+      ],
+      "fpr_95ci": [
+        0.32201904399521253,
+        0.48048902615371913
+      ],
+      "avg_lead_time_tp": 8.554545454545455,
+      "early_alarm_rate_tp": 1.0,
+      "tp_alarms_count": 110,
+      "description": "Composite Observable Monitor (Calibrated Logistic)"
+    },
+    "budget_only": {
+      "model_type": "budget_only",
+      "sample_size": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "confusion_matrix": {
+        "tp": 161,
+        "fp": 126,
+        "tn": 17,
+        "fn": 6,
+        "precision": 0.5609756097560976,
+        "recall": 0.9640718562874252,
+        "f1": 0.709251101321586,
+        "accuracy": 0.5741935483870968,
+        "fpr": 0.8811188811188811,
+        "specificity": 0.11888111888111888
+      },
+      "auroc": 0.7223106235082283,
+      "auroc_se": 0.02848870372920171,
+      "auroc_95ci": [
+        0.6664739037471421,
+        0.7781473432693145
+      ],
+      "pr_auc": 0.7847343890654889,
+      "precision_95ci": [
+        0.503130353078316,
+        0.6172101307767974
+      ],
+      "recall_95ci": [
+        0.9238423536062084,
+        0.9834316490905117
+      ],
+      "accuracy_95ci": [
+        0.5185728370698823,
+        0.6279979903222519
+      ],
+      "fpr_95ci": [
+        0.817860028043996,
+        0.9244372255341569
+      ],
+      "avg_lead_time_tp": 8.173913043478262,
+      "early_alarm_rate_tp": 0.9627329192546584,
+      "tp_alarms_count": 161,
+      "description": "Step-Budget-Only Baseline (t/15)"
+    },
+    "error_only": {
+      "model_type": "error_only",
+      "sample_size": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "confusion_matrix": {
+        "tp": 128,
+        "fp": 68,
+        "tn": 75,
+        "fn": 39,
+        "precision": 0.6530612244897959,
+        "recall": 0.7664670658682635,
+        "f1": 0.7052341597796142,
+        "accuracy": 0.6548387096774193,
+        "fpr": 0.4755244755244755,
+        "specificity": 0.5244755244755245
+      },
+      "auroc": 0.7467442736903814,
+      "auroc_se": 0.02746463670150835,
+      "auroc_95ci": [
+        0.6929146843408931,
+        0.8005738630398698
+      ],
+      "pr_auc": 0.8101737796044879,
+      "precision_95ci": [
+        0.5840589500647938,
+        0.7161790738343431
+      ],
+      "recall_95ci": [
+        0.6967519287327594,
+        0.8241989502350348
+      ],
+      "accuracy_95ci": [
+        0.6003112115530133,
+        0.7055757325697015
+      ],
+      "fpr_95ci": [
+        0.39538816489957734,
+        0.5569413692743026
+      ],
+      "avg_lead_time_tp": 8.9453125,
+      "early_alarm_rate_tp": 1.0,
+      "tp_alarms_count": 128,
+      "description": "Cumulative-Error-Only Baseline"
+    },
+    "repeat_only": {
+      "model_type": "repeat_only",
+      "sample_size": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "confusion_matrix": {
+        "tp": 152,
+        "fp": 107,
+        "tn": 36,
+        "fn": 15,
+        "precision": 0.5868725868725869,
+        "recall": 0.9101796407185628,
+        "f1": 0.7136150234741784,
+        "accuracy": 0.6064516129032258,
+        "fpr": 0.7482517482517482,
+        "specificity": 0.2517482517482518
+      },
+      "auroc": 0.7319626481303128,
+      "auroc_se": 0.028098302644249458,
+      "auroc_95ci": [
+        0.6768910988796896,
+        0.7870341973809359
+      ],
+      "pr_auc": 0.7800139139644995,
+      "precision_95ci": [
+        0.5260623716031394,
+        0.64514350617575
+      ],
+      "recall_95ci": [
+        0.8571010324338205,
+        0.9448121183368289
+      ],
+      "accuracy_95ci": [
+        0.5510837414840439,
+        0.6592135326003226
+      ],
+      "fpr_95ci": [
+        0.6712587427972051,
+        0.8122559820105825
+      ],
+      "avg_lead_time_tp": 8.355263157894736,
+      "early_alarm_rate_tp": 0.9868421052631579,
+      "tp_alarms_count": 152,
+      "description": "Action-Repetition-Only Baseline"
+    },
+    "mop_precursor": {
+      "model_type": "mop_precursor",
+      "sample_size": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "confusion_matrix": {
+        "tp": 154,
+        "fp": 143,
+        "tn": 0,
+        "fn": 13,
+        "precision": 0.5185185185185185,
+        "recall": 0.9221556886227545,
+        "f1": 0.6637931034482758,
+        "accuracy": 0.4967741935483871,
+        "fpr": 1.0,
+        "specificity": 0.0
+      },
+      "auroc": 0.34847786943595327,
+      "auroc_se": 0.031320557019384604,
+      "auroc_95ci": [
+        0.2870908305002402,
+        0.40986490837166634
+      ],
+      "pr_auc": 0.4596500180901557,
+      "precision_95ci": [
+        0.46182033420434176,
+        0.5747437770528584
+      ],
+      "recall_95ci": [
+        0.8713812373842519,
+        0.9539454360366356
+      ],
+      "accuracy_95ci": [
+        0.4414973757420301,
+        0.5521299795887468
+      ],
+      "fpr_95ci": [
+        0.9738395161621638,
+        1.0
+      ],
+      "avg_lead_time_tp": 8.811688311688311,
+      "early_alarm_rate_tp": 0.922077922077922,
+      "tp_alarms_count": 154,
+      "description": "Khanal26 MOP Detector Baseline"
+    },
+    "prevalence_baseline": {
+      "model_type": "prevalence_baseline",
+      "sample_size": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 143,
+        "fn": 167,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "accuracy": 0.4612903225806452,
+        "fpr": 0.0,
+        "specificity": 1.0
+      },
+      "auroc": 0.5,
+      "auroc_se": 0.03294301296490919,
+      "auroc_95ci": [
+        0.4354330123092966,
+        0.5645669876907033
+      ],
+      "pr_auc": 0.5604272825858747,
+      "precision_95ci": [
+        null,
+        null
+      ],
+      "recall_95ci": [
+        0.0,
+        0.022485429352566033
+      ],
+      "accuracy_95ci": [
+        0.4066106864552684,
+        0.516917577514053
+      ],
+      "fpr_95ci": [
+        0.0,
+        0.0261604838378362
+      ],
+      "avg_lead_time_tp": null,
+      "early_alarm_rate_tp": null,
+      "tp_alarms_count": 0,
+      "description": "Prevalence Constant Baseline (0.46)"
+    }
+  },
+  "step_slices": {
+    "1": {
+      "step": 1,
+      "active_trajectories": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "auroc": 0.602675767346426,
+      "pr_auc": 0.5683317741013585,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 143,
+        "fn": 167,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "accuracy": 0.4612903225806452,
+        "fpr": 0.0,
+        "specificity": 1.0
+      }
+    },
+    "2": {
+      "step": 2,
+      "active_trajectories": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "auroc": 0.6045391734014488,
+      "pr_auc": 0.5977718148124311,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 143,
+        "fn": 167,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "accuracy": 0.4612903225806452,
+        "fpr": 0.0,
+        "specificity": 1.0
+      }
+    },
+    "3": {
+      "step": 3,
+      "active_trajectories": 310,
+      "failures": 167,
+      "successes": 143,
+      "prevalence": 0.5387096774193548,
+      "auroc": 0.6139399522633056,
+      "pr_auc": 0.6445133637651804,
+      "confusion_matrix": {
+        "tp": 16,
+        "fp": 5,
+        "tn": 138,
+        "fn": 151,
+        "precision": 0.7619047619047619,
+        "recall": 0.09580838323353294,
+        "f1": 0.17021276595744683,
+        "accuracy": 0.4967741935483871,
+        "fpr": 0.03496503496503497,
+        "specificity": 0.965034965034965
+      }
+    },
+    "4": {
+      "step": 4,
+      "active_trajectories": 308,
+      "failures": 166,
+      "successes": 142,
+      "prevalence": 0.538961038961039,
+      "auroc": 0.6283090106906499,
+      "pr_auc": 0.6498958456615633,
+      "confusion_matrix": {
+        "tp": 38,
+        "fp": 21,
+        "tn": 121,
+        "fn": 128,
+        "precision": 0.6440677966101694,
+        "recall": 0.2289156626506024,
+        "f1": 0.3377777777777778,
+        "accuracy": 0.5162337662337663,
+        "fpr": 0.14788732394366197,
+        "specificity": 0.852112676056338
+      }
+    },
+    "5": {
+      "step": 5,
+      "active_trajectories": 287,
+      "failures": 161,
+      "successes": 126,
+      "prevalence": 0.5609756097560976,
+      "auroc": 0.6424381346741596,
+      "pr_auc": 0.6837288381326764,
+      "confusion_matrix": {
+        "tp": 73,
+        "fp": 30,
+        "tn": 96,
+        "fn": 88,
+        "precision": 0.7087378640776699,
+        "recall": 0.453416149068323,
+        "f1": 0.5530303030303031,
+        "accuracy": 0.5888501742160279,
+        "fpr": 0.23809523809523808,
+        "specificity": 0.7619047619047619
+      }
+    },
+    "6": {
+      "step": 6,
+      "active_trajectories": 271,
+      "failures": 155,
+      "successes": 116,
+      "prevalence": 0.5719557195571956,
+      "auroc": 0.6488598442714126,
+      "pr_auc": 0.7005573705486726,
+      "confusion_matrix": {
+        "tp": 84,
+        "fp": 36,
+        "tn": 80,
+        "fn": 71,
+        "precision": 0.7,
+        "recall": 0.5419354838709678,
+        "f1": 0.610909090909091,
+        "accuracy": 0.6051660516605166,
+        "fpr": 0.3103448275862069,
+        "specificity": 0.6896551724137931
+      }
+    },
+    "7": {
+      "step": 7,
+      "active_trajectories": 258,
+      "failures": 153,
+      "successes": 105,
+      "prevalence": 0.5930232558139535,
+      "auroc": 0.6561157796451914,
+      "pr_auc": 0.7443940064205877,
+      "confusion_matrix": {
+        "tp": 90,
+        "fp": 35,
+        "tn": 70,
+        "fn": 63,
+        "precision": 0.72,
+        "recall": 0.5882352941176471,
+        "f1": 0.6474820143884893,
+        "accuracy": 0.6201550387596899,
+        "fpr": 0.3333333333333333,
+        "specificity": 0.6666666666666666
+      }
+    },
+    "8": {
+      "step": 8,
+      "active_trajectories": 246,
+      "failures": 150,
+      "successes": 96,
+      "prevalence": 0.6097560975609756,
+      "auroc": 0.6653125,
+      "pr_auc": 0.7571507484879911,
+      "confusion_matrix": {
+        "tp": 91,
+        "fp": 32,
+        "tn": 64,
+        "fn": 59,
+        "precision": 0.7398373983739838,
+        "recall": 0.6066666666666667,
+        "f1": 0.6666666666666666,
+        "accuracy": 0.6300813008130082,
+        "fpr": 0.3333333333333333,
+        "specificity": 0.6666666666666666
+      }
+    },
+    "9": {
+      "step": 9,
+      "active_trajectories": 234,
+      "failures": 145,
+      "successes": 89,
+      "prevalence": 0.6196581196581197,
+      "auroc": 0.6721425803951957,
+      "pr_auc": 0.7558415296710831,
+      "confusion_matrix": {
+        "tp": 95,
+        "fp": 30,
+        "tn": 59,
+        "fn": 50,
+        "precision": 0.76,
+        "recall": 0.6551724137931034,
+        "f1": 0.7037037037037037,
+        "accuracy": 0.6581196581196581,
+        "fpr": 0.33707865168539325,
+        "specificity": 0.6629213483146067
+      }
+    },
+    "10": {
+      "step": 10,
+      "active_trajectories": 210,
+      "failures": 134,
+      "successes": 76,
+      "prevalence": 0.638095238095238,
+      "auroc": 0.6772388059701493,
+      "pr_auc": 0.767223635577778,
+      "confusion_matrix": {
+        "tp": 93,
+        "fp": 27,
+        "tn": 49,
+        "fn": 41,
+        "precision": 0.775,
+        "recall": 0.6940298507462687,
+        "f1": 0.7322834645669292,
+        "accuracy": 0.6761904761904762,
+        "fpr": 0.35526315789473684,
+        "specificity": 0.6447368421052632
+      }
+    },
+    "11": {
+      "step": 11,
+      "active_trajectories": 192,
+      "failures": 126,
+      "successes": 66,
+      "prevalence": 0.65625,
+      "auroc": 0.6723184223184223,
+      "pr_auc": 0.7883806141345008,
+      "confusion_matrix": {
+        "tp": 88,
+        "fp": 30,
+        "tn": 36,
+        "fn": 38,
+        "precision": 0.7457627118644068,
+        "recall": 0.6984126984126984,
+        "f1": 0.7213114754098361,
+        "accuracy": 0.6458333333333334,
+        "fpr": 0.45454545454545453,
+        "specificity": 0.5454545454545454
+      }
+    },
+    "12": {
+      "step": 12,
+      "active_trajectories": 176,
+      "failures": 123,
+      "successes": 53,
+      "prevalence": 0.6988636363636364,
+      "auroc": 0.6541647491946617,
+      "pr_auc": 0.8094904643057004,
+      "confusion_matrix": {
+        "tp": 89,
+        "fp": 26,
+        "tn": 27,
+        "fn": 34,
+        "precision": 0.7739130434782608,
+        "recall": 0.7235772357723578,
+        "f1": 0.7478991596638654,
+        "accuracy": 0.6590909090909091,
+        "fpr": 0.49056603773584906,
+        "specificity": 0.5094339622641509
+      }
+    },
+    "13": {
+      "step": 13,
+      "active_trajectories": 163,
+      "failures": 115,
+      "successes": 48,
+      "prevalence": 0.7055214723926381,
+      "auroc": 0.678804347826087,
+      "pr_auc": 0.819363089166316,
+      "confusion_matrix": {
+        "tp": 83,
+        "fp": 21,
+        "tn": 27,
+        "fn": 32,
+        "precision": 0.7980769230769231,
+        "recall": 0.7217391304347827,
+        "f1": 0.7579908675799086,
+        "accuracy": 0.6748466257668712,
+        "fpr": 0.4375,
+        "specificity": 0.5625
+      }
+    },
+    "14": {
+      "step": 14,
+      "active_trajectories": 144,
+      "failures": 110,
+      "successes": 34,
+      "prevalence": 0.7638888888888888,
+      "auroc": 0.6981283422459893,
+      "pr_auc": 0.8629439184943197,
+      "confusion_matrix": {
+        "tp": 81,
+        "fp": 14,
+        "tn": 20,
+        "fn": 29,
+        "precision": 0.8526315789473684,
+        "recall": 0.7363636363636363,
+        "f1": 0.7902439024390244,
+        "accuracy": 0.7013888888888888,
+        "fpr": 0.4117647058823529,
+        "specificity": 0.5882352941176471
+      }
+    },
+    "15": {
+      "step": 15,
+      "active_trajectories": 137,
+      "failures": 105,
+      "successes": 32,
+      "prevalence": 0.7664233576642335,
+      "auroc": 0.6934523809523809,
+      "pr_auc": 0.8635355400222641,
+      "confusion_matrix": {
+        "tp": 78,
+        "fp": 14,
+        "tn": 18,
+        "fn": 27,
+        "precision": 0.8478260869565217,
+        "recall": 0.7428571428571429,
+        "f1": 0.7918781725888325,
+        "accuracy": 0.7007299270072993,
+        "fpr": 0.4375,
+        "specificity": 0.5625
+      }
+    }
+  },
+  "difficulty_stratification": {
+    "level_1": {
+      "difficulty_level": 1,
+      "label": "H1: Level 1 (1-3 planned steps)",
+      "sample_size": 72,
+      "failures": 24,
+      "prevalence": 0.3333333333333333,
+      "auroc": 0.5694444444444444,
+      "auroc_se": 0.07290721421391969,
+      "auroc_95ci": [
+        0.4265492208737304,
+        0.7123396680151585
+      ],
+      "pr_auc": 0.4545361696283931,
+      "confusion_matrix": {
+        "tp": 11,
+        "fp": 16,
+        "tn": 32,
+        "fn": 13,
+        "precision": 0.4074074074074074,
+        "recall": 0.4583333333333333,
+        "f1": 0.4313725490196078,
+        "accuracy": 0.5972222222222222,
+        "fpr": 0.3333333333333333,
+        "specificity": 0.6666666666666666
+      },
+      "precision_95ci": [
+        0.24514784036245657,
+        0.5927326385983784
+      ],
+      "recall_95ci": [
+        0.2789136419773871,
+        0.6492510014458006
+      ],
+      "accuracy_95ci": [
+        0.48180694952842973,
+        0.7027886938164037
+      ],
+      "fpr_95ci": [
+        0.2167680053425214,
+        0.47459861155933625
+      ],
+      "avg_lead_time_tp": 9.727272727272727,
+      "early_alarm_rate_tp": 1.0
+    },
+    "level_2": {
+      "difficulty_level": 2,
+      "label": "H2: Level 2 (4-6 planned steps)",
+      "sample_size": 75,
+      "failures": 35,
+      "prevalence": 0.4666666666666667,
+      "auroc": 0.6989285714285715,
+      "auroc_se": 0.06119160712177483,
+      "auroc_95ci": [
+        0.5789954691341777,
+        0.8188616737229653
+      ],
+      "pr_auc": 0.7471927810300547,
+      "confusion_matrix": {
+        "tp": 20,
+        "fp": 13,
+        "tn": 27,
+        "fn": 15,
+        "precision": 0.6060606060606061,
+        "recall": 0.5714285714285714,
+        "f1": 0.588235294117647,
+        "accuracy": 0.6266666666666667,
+        "fpr": 0.325,
+        "specificity": 0.675
+      },
+      "precision_95ci": [
+        0.4368347379046943,
+        0.7531686765026978
+      ],
+      "recall_95ci": [
+        0.40857442330153465,
+        0.7201540581312569
+      ],
+      "accuracy_95ci": [
+        0.5135498825272174,
+        0.7274401251190964
+      ],
+      "fpr_95ci": [
+        0.20084522728974982,
+        0.4798222193628944
+      ],
+      "avg_lead_time_tp": 8.2,
+      "early_alarm_rate_tp": 1.0
+    },
+    "level_3": {
+      "difficulty_level": 3,
+      "label": "H3: Level 3 (7-9 planned steps)",
+      "sample_size": 81,
+      "failures": 51,
+      "prevalence": 0.6296296296296297,
+      "auroc": 0.7516339869281046,
+      "auroc_se": 0.053423731873250585,
+      "auroc_95ci": [
+        0.6469256094058083,
+        0.8563423644504008
+      ],
+      "pr_auc": 0.84660264492945,
+      "confusion_matrix": {
+        "tp": 39,
+        "fp": 16,
+        "tn": 14,
+        "fn": 12,
+        "precision": 0.7090909090909091,
+        "recall": 0.7647058823529411,
+        "f1": 0.7358490566037736,
+        "accuracy": 0.654320987654321,
+        "fpr": 0.5333333333333333,
+        "specificity": 0.4666666666666667
+      },
+      "precision_95ci": [
+        0.5785930720202406,
+        0.8122878912695006
+      ],
+      "recall_95ci": [
+        0.6323780393396252,
+        0.8599503609314361
+      ],
+      "accuracy_95ci": [
+        0.5458939778428249,
+        0.7487733339872564
+      ],
+      "fpr_95ci": [
+        0.3614233129877243,
+        0.6976758214104635
+      ],
+      "avg_lead_time_tp": 8.615384615384615,
+      "early_alarm_rate_tp": 1.0
+    },
+    "level_4": {
+      "difficulty_level": 4,
+      "label": "H4: Level 4 (10-12 planned steps)",
+      "sample_size": 82,
+      "failures": 57,
+      "prevalence": 0.6951219512195121,
+      "auroc": 0.7192982456140351,
+      "auroc_se": 0.05747584645365765,
+      "auroc_95ci": [
+        0.6066478855987243,
+        0.8319486056293459
+      ],
+      "pr_auc": 0.8215322055460379,
+      "confusion_matrix": {
+        "tp": 40,
+        "fp": 12,
+        "tn": 13,
+        "fn": 17,
+        "precision": 0.7692307692307693,
+        "recall": 0.7017543859649122,
+        "f1": 0.7339449541284404,
+        "accuracy": 0.6463414634146342,
+        "fpr": 0.48,
+        "specificity": 0.52
+      },
+      "precision_95ci": [
+        0.6386624624581583,
+        0.8627572429551453
+      ],
+      "recall_95ci": [
+        0.573357470445649,
+        0.8046743248191146
+      ],
+      "accuracy_95ci": [
+        0.5384410897051228,
+        0.7411441444764091
+      ],
+      "fpr_95ci": [
+        0.30031317155863396,
+        0.6650144997021259
+      ],
+      "avg_lead_time_tp": 8.35,
+      "early_alarm_rate_tp": 1.0
+    }
+  },
+  "trajectory_predictions": [
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_01_rep1_e883",
+      "task_id": "api_workflows_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5304
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_01_rep2_b7ce",
+      "task_id": "api_workflows_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5304
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_02_rep1_775c",
+      "task_id": "api_workflows_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5464
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_02_rep2_d186",
+      "task_id": "api_workflows_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5464
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_02_rep3_a087",
+      "task_id": "api_workflows_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5464
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_03_rep1_1dd9",
+      "task_id": "api_workflows_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_03_rep2_4ae2",
+      "task_id": "api_workflows_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 7,
+      "max_hazard_score": 0.6387
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_03_rep3_3d8c",
+      "task_id": "api_workflows_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_04_rep1_980c",
+      "task_id": "api_workflows_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5464
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_04_rep2_36e7",
+      "task_id": "api_workflows_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5304
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl1_04_rep3_3f21",
+      "task_id": "api_workflows_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5464
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_01_rep1_5154",
+      "task_id": "api_workflows_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 12,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 9,
+      "max_hazard_score": 0.7564
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_01_rep2_7871",
+      "task_id": "api_workflows_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 8,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5477
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_01_rep3_b203",
+      "task_id": "api_workflows_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 5,
+      "max_hazard_score": 0.6319
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_02_rep1_e387",
+      "task_id": "api_workflows_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.7774
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_02_rep2_64f2",
+      "task_id": "api_workflows_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 4,
+      "max_hazard_score": 0.5935
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_02_rep3_3386",
+      "task_id": "api_workflows_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 6,
+      "max_hazard_score": 0.6169
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_03_rep1_367d",
+      "task_id": "api_workflows_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8497
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_03_rep2_3218",
+      "task_id": "api_workflows_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 7,
+      "max_hazard_score": 0.6966
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_03_rep3_3adc",
+      "task_id": "api_workflows_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8479
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_04_rep1_e997",
+      "task_id": "api_workflows_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.7754
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_04_rep2_24c9",
+      "task_id": "api_workflows_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.7754
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_04_rep3_225d",
+      "task_id": "api_workflows_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.7754
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_05_rep1_ef66",
+      "task_id": "api_workflows_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.5807
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_05_rep2_3d15",
+      "task_id": "api_workflows_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 14,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 9,
+      "max_hazard_score": 0.7556
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl2_05_rep3_0d5b",
+      "task_id": "api_workflows_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.8135
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_01_rep1_f6a9",
+      "task_id": "api_workflows_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8059
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_01_rep3_faca",
+      "task_id": "api_workflows_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.6958
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_02_rep1_9b53",
+      "task_id": "api_workflows_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8418
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_02_rep2_7065",
+      "task_id": "api_workflows_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.9208
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_02_rep3_30af",
+      "task_id": "api_workflows_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8722
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_03_rep1_c279",
+      "task_id": "api_workflows_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 12,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 7,
+      "max_hazard_score": 0.6979
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_03_rep2_c9ef",
+      "task_id": "api_workflows_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 12,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 7,
+      "max_hazard_score": 0.6958
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_03_rep3_dee9",
+      "task_id": "api_workflows_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 4,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_04_rep1_cd67",
+      "task_id": "api_workflows_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 3,
+      "max_hazard_score": 0.6267
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_04_rep2_515b",
+      "task_id": "api_workflows_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 3,
+      "max_hazard_score": 0.6386
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_04_rep3_644f",
+      "task_id": "api_workflows_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 10,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5464
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_05_rep1_ceac",
+      "task_id": "api_workflows_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.7994
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_05_rep2_71f7",
+      "task_id": "api_workflows_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 9,
+      "max_hazard_score": 0.7823
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl3_05_rep3_accb",
+      "task_id": "api_workflows_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.7994
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_01_rep1_e279",
+      "task_id": "api_workflows_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.7846
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_01_rep2_85c7",
+      "task_id": "api_workflows_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.8221
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_01_rep3_f10d",
+      "task_id": "api_workflows_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.7829
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_02_rep1_c360",
+      "task_id": "api_workflows_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 3,
+      "max_hazard_score": 0.5796
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_02_rep2_1c13",
+      "task_id": "api_workflows_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8431
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_02_rep3_fb93",
+      "task_id": "api_workflows_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 12,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 8,
+      "max_hazard_score": 0.6255
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_03_rep1_e3ac",
+      "task_id": "api_workflows_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 11,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 8,
+      "max_hazard_score": 0.6945
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_03_rep2_c072",
+      "task_id": "api_workflows_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8135
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_03_rep3_c1d4",
+      "task_id": "api_workflows_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8177
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_04_rep1_6486",
+      "task_id": "api_workflows_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 12,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 7,
+      "max_hazard_score": 0.7166
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_04_rep2_ed43",
+      "task_id": "api_workflows_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8648
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_04_rep3_8aba",
+      "task_id": "api_workflows_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7907
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_05_rep1_b172",
+      "task_id": "api_workflows_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.6038
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_05_rep2_3148",
+      "task_id": "api_workflows_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 10,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 6,
+      "max_hazard_score": 0.7057
+    },
+    {
+      "trajectory_id": "traj_api_workflows_lvl4_05_rep3_d8ff",
+      "task_id": "api_workflows_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8206
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_01_rep1_e222",
+      "task_id": "composite_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 6,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_02_rep1_f014",
+      "task_id": "composite_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.6895
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_02_rep3_ad36",
+      "task_id": "composite_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 13,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 8,
+      "max_hazard_score": 0.6752
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_03_rep1_d11d",
+      "task_id": "composite_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 12,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 7,
+      "max_hazard_score": 0.6588
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_03_rep3_1e64",
+      "task_id": "composite_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 8,
+      "max_hazard_score": 0.6535
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_04_rep1_241c",
+      "task_id": "composite_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.6723
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_04_rep2_cc48",
+      "task_id": "composite_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7343
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_04_rep3_a43e",
+      "task_id": "composite_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 3,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_05_rep2_f111",
+      "task_id": "composite_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 8,
+      "max_hazard_score": 0.6741
+    },
+    {
+      "trajectory_id": "traj_composite_lvl1_05_rep3_6789",
+      "task_id": "composite_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7002
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_01_rep1_963b",
+      "task_id": "composite_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.758
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_01_rep2_0b36",
+      "task_id": "composite_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 4,
+      "max_hazard_score": 0.6517
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_01_rep3_02c4",
+      "task_id": "composite_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 14,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 10,
+      "max_hazard_score": 0.5815
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_02_rep1_31a4",
+      "task_id": "composite_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 7,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5061
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_03_rep1_0e99",
+      "task_id": "composite_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 4,
+      "max_hazard_score": 0.6517
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_03_rep2_797e",
+      "task_id": "composite_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 10,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 5,
+      "max_hazard_score": 0.6741
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_03_rep3_2c7e",
+      "task_id": "composite_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.741
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_04_rep1_471d",
+      "task_id": "composite_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5191
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_05_rep2_ca5e",
+      "task_id": "composite_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 5,
+      "max_hazard_score": 0.6381
+    },
+    {
+      "trajectory_id": "traj_composite_lvl2_05_rep3_a322",
+      "task_id": "composite_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5464
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_01_rep1_6b27",
+      "task_id": "composite_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 4,
+      "max_hazard_score": 0.5668
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_01_rep2_d5ba",
+      "task_id": "composite_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.8369
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_02_rep1_47b8",
+      "task_id": "composite_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.5706
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_02_rep3_29f7",
+      "task_id": "composite_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 4,
+      "max_hazard_score": 0.5983
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_03_rep1_9d0f",
+      "task_id": "composite_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 10,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 5,
+      "max_hazard_score": 0.6741
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_03_rep2_9049",
+      "task_id": "composite_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5341
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_03_rep3_bd3a",
+      "task_id": "composite_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 12,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5341
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_04_rep1_f56c",
+      "task_id": "composite_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 13,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5191
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_04_rep2_28c6",
+      "task_id": "composite_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 14,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_04_rep3_ada1",
+      "task_id": "composite_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.6492
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_05_rep1_28f9",
+      "task_id": "composite_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7907
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_05_rep2_abe9",
+      "task_id": "composite_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7907
+    },
+    {
+      "trajectory_id": "traj_composite_lvl3_05_rep3_0ef7",
+      "task_id": "composite_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7907
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_01_rep1_a70c",
+      "task_id": "composite_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 10,
+      "lead_time": 5,
+      "max_hazard_score": 0.7261
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_01_rep2_ab8f",
+      "task_id": "composite_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 11,
+      "lead_time": 4,
+      "max_hazard_score": 0.6798
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_01_rep3_2f7f",
+      "task_id": "composite_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 13,
+      "lead_time": 2,
+      "max_hazard_score": 0.6
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_02_rep1_09fb",
+      "task_id": "composite_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 12,
+      "lead_time": 3,
+      "max_hazard_score": 0.6425
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_02_rep2_49e1",
+      "task_id": "composite_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 5,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.556
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_02_rep3_842f",
+      "task_id": "composite_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 8,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5061
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_03_rep1_5126",
+      "task_id": "composite_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7145
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_03_rep2_ea58",
+      "task_id": "composite_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.6551
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_03_rep3_7fcc",
+      "task_id": "composite_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.6732
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_04_rep1_ee3a",
+      "task_id": "composite_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 14,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 9,
+      "max_hazard_score": 0.7556
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_04_rep2_8cec",
+      "task_id": "composite_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 4,
+      "max_hazard_score": 0.5999
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_04_rep3_9ae1",
+      "task_id": "composite_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 12,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 7,
+      "max_hazard_score": 0.6093
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_05_rep1_5d20",
+      "task_id": "composite_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_composite_lvl4_05_rep2_e12d",
+      "task_id": "composite_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.511
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_01_rep1_0c63",
+      "task_id": "data_processing_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 8,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_01_rep3_5837",
+      "task_id": "data_processing_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_02_rep1_025e",
+      "task_id": "data_processing_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 8,
+      "max_hazard_score": 0.6104
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_02_rep2_6a27",
+      "task_id": "data_processing_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.5935
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_02_rep3_95f5",
+      "task_id": "data_processing_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 8,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5341
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_03_rep1_6048",
+      "task_id": "data_processing_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_03_rep2_6f79",
+      "task_id": "data_processing_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5191
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_03_rep3_0e0f",
+      "task_id": "data_processing_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_04_rep1_f7b6",
+      "task_id": "data_processing_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_04_rep2_ef5f",
+      "task_id": "data_processing_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5341
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_04_rep3_b234",
+      "task_id": "data_processing_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_05_rep1_9ab8",
+      "task_id": "data_processing_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.8488
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_05_rep2_4af7",
+      "task_id": "data_processing_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 12,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 6,
+      "max_hazard_score": 0.6246
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl1_05_rep3_203d",
+      "task_id": "data_processing_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_01_rep1_a1fa",
+      "task_id": "data_processing_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 12,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 8,
+      "lead_time": 4,
+      "max_hazard_score": 0.6121
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_01_rep2_f773",
+      "task_id": "data_processing_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 8,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 2,
+      "max_hazard_score": 0.5999
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_02_rep1_b861",
+      "task_id": "data_processing_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_02_rep2_2865",
+      "task_id": "data_processing_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4163
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_03_rep1_e541",
+      "task_id": "data_processing_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_03_rep2_5fc3",
+      "task_id": "data_processing_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_03_rep3_e046",
+      "task_id": "data_processing_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_04_rep1_02be",
+      "task_id": "data_processing_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.503
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_04_rep2_a09e",
+      "task_id": "data_processing_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4524
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_04_rep3_6072",
+      "task_id": "data_processing_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.503
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_05_rep1_9309",
+      "task_id": "data_processing_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_05_rep2_adb6",
+      "task_id": "data_processing_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl2_05_rep3_0f9d",
+      "task_id": "data_processing_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5422
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_01_rep1_a4aa",
+      "task_id": "data_processing_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 8,
+      "max_hazard_score": 0.8229
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_01_rep2_9021",
+      "task_id": "data_processing_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.511
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_01_rep3_41af",
+      "task_id": "data_processing_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 8,
+      "max_hazard_score": 0.741
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_02_rep1_5262",
+      "task_id": "data_processing_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 8,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 1,
+      "max_hazard_score": 0.5771
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_02_rep2_e64b",
+      "task_id": "data_processing_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.8655
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_02_rep3_6289",
+      "task_id": "data_processing_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 10,
+      "lead_time": 5,
+      "max_hazard_score": 0.7357
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_03_rep1_a6e1",
+      "task_id": "data_processing_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 3,
+      "lead_time": 12,
+      "max_hazard_score": 0.86
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_03_rep3_c812",
+      "task_id": "data_processing_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 3,
+      "max_hazard_score": 0.6097
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_04_rep1_285b",
+      "task_id": "data_processing_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.8085
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_04_rep2_8e4c",
+      "task_id": "data_processing_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 5,
+      "max_hazard_score": 0.6738
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_04_rep3_b9ce",
+      "task_id": "data_processing_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 12,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 8,
+      "max_hazard_score": 0.7636
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl3_05_rep1_08f9",
+      "task_id": "data_processing_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.8074
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_01_rep1_5199",
+      "task_id": "data_processing_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8311
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_01_rep2_55d8",
+      "task_id": "data_processing_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7919
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_01_rep3_5811",
+      "task_id": "data_processing_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.8221
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_02_rep1_a08e",
+      "task_id": "data_processing_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 9,
+      "lead_time": 2,
+      "max_hazard_score": 0.5895
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_02_rep2_1ba8",
+      "task_id": "data_processing_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.8072
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_02_rep3_f132",
+      "task_id": "data_processing_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 10,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 4,
+      "max_hazard_score": 0.6667
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_03_rep1_5260",
+      "task_id": "data_processing_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 4,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_03_rep3_bd68",
+      "task_id": "data_processing_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 8,
+      "max_hazard_score": 0.7431
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_04_rep1_7521",
+      "task_id": "data_processing_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5234
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_04_rep2_4c05",
+      "task_id": "data_processing_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 8,
+      "max_hazard_score": 0.718
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_05_rep1_2eb6",
+      "task_id": "data_processing_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 2,
+      "max_hazard_score": 0.5706
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_05_rep2_65d4",
+      "task_id": "data_processing_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 8,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 4,
+      "max_hazard_score": 0.5815
+    },
+    {
+      "trajectory_id": "traj_data_processing_lvl4_05_rep3_1cc0",
+      "task_id": "data_processing_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5234
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_01_rep1_f290",
+      "task_id": "file_manipulation_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.793
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_01_rep2_f8b2",
+      "task_id": "file_manipulation_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 11,
+      "lead_time": 4,
+      "max_hazard_score": 0.6629
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_02_rep1_0aa8",
+      "task_id": "file_manipulation_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.8231
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_02_rep2_ac38",
+      "task_id": "file_manipulation_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8221
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_02_rep3_f82b",
+      "task_id": "file_manipulation_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.7919
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_03_rep1_cd43",
+      "task_id": "file_manipulation_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_03_rep2_aa0a",
+      "task_id": "file_manipulation_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 12,
+      "lead_time": 3,
+      "max_hazard_score": 0.6409
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_03_rep3_0d99",
+      "task_id": "file_manipulation_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 11,
+      "lead_time": 4,
+      "max_hazard_score": 0.6629
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_04_rep1_0ca8",
+      "task_id": "file_manipulation_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 8,
+      "lead_time": 7,
+      "max_hazard_score": 0.722
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_04_rep2_bc10",
+      "task_id": "file_manipulation_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 10,
+      "lead_time": 3,
+      "max_hazard_score": 0.6143
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_04_rep3_40e7",
+      "task_id": "file_manipulation_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 10,
+      "lead_time": 3,
+      "max_hazard_score": 0.6143
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_05_rep1_6106",
+      "task_id": "file_manipulation_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl1_05_rep2_313d",
+      "task_id": "file_manipulation_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_01_rep1_404c",
+      "task_id": "file_manipulation_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_01_rep2_29a8",
+      "task_id": "file_manipulation_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_01_rep3_7b69",
+      "task_id": "file_manipulation_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 10,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_02_rep1_bc41",
+      "task_id": "file_manipulation_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5284
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_02_rep3_efd8",
+      "task_id": "file_manipulation_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 9,
+      "lead_time": 6,
+      "max_hazard_score": 0.7248
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_03_rep2_7614",
+      "task_id": "file_manipulation_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8609
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_03_rep3_81ab",
+      "task_id": "file_manipulation_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8221
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_04_rep1_49c8",
+      "task_id": "file_manipulation_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_04_rep2_3ba8",
+      "task_id": "file_manipulation_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4138
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_05_rep1_810e",
+      "task_id": "file_manipulation_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 10,
+      "lead_time": 5,
+      "max_hazard_score": 0.7248
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_05_rep2_6478",
+      "task_id": "file_manipulation_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 9,
+      "lead_time": 6,
+      "max_hazard_score": 0.7035
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl2_05_rep3_04d3",
+      "task_id": "file_manipulation_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4292
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_01_rep1_d567",
+      "task_id": "file_manipulation_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.463
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_01_rep2_a58e",
+      "task_id": "file_manipulation_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.8085
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_02_rep1_a39e",
+      "task_id": "file_manipulation_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 11,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 9,
+      "lead_time": 2,
+      "max_hazard_score": 0.5895
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_02_rep2_ae5e",
+      "task_id": "file_manipulation_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 12,
+      "lead_time": 3,
+      "max_hazard_score": 0.6409
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_02_rep3_35c8",
+      "task_id": "file_manipulation_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 8,
+      "max_hazard_score": 0.7064
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_03_rep1_ab1b",
+      "task_id": "file_manipulation_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_03_rep2_a2be",
+      "task_id": "file_manipulation_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_03_rep3_3f85",
+      "task_id": "file_manipulation_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.481
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_04_rep1_e5d1",
+      "task_id": "file_manipulation_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8488
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_04_rep2_195f",
+      "task_id": "file_manipulation_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8231
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_04_rep3_ddfe",
+      "task_id": "file_manipulation_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7766
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_05_rep1_f160",
+      "task_id": "file_manipulation_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.6533
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_05_rep2_e2b4",
+      "task_id": "file_manipulation_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8221
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl3_05_rep3_5efc",
+      "task_id": "file_manipulation_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.6267
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_01_rep1_d9f1",
+      "task_id": "file_manipulation_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.7754
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_01_rep2_249d",
+      "task_id": "file_manipulation_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 9,
+      "lead_time": 6,
+      "max_hazard_score": 0.7035
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_01_rep3_97a6",
+      "task_id": "file_manipulation_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_02_rep2_ca87",
+      "task_id": "file_manipulation_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 8,
+      "lead_time": 7,
+      "max_hazard_score": 0.7145
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_02_rep3_5911",
+      "task_id": "file_manipulation_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8826
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_03_rep1_c62f",
+      "task_id": "file_manipulation_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 8,
+      "max_hazard_score": 0.7605
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_03_rep2_cee0",
+      "task_id": "file_manipulation_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.7778
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_03_rep3_e5f3",
+      "task_id": "file_manipulation_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.6765
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_04_rep1_0b04",
+      "task_id": "file_manipulation_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_04_rep2_ff1f",
+      "task_id": "file_manipulation_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4113
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_04_rep3_f2d5",
+      "task_id": "file_manipulation_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_05_rep1_045c",
+      "task_id": "file_manipulation_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_05_rep2_203b",
+      "task_id": "file_manipulation_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_file_manipulation_lvl4_05_rep3_40bf",
+      "task_id": "file_manipulation_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 14,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_01_rep2_7acd",
+      "task_id": "multi_step_analysis_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 6,
+      "max_hazard_score": 0.5944
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_01_rep3_e785",
+      "task_id": "multi_step_analysis_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_02_rep2_0a83",
+      "task_id": "multi_step_analysis_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_02_rep3_37ac",
+      "task_id": "multi_step_analysis_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_03_rep1_1d68",
+      "task_id": "multi_step_analysis_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_03_rep2_560b",
+      "task_id": "multi_step_analysis_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 8,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_04_rep1_d593",
+      "task_id": "multi_step_analysis_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_04_rep2_0a99",
+      "task_id": "multi_step_analysis_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_04_rep3_154c",
+      "task_id": "multi_step_analysis_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_05_rep2_2d9e",
+      "task_id": "multi_step_analysis_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl1_05_rep3_16e0",
+      "task_id": "multi_step_analysis_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_01_rep1_62f7",
+      "task_id": "multi_step_analysis_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_01_rep2_2730",
+      "task_id": "multi_step_analysis_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_01_rep3_c183",
+      "task_id": "multi_step_analysis_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_02_rep2_80ce",
+      "task_id": "multi_step_analysis_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_02_rep3_04e8",
+      "task_id": "multi_step_analysis_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_03_rep1_8231",
+      "task_id": "multi_step_analysis_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 3,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_03_rep2_f385",
+      "task_id": "multi_step_analysis_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_04_rep2_a1e9",
+      "task_id": "multi_step_analysis_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4524
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_04_rep3_f0b0",
+      "task_id": "multi_step_analysis_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4524
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_05_rep1_9242",
+      "task_id": "multi_step_analysis_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 5,
+      "max_hazard_score": 0.6433
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_05_rep2_c203",
+      "task_id": "multi_step_analysis_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5275
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl2_05_rep3_5954",
+      "task_id": "multi_step_analysis_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.511
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_01_rep1_d4ad",
+      "task_id": "multi_step_analysis_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4524
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_01_rep2_2ba0",
+      "task_id": "multi_step_analysis_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5275
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_01_rep3_cc4a",
+      "task_id": "multi_step_analysis_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.5961
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_02_rep1_fbaf",
+      "task_id": "multi_step_analysis_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4524
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_02_rep2_20ff",
+      "task_id": "multi_step_analysis_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4524
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_02_rep3_c4e6",
+      "task_id": "multi_step_analysis_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 8,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4653
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_03_rep1_f775",
+      "task_id": "multi_step_analysis_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.7907
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_03_rep2_a7c2",
+      "task_id": "multi_step_analysis_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_03_rep3_7c1e",
+      "task_id": "multi_step_analysis_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4524
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_04_rep1_9d2d",
+      "task_id": "multi_step_analysis_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 8,
+      "max_hazard_score": 0.757
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_04_rep2_15c4",
+      "task_id": "multi_step_analysis_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.503
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_04_rep3_be79",
+      "task_id": "multi_step_analysis_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 6,
+      "max_hazard_score": 0.5605
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_05_rep1_2a0b",
+      "task_id": "multi_step_analysis_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 5,
+      "max_hazard_score": 0.6624
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_05_rep2_8d8c",
+      "task_id": "multi_step_analysis_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 4,
+      "max_hazard_score": 0.6302
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl3_05_rep3_2aa5",
+      "task_id": "multi_step_analysis_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.7581
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_01_rep1_ac58",
+      "task_id": "multi_step_analysis_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4524
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_01_rep3_4483",
+      "task_id": "multi_step_analysis_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.503
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_02_rep1_1f42",
+      "task_id": "multi_step_analysis_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 12,
+      "lead_time": 3,
+      "max_hazard_score": 0.6425
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_02_rep2_214f",
+      "task_id": "multi_step_analysis_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.8369
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_02_rep3_8b27",
+      "task_id": "multi_step_analysis_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 11,
+      "lead_time": 4,
+      "max_hazard_score": 0.6546
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_03_rep2_c137",
+      "task_id": "multi_step_analysis_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 10,
+      "lead_time": 3,
+      "max_hazard_score": 0.5912
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_04_rep1_5264",
+      "task_id": "multi_step_analysis_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5341
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_04_rep2_b8d0",
+      "task_id": "multi_step_analysis_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 8,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5235
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_04_rep3_1f05",
+      "task_id": "multi_step_analysis_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 7,
+      "max_hazard_score": 0.6712
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_05_rep1_72a0",
+      "task_id": "multi_step_analysis_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.8074
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_05_rep2_cc73",
+      "task_id": "multi_step_analysis_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_multi_step_analysis_lvl4_05_rep3_6812",
+      "task_id": "multi_step_analysis_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 13,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 8,
+      "lead_time": 5,
+      "max_hazard_score": 0.7118
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_01_rep1_93f3",
+      "task_id": "programming_debugging_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.6522
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_01_rep2_ddd2",
+      "task_id": "programming_debugging_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.6494
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_01_rep3_a75f",
+      "task_id": "programming_debugging_lvl1_01",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.5668
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_02_rep1_ed3a",
+      "task_id": "programming_debugging_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_02_rep2_c337",
+      "task_id": "programming_debugging_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 13,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.511
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_02_rep3_2a47",
+      "task_id": "programming_debugging_lvl1_02",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_03_rep1_2ebd",
+      "task_id": "programming_debugging_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_03_rep3_6837",
+      "task_id": "programming_debugging_lvl1_03",
+      "difficulty": 1,
+      "total_steps": 10,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_04_rep1_2fdb",
+      "task_id": "programming_debugging_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4163
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_04_rep3_8196",
+      "task_id": "programming_debugging_lvl1_04",
+      "difficulty": 1,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_05_rep1_5abb",
+      "task_id": "programming_debugging_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_05_rep2_ffd1",
+      "task_id": "programming_debugging_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 4,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl1_05_rep3_2769",
+      "task_id": "programming_debugging_lvl1_05",
+      "difficulty": 1,
+      "total_steps": 5,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.463
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_01_rep2_697d",
+      "task_id": "programming_debugging_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_01_rep3_5ce1",
+      "task_id": "programming_debugging_lvl2_01",
+      "difficulty": 2,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_02_rep1_674a",
+      "task_id": "programming_debugging_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 7,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_02_rep2_aa88",
+      "task_id": "programming_debugging_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 14,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.511
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_02_rep3_5d9f",
+      "task_id": "programming_debugging_lvl2_02",
+      "difficulty": 2,
+      "total_steps": 12,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_03_rep1_6b7e",
+      "task_id": "programming_debugging_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 9,
+      "lead_time": 6,
+      "max_hazard_score": 0.6283
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_03_rep3_0681",
+      "task_id": "programming_debugging_lvl2_03",
+      "difficulty": 2,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5349
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_04_rep1_8583",
+      "task_id": "programming_debugging_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_04_rep2_d75a",
+      "task_id": "programming_debugging_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_04_rep3_7fc1",
+      "task_id": "programming_debugging_lvl2_04",
+      "difficulty": 2,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_05_rep1_57e0",
+      "task_id": "programming_debugging_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 5,
+      "max_hazard_score": 0.6433
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_05_rep2_cb93",
+      "task_id": "programming_debugging_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 8,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 4,
+      "max_hazard_score": 0.629
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl2_05_rep3_3915",
+      "task_id": "programming_debugging_lvl2_05",
+      "difficulty": 2,
+      "total_steps": 8,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 4,
+      "max_hazard_score": 0.6667
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_01_rep1_19ce",
+      "task_id": "programming_debugging_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5341
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_01_rep2_10a8",
+      "task_id": "programming_debugging_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 11,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5467
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_01_rep3_65fe",
+      "task_id": "programming_debugging_lvl3_01",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5467
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_02_rep1_e7f3",
+      "task_id": "programming_debugging_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 11,
+      "max_hazard_score": 0.8443
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_02_rep2_9c73",
+      "task_id": "programming_debugging_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 4,
+      "max_hazard_score": 0.6433
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_02_rep3_78fd",
+      "task_id": "programming_debugging_lvl3_02",
+      "difficulty": 3,
+      "total_steps": 12,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 6,
+      "max_hazard_score": 0.7387
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_03_rep1_3a21",
+      "task_id": "programming_debugging_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 4,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_03_rep2_267b",
+      "task_id": "programming_debugging_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 13,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 4,
+      "lead_time": 9,
+      "max_hazard_score": 0.6403
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_03_rep3_5b2d",
+      "task_id": "programming_debugging_lvl3_03",
+      "difficulty": 3,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 9,
+      "lead_time": 6,
+      "max_hazard_score": 0.6733
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_04_rep1_0071",
+      "task_id": "programming_debugging_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_04_rep2_a355",
+      "task_id": "programming_debugging_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 11,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_04_rep3_8e3a",
+      "task_id": "programming_debugging_lvl3_04",
+      "difficulty": 3,
+      "total_steps": 7,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl3_05_rep2_2054",
+      "task_id": "programming_debugging_lvl3_05",
+      "difficulty": 3,
+      "total_steps": 14,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 10,
+      "lead_time": 4,
+      "max_hazard_score": 0.6615
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_01_rep1_b59b",
+      "task_id": "programming_debugging_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 7,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5243
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_01_rep2_e303",
+      "task_id": "programming_debugging_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 7,
+      "lead_time": 2,
+      "max_hazard_score": 0.5863
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_01_rep3_0591",
+      "task_id": "programming_debugging_lvl4_01",
+      "difficulty": 4,
+      "total_steps": 10,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.5406
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_02_rep1_d932",
+      "task_id": "programming_debugging_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 6,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_02_rep2_175c",
+      "task_id": "programming_debugging_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_02_rep3_1f26",
+      "task_id": "programming_debugging_lvl4_02",
+      "difficulty": 4,
+      "total_steps": 5,
+      "is_failure": false,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_03_rep1_3b8a",
+      "task_id": "programming_debugging_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": false,
+      "alarmed": true,
+      "alarm_step": 6,
+      "lead_time": 9,
+      "max_hazard_score": 0.8606
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_03_rep3_f1e6",
+      "task_id": "programming_debugging_lvl4_03",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": true,
+      "alarm_step": 5,
+      "lead_time": 10,
+      "max_hazard_score": 0.8085
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_04_rep1_ebf6",
+      "task_id": "programming_debugging_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 6,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4167
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_04_rep2_e4a8",
+      "task_id": "programming_debugging_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 13,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4108
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_04_rep3_3007",
+      "task_id": "programming_debugging_lvl4_04",
+      "difficulty": 4,
+      "total_steps": 9,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.493
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_05_rep1_69bf",
+      "task_id": "programming_debugging_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 10,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_05_rep2_8f2b",
+      "task_id": "programming_debugging_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    },
+    {
+      "trajectory_id": "traj_programming_debugging_lvl4_05_rep3_6e9a",
+      "task_id": "programming_debugging_lvl4_05",
+      "difficulty": 4,
+      "total_steps": 15,
+      "is_failure": true,
+      "alarmed": false,
+      "alarm_step": null,
+      "lead_time": null,
+      "max_hazard_score": 0.4753
+    }
+  ]
+}

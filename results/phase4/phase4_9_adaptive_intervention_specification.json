@@ -1,0 +1,81 @@
+{
+  "metadata": {
+    "phase": "4.9",
+    "name": "Adaptive Intervention & Horizon-Reshaping Design Specification",
+    "evaluation_population": 310,
+    "baseline_success_count": 143,
+    "baseline_success_rate": 0.4612903225806452,
+    "baseline_prevalence": 0.5387096774193548
+  },
+  "policy_comparison_telemetry": {
+    "policy_a_fixed_step": {
+      "name": "Policy A: Fixed-Step Intervention (t = 5)",
+      "decision_rule": "Intervene at step t = 5 unconditionally on all active runs",
+      "trigger_count": 287,
+      "trigger_rate": 0.9258064516129032,
+      "recall_on_failures": 0.9640718562874252,
+      "false_alarm_rate_on_successes": 0.8811188811188811,
+      "injected_token_overhead_total": 21525,
+      "intervention_efficiency_score": 0.5609756097560976
+    },
+    "policy_b1_reactive_first_error": {
+      "name": "Policy B1: Immediate Reactive Intervention (f_err >= 1)",
+      "decision_rule": "Intervene immediately upon first tool error",
+      "trigger_count": 262,
+      "trigger_rate": 0.8451612903225807,
+      "recall_on_failures": 0.9281437125748503,
+      "false_alarm_rate_on_successes": 0.7482517482517482,
+      "injected_token_overhead_total": 19650,
+      "intervention_efficiency_score": 0.5916030534351145
+    },
+    "policy_b2_reactive_cumulative_error": {
+      "name": "Policy B2: Filtered Reactive Intervention (f_err >= 3)",
+      "decision_rule": "Intervene when cumulative tool errors >= 3",
+      "trigger_count": 196,
+      "trigger_rate": 0.632258064516129,
+      "recall_on_failures": 0.7664670658682635,
+      "false_alarm_rate_on_successes": 0.4755244755244755,
+      "injected_token_overhead_total": 14700,
+      "intervention_efficiency_score": 0.6530612244897959
+    },
+    "policy_c_prediction_guided": {
+      "name": "Policy C: Prediction-Guided Intervention (p_hat >= 0.56)",
+      "decision_rule": "Intervene when Phase 4.7 composite online failure risk p_hat >= 0.56",
+      "trigger_count": 167,
+      "trigger_rate": 0.5387096774193548,
+      "recall_on_failures": 0.6586826347305389,
+      "false_alarm_rate_on_successes": 0.3986013986013986,
+      "injected_token_overhead_total": 12525,
+      "intervention_efficiency_score": 0.6586826347305389
+    },
+    "policy_d_closed_loop_horizon_reshaping": {
+      "name": "Policy D: Closed-Loop Horizon Reshaping",
+      "decision_rules": {
+        "contraction_rule": "Contract horizon to t + 2 upon extreme loop hazard (streak >= 4 or p_hat >= 0.80)",
+        "expansion_rule": "Expand horizon by +3 steps (up to T=18) for healthy Level 4 exploration (diverse tools, p_hat < 0.35)",
+        "interception_rule": "Intercept premature finish() at t <= 4 on multi-step tasks to verify deliverables"
+      },
+      "opportunities_identified": {
+        "severe_loop_contractions": 78,
+        "steps_saved_by_contraction": 702,
+        "estimated_tokens_saved_by_contraction": 877500,
+        "healthy_exploration_expansion_candidates": 12,
+        "premature_finish_interceptions": 6
+      }
+    }
+  },
+  "factorial_evaluation_design": {
+    "dimension_1_predictor_quality": [
+      "Uninformative Prior Baseline (p_hat = 0.46)",
+      "Reactive Error Threshold (f_err >= 3)",
+      "Composite Calibrated Monitor (p_hat >= 0.56)"
+    ],
+    "dimension_2_control_policy": [
+      "Passive Monitor (Log Only, No Action)",
+      "Prompt Injection (Contextual Diagnostic Feedback)",
+      "Closed-Loop Horizon Reshaping (Contraction + Expansion + Finish Interception)"
+    ],
+    "cost_adjusted_utility_formula": "U = Delta_Success - lambda_token * Delta_Tokens - lambda_lat * Delta_Latency",
+    "primary_hypothesis": "Prediction-guided horizon reshaping (Policy D) achieves superior cost-adjusted utility by minimizing false-alarm interventions while selectively reclaiming wasted looping steps."
+  }
+}

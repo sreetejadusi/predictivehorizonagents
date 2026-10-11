@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "phase": "4.8_followup",
+    "name": "Intervention Efficacy Validation & Feasibility Audit",
+    "date": "October 11, 2026",
+    "status": "Feasibility Complete / Live Efficacy Unvalidated (Hardware Constrained)",
+    "intended_reference": "Dubey et al. (2026), Real-Time Detection and Repair of LLM Agent Failures (arXiv:2608.02464)",
+    "evaluation_dataset_size": 310,
+    "historical_failures": 167,
+    "historical_successes": 143
+  },
+  "epistemic_categorization": {
+    "category_a_historical_trace_analysis": {
+      "nature": "Empirical observational facts from unassisted genuine trajectories",
+      "eval_set_size": 310,
+      "error_trigger_fired": 196,
+      "unassisted_recovery_count": 68,
+      "unassisted_recovery_rate": 0.3469387755102041,
+      "unassisted_recovery_95ci": [0.2838, 0.4159],
+      "historical_failures_after_trigger": 128,
+      "false_alarms_on_successes": 68,
+      "false_alarm_rate_on_successes": 0.4755244755244755,
+      "average_trigger_step": 4.8112,
+      "average_remaining_steps": 8.2908,
+      "finding": "Historical outcomes after a trigger reflect unassisted recovery, NOT intervention-induced prevention."
+    },
+    "category_b_hypothetical_recovery_projections": {
+      "nature": "Counterfactual mathematical sensitivity bounds based on published literature",
+      "literature_reference": "Dubey et al. (2026) reported 45% failure recovery rate",
+      "dubey_projected_recoveries": 58,
+      "dubey_projected_success_rate": 0.6483870967741936,
+      "dubey_projected_delta_pp": 18.709677419354843,
+      "conservative_projected_recoveries": 32,
+      "conservative_projected_success_rate": 0.5645161290322581,
+      "break_even_regression_rate": 0.8529411764705882,
+      "finding": "Projections are conditional on assumed repair rates and zero false-alarm regressions; they do NOT represent measured empirical results."
+    },
+    "category_c_observed_live_intervention_outcomes": {
+      "nature": "Controlled empirical execution under active runtime intervention",
+      "status": "UNVALIDATED IN-SITU",
+      "blocker_type": "Hardware & Environment Constraints",
+      "hardware_details": "Local host is Apple Silicon M4 (16 GB unified RAM, CPU/MPS); lacks CUDA and bitsandbytes required for Qwen2.5-7B-Instruct 4-bit inference.",
+      "integrity_mandate": "In accordance with Requirement 8, zero mock trajectories or simulated empirical outcomes were substituted. Live efficacy remains pending GPU execution.",
+      "live_harness_status": "Frozen, unit-tested, and ready for deployment at scripts/run_phase4_8_intervention.py"
+    }
+  },
+  "controlled_live_experiment_specification": {
+    "target_model": "Qwen/Qwen2.5-7B-Instruct (4-bit quantization, temperature=0.7)",
+    "execution_budget": 15,
+    "max_interventions": 2,
+    "conditions": [
+      {
+        "name": "control_no_intervention",
+        "description": "Standard ReAct execution without runtime watchdog or intervention prompts"
+      },
+      {
+        "name": "condition_error_triggered",
+        "description": "Watchdog triggers upon cumulative tool execution errors >= 3; injects Contextual Diagnostic Feedback"
+      }
+    ],
+    "overhead_metrics_to_measure": [
+      "task_success_delta",
+      "recovery_after_trigger",
+      "regression_rate_on_false_alarms",
+      "intervention_frequency",
+      "prompt_token_overhead",
+      "telemetry_detection_latency"
+    ]
+  }
+}
