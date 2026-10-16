@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+import json
+
+with open("results/phase5/phase5_6_baseline_results.json", "r") as f:
+    data = json.load(f)
+
+tb = data["target_benchmarks"]["y_terminal"]
+for part_name, part_label in [
+    ("eval_full_t_1_to_15", "Full Eval (t in 1..15)"),
+    ("eval_early_to_mid_t_le_10", "Early-to-Mid (t <= 10)"),
+    ("eval_late_t_gt_10", "Late Steps (t > 10)"),
+    ("generalization_phase3_120", "Phase 3 Benchmark (N=120)")
+]:
+    part_data = tb[part_name]
+    print(f"\n--- Partition: {part_label} (N_trajs={part_data['n_trajectories']}, N_pref={part_data['n_prefixes']}, Prev={part_data['prevalence']:.4f}) ---")
+    print(f"{'Baseline':25s} | {'AUROC':7s} | {'95% CI':18s} | {'PR-AUC':7s} | {'95% CI':18s} | {'Brier':7s} | {'ECE':7s}")
+    print("-" * 98)
+    for bid, binfo in part_data["baselines"].items():
+        auc = binfo["auroc"]
+        auc_ci = str(binfo["auroc_ci_95"])
+        pr = binfo["pr_auc"]
+        pr_ci = str(binfo["pr_auc_ci_95"])
+        brier = binfo["brier_score"]
+        ece = binfo["ece"]
+        print(f"{bid:25s} | {auc:7.4f} | {auc_ci:18s} | {pr:7.4f} | {pr_ci:18s} | {brier:7.4f} | {ece:7.4f}")
+    pair = part_data["paired_behavioral_incremental_test"]
+    print(f"Paired ΔAUROC (B8 - B3): {pair['delta_auroc']:+.4f} {pair['delta_auroc_ci_95']} (p<0.05: {pair['statistically_significant_at_p05']}) | ΔPR-AUC: {pair['delta_pr_auc']:+.4f} {pair['delta_pr_auc_ci_95']}")
