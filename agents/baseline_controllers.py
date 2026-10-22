@@ -40,8 +40,12 @@ class FixedStepInterventionHandler(InterventionHandler):
         self,
         injection_step: int = 3,
         action_id: str = ACT_1,
-        prompt: str = ACT_1_PROMPT
+        prompt: str = ACT_1_PROMPT,
+        target_step: Optional[int] = None,
+        **kwargs
     ):
+        if target_step is not None:
+            injection_step = target_step
         self.injection_step = injection_step
         self.action_id = action_id
         self.prompt = prompt
@@ -112,7 +116,8 @@ class ReactiveRuleInterventionHandler(InterventionHandler):
         self,
         repetition_threshold: int = 3,
         max_interventions: int = 2,
-        cooldown_steps: int = 2
+        cooldown_steps: int = 2,
+        **kwargs
     ):
         self.repetition_threshold = repetition_threshold
         self.max_interventions = max_interventions

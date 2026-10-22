@@ -178,7 +178,7 @@ def create_condition_handler(condition: str) -> Optional[InterventionHandler]:
     elif condition == "supervised_improved":
         return ImprovedSupervisoryController()
     elif condition == "fixed_step":
-        return FixedStepInterventionHandler(target_step=3)
+        return FixedStepInterventionHandler(injection_step=3)
     elif condition == "reactive_rule":
         return ReactiveRuleInterventionHandler(repetition_threshold=3)
     else:
