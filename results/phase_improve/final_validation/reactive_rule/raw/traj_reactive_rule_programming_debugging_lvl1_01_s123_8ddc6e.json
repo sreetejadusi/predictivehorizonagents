@@ -67,18 +67,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 1,
-    "total_tool_calls": 1,
+    "total_steps": 2,
+    "total_tool_calls": 2,
     "total_tokens": {
-      "input": 209,
-      "output": 23,
-      "total": 232
+      "input": 470,
+      "output": 76,
+      "total": 546
     },
     "total_latency": {
-      "model": 2.02337646484375,
-      "tool": 0.002740621566772461,
-      "controller": 2.207100078521762e-05,
-      "total": 2.0261316299438477
+      "model": 6.349411249160767,
+      "tool": 0.0044443607330322266,
+      "controller": 5.0427999667590484e-05,
+      "total": 6.353886365890503
     },
     "termination_reason": null,
     "success": false,
@@ -86,9 +86,24 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 2,
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 2,
+          "error_text": "Command execution failed:\nSTDOUT:\n\nSTDERR:\n/bin/sh: 1: Syntax error: Unterminated quoted string\n"
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_2": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [],
@@ -136,6 +151,44 @@
         "prompt_injected": false,
         "injected_tokens": 0,
         "metadata": {}
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-22T20:00:18.385272",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python -c 'import sys; print(f'Hello, {sys.argv[1]}' if len(sys.argv) > 1 else f'Hello, Guest')"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python -c 'import sys; print(f'Hello, {sys.argv[1]}' if len(sys.argv) > 1 else f'Hello, Guest')"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\n\nSTDERR:\n/bin/sh: 1: Syntax error: Unterminated quoted string\n",
+      "tokens": {
+        "input": 261,
+        "output": 53,
+        "total": 314
+      },
+      "latency": {
+        "model": 4.326034784317017,
+        "tool": 0.0017037391662597656,
+        "controller": 2.8356998882372864e-05,
+        "total": 4.327754735946655
+      },
+      "intervention": {
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 2,
+          "error_text": "Command execution failed:\nSTDOUT:\n\nSTDERR:\n/bin/sh: 1: Syntax error: Unterminated quoted string\n"
+        }
       }
     }
   ]
