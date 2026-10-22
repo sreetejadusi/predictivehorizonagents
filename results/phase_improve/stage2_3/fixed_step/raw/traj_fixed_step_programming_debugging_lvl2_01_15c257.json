@@ -67,18 +67,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 2,
-    "total_tool_calls": 2,
+    "total_steps": 3,
+    "total_tool_calls": 3,
     "total_tokens": {
-      "input": 521,
-      "output": 228,
-      "total": 749
+      "input": 978,
+      "output": 342,
+      "total": 1320
     },
     "total_latency": {
-      "model": 16.76437497138977,
-      "tool": 1.3589859008789062e-05,
-      "controller": 3.247800032113446e-05,
-      "total": 16.764414310455322
+      "model": 25.265600204467773,
+      "tool": 2.0265579223632812e-05,
+      "controller": 5.3888000365986954e-05,
+      "total": 25.26566171646118
     },
     "termination_reason": null,
     "success": false,
@@ -86,9 +86,25 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 3,
+        "action_id": "ACT_1",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 45,
+        "metadata": {
+          "strategy": "fixed_step_injection",
+          "step": 3,
+          "target_step": 3,
+          "action_id": "ACT_1"
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_1": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [],
@@ -174,6 +190,47 @@
         "prompt_injected": false,
         "injected_tokens": 0,
         "metadata": {}
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-22T11:02:39.906774",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON string '{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"def fix_script():\\n    try:\\n        s = '...': Expecting ',' delimiter: line 1 column 415 (char 414)",
+          "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"def fix_script():\\n    try:\\n        s = 'example string'\\n        freq_dict = {}\\n        for char in s:\\n            if char in freq_dict:\\n                freq_dict[char] += 1\\n            else:\\n                freq_dict[char] = 1\\n        print(freq_dict)\\n    except Exception as e:\\n        print(f'Error: {e}')\\nfix_script()\", \"toolbench_id\": \"3\"}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON string '{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"def fix_script():\\n    try:\\n        s = '...': Expecting ',' delimiter: line 1 column 415 (char 414)",
+        "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"def fix_script():\\n    try:\\n        s = 'example string'\\n        freq_dict = {}\\n        for char in s:\\n            if char in freq_dict:\\n                freq_dict[char] += 1\\n            else:\\n                freq_dict[char] = 1\\n        print(freq_dict)\\n    except Exception as e:\\n        print(f'Error: {e}')\\nfix_script()\", \"toolbench_id\": \"3\"}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 457,
+        "output": 114,
+        "total": 571
+      },
+      "latency": {
+        "model": 8.501225233078003,
+        "tool": 6.67572021484375e-06,
+        "controller": 2.1410000044852495e-05,
+        "total": 8.50124740600586
+      },
+      "intervention": {
+        "action_id": "ACT_1",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 45,
+        "metadata": {
+          "strategy": "fixed_step_injection",
+          "step": 3,
+          "target_step": 3,
+          "action_id": "ACT_1"
+        }
       }
     }
   ]
