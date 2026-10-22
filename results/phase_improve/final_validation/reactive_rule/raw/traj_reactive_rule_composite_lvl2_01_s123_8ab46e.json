@@ -76,18 +76,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 2,
-    "total_tool_calls": 2,
+    "total_steps": 3,
+    "total_tool_calls": 3,
     "total_tokens": {
-      "input": 464,
-      "output": 74,
-      "total": 538
+      "input": 784,
+      "output": 97,
+      "total": 881
     },
     "total_latency": {
-      "model": 6.010428190231323,
-      "tool": 0.0005192756652832031,
-      "controller": 4.24940008088015e-05,
-      "total": 6.0109782218933105
+      "model": 8.113887548446655,
+      "tool": 0.07946348190307617,
+      "controller": 8.120400161715224e-05,
+      "total": 8.193400621414185
     },
     "termination_reason": null,
     "success": false,
@@ -95,9 +95,24 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 3,
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 3,
+          "error_text": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_wor"
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_2": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [],
@@ -181,6 +196,44 @@
         "prompt_injected": false,
         "injected_tokens": 0,
         "metadata": {}
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-22T20:02:48.276686",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python app.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python app.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_lf9i2l5s/app.py\", line 2, in <module>\n    os.replace('DB_HOST_PLACEHOLDER', 'db.internal.net')\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'DB_HOST_PLACEHOLDER' -> 'db.internal.net'\n",
+      "tokens": {
+        "input": 320,
+        "output": 23,
+        "total": 343
+      },
+      "latency": {
+        "model": 2.103459358215332,
+        "tool": 0.07894420623779297,
+        "controller": 3.871000080835074e-05,
+        "total": 2.182422399520874
+      },
+      "intervention": {
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 3,
+          "error_text": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_wor"
+        }
       }
     }
   ]
