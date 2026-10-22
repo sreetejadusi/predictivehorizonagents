@@ -1,0 +1,378 @@
+{
+  "metadata": {
+    "experiment_id": "exp_stage1_unassisted",
+    "trajectory_id": "traj_unassisted_file_manipulation_lvl1_02_e2c548",
+    "task": {
+      "task_id": "file_manipulation_lvl1_02",
+      "category": "file_manipulation",
+      "difficulty": 1,
+      "task_instruction": "The 'images/' directory contains various files. Delete all files that do NOT have a '.jpg' or '.png' extension. Leave the matching images intact.",
+      "initial_workspace_state": {
+        "files": {
+          "images/logo.png": "A",
+          "images/photo.jpg": "B",
+          "images/notes.txt": "C",
+          "images/script.sh": "D"
+        }
+      },
+      "required_tools": [
+        "list_directory",
+        "execute_command",
+        "finish"
+      ],
+      "expected_final_state": {
+        "files_deleted": true
+      },
+      "success_criteria": "Only .png and .jpg remain in images/.",
+      "failure_criteria": "Deleted wrong files, left extra files.",
+      "dependency_structure": {
+        "nodes": [
+          "List files",
+          "Filter non-images",
+          "Delete files"
+        ],
+        "edges": [
+          [
+            "List files",
+            "Filter non-images"
+          ],
+          [
+            "Filter non-images",
+            "Delete files"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Target files identified"
+        ],
+        "terminal_state": "Files deleted"
+      },
+      "minimum_legitimate_action_depth": 2,
+      "expected_horizon_range": [
+        2,
+        5
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_exists",
+            "path": "images/logo.png"
+          },
+          {
+            "type": "file_exists",
+            "path": "images/photo.jpg"
+          },
+          {
+            "type": "file_missing",
+            "path": "images/notes.txt"
+          },
+          {
+            "type": "file_missing",
+            "path": "images/script.sh"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 7,
+    "total_tool_calls": 7,
+    "total_tokens": {
+      "input": 4394,
+      "output": 159,
+      "total": 4553
+    },
+    "total_latency": {
+      "model": 15.719155311584473,
+      "tool": 0.005831241607666016,
+      "controller": 6.67690001137089e-05,
+      "total": 15.725047826766968
+    },
+    "termination_reason": "finished",
+    "success": true,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": {
+      "success": true,
+      "partial_completion": false,
+      "failure_information": []
+    },
+    "final_environment_state": "/tmp/snapshot_final_state_fzbrfnr9",
+    "interventions": [],
+    "total_interventions": 0,
+    "intervention_types": {},
+    "reassessments": [],
+    "total_reassessments": 0,
+    "risk_evaluations": [],
+    "total_risk_evaluations": 0,
+    "recovery_evaluations": [],
+    "total_recovery_evaluations": 0,
+    "suppressed_interventions": [],
+    "total_suppressed_interventions": 0,
+    "supervisory_control": false,
+    "controller_type": null,
+    "seed": 42
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-22T10:21:42.222994",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "images/"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "images/"
+      },
+      "tool_output": [
+        "photo.jpg",
+        "notes.txt",
+        "script.sh",
+        "logo.png"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 483,
+        "output": 21,
+        "total": 504
+      },
+      "latency": {
+        "model": 1.945251703262329,
+        "tool": 9.441375732421875e-05,
+        "controller": 1.0513999995964696e-05,
+        "total": 1.94535493850708
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-22T10:21:45.019510",
+      "agent_action": {
+        "name": "filter_non_images",
+        "kwargs": {
+          "directory": "images/",
+          "extensions": [
+            ".jpg",
+            ".png"
+          ]
+        }
+      },
+      "tool_name": "filter_non_images",
+      "tool_input": {
+        "directory": "images/",
+        "extensions": [
+          ".jpg",
+          ".png"
+        ]
+      },
+      "tool_output": null,
+      "error": "Unknown tool: filter_non_images",
+      "tokens": {
+        "input": 532,
+        "output": 32,
+        "total": 564
+      },
+      "latency": {
+        "model": 2.793393850326538,
+        "tool": 6.67572021484375e-06,
+        "controller": 9.548000093673181e-06,
+        "total": 2.793410301208496
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-22T10:21:47.079630",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "images/"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "images/"
+      },
+      "tool_output": [
+        "photo.jpg",
+        "notes.txt",
+        "script.sh",
+        "logo.png"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 583,
+        "output": 21,
+        "total": 604
+      },
+      "latency": {
+        "model": 2.056694984436035,
+        "tool": 8.797645568847656e-05,
+        "controller": 9.042999977282307e-06,
+        "total": 2.056791067123413
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-22T10:21:49.161082",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "images/"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "images/"
+      },
+      "tool_output": [
+        "photo.jpg",
+        "notes.txt",
+        "script.sh",
+        "logo.png"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 632,
+        "output": 21,
+        "total": 653
+      },
+      "latency": {
+        "model": 2.0778725147247314,
+        "tool": 8.153915405273438e-05,
+        "controller": 8.31299985293299e-06,
+        "total": 2.0779619216918945
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-22T10:21:51.879262",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "rm images/notes.txt images/script.sh"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "rm images/notes.txt images/script.sh"
+      },
+      "tool_output": "",
+      "error": null,
+      "tokens": {
+        "input": 681,
+        "output": 28,
+        "total": 709
+      },
+      "latency": {
+        "model": 2.709355354309082,
+        "tool": 0.00545501708984375,
+        "controller": 1.2071000128344167e-05,
+        "total": 2.714820146560669
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-22T10:21:54.167997",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "images/"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "images/"
+      },
+      "tool_output": [
+        "photo.jpg",
+        "logo.png"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 721,
+        "output": 21,
+        "total": 742
+      },
+      "latency": {
+        "model": 2.285355806350708,
+        "tool": 9.799003601074219e-05,
+        "controller": 9.635999958845787e-06,
+        "total": 2.2854628562927246
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    },
+    {
+      "step_number": 7,
+      "timestamp": "2026-10-22T10:21:56.023169",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 762,
+        "output": 15,
+        "total": 777
+      },
+      "latency": {
+        "model": 1.8512310981750488,
+        "tool": 7.62939453125e-06,
+        "controller": 7.644000106665771e-06,
+        "total": 1.8512465953826904
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    }
+  ]
+}
