@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "experiment_id": "exp_stage2_3_unassisted",
+    "trajectory_id": "traj_unassisted_file_manipulation_lvl1_02_3b9ece",
+    "task": {
+      "task_id": "file_manipulation_lvl1_02",
+      "category": "file_manipulation",
+      "difficulty": 1,
+      "task_instruction": "The 'images/' directory contains various files. Delete all files that do NOT have a '.jpg' or '.png' extension. Leave the matching images intact.",
+      "initial_workspace_state": {
+        "files": {
+          "images/logo.png": "A",
+          "images/photo.jpg": "B",
+          "images/notes.txt": "C",
+          "images/script.sh": "D"
+        }
+      },
+      "required_tools": [
+        "list_directory",
+        "execute_command",
+        "finish"
+      ],
+      "expected_final_state": {
+        "files_deleted": true
+      },
+      "success_criteria": "Only .png and .jpg remain in images/.",
+      "failure_criteria": "Deleted wrong files, left extra files.",
+      "dependency_structure": {
+        "nodes": [
+          "List files",
+          "Filter non-images",
+          "Delete files"
+        ],
+        "edges": [
+          [
+            "List files",
+            "Filter non-images"
+          ],
+          [
+            "Filter non-images",
+            "Delete files"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Target files identified"
+        ],
+        "terminal_state": "Files deleted"
+      },
+      "minimum_legitimate_action_depth": 2,
+      "expected_horizon_range": [
+        2,
+        5
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_exists",
+            "path": "images/logo.png"
+          },
+          {
+            "type": "file_exists",
+            "path": "images/photo.jpg"
+          },
+          {
+            "type": "file_missing",
+            "path": "images/notes.txt"
+          },
+          {
+            "type": "file_missing",
+            "path": "images/script.sh"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 1,
+    "total_tool_calls": 1,
+    "total_tokens": {
+      "input": 188,
+      "output": 21,
+      "total": 209
+    },
+    "total_latency": {
+      "model": 1.7225301265716553,
+      "tool": 9.393692016601562e-05,
+      "controller": 8.854000043356791e-06,
+      "total": 1.7226319313049316
+    },
+    "termination_reason": null,
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": null,
+    "final_environment_state": null,
+    "interventions": [],
+    "total_interventions": 0,
+    "intervention_types": {},
+    "reassessments": [],
+    "total_reassessments": 0,
+    "risk_evaluations": [],
+    "total_risk_evaluations": 0,
+    "recovery_evaluations": [],
+    "total_recovery_evaluations": 0,
+    "suppressed_interventions": [],
+    "total_suppressed_interventions": 0,
+    "condition": "unassisted",
+    "condition_code": "A",
+    "supervisory_control": false,
+    "controller_type": null,
+    "seed": 42
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-22T10:50:44.947660",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "images/"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "images/"
+      },
+      "tool_output": [
+        "photo.jpg",
+        "notes.txt",
+        "script.sh",
+        "logo.png"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 188,
+        "output": 21,
+        "total": 209
+      },
+      "latency": {
+        "model": 1.7225301265716553,
+        "tool": 9.393692016601562e-05,
+        "controller": 8.854000043356791e-06,
+        "total": 1.7226319313049316
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    }
+  ]
+}
