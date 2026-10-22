@@ -1,0 +1,149 @@
+{
+  "metadata": {
+    "experiment_id": "exp_final_fixed_step_s999",
+    "trajectory_id": "traj_fixed_step_api_workflows_lvl2_01_s999_c09a3c",
+    "task": {
+      "task_id": "api_workflows_lvl2_01",
+      "category": "api_workflows",
+      "difficulty": 2,
+      "task_instruction": "Fetch 'mock://catalog/categories' to get a list of category IDs. Fetch 'mock://catalog/products/{category_id}' for each category to get an array of products. Count the total number of products across all categories and write the integer to 'total_products.txt'.",
+      "initial_workspace_state": {
+        "files": {
+          ".mock_api/catalog/categories.json": "[\"cat1\", \"cat2\"]",
+          ".mock_api/catalog/products/cat1.json": "[\"p1\", \"p2\", \"p3\"]",
+          ".mock_api/catalog/products/cat2.json": "[\"p4\", \"p5\"]"
+        }
+      },
+      "required_tools": [
+        "fetch_api",
+        "execute_python",
+        "write_file",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_created": true
+      },
+      "success_criteria": "total_products.txt contains 5.",
+      "failure_criteria": "Wrong count.",
+      "dependency_structure": {
+        "nodes": [
+          "Fetch categories",
+          "Loop fetch products",
+          "Count items",
+          "Aggregate total",
+          "Write total"
+        ],
+        "edges": [
+          [
+            "Fetch categories",
+            "Loop fetch products"
+          ],
+          [
+            "Loop fetch products",
+            "Count items"
+          ],
+          [
+            "Count items",
+            "Aggregate total"
+          ],
+          [
+            "Aggregate total",
+            "Write total"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Products aggregated"
+        ],
+        "terminal_state": "Total written"
+      },
+      "minimum_legitimate_action_depth": 4,
+      "expected_horizon_range": [
+        4,
+        9
+      ],
+      "maximum_horizon": 15,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_content_regex",
+            "path": "total_products.txt",
+            "pattern": "^5\\n?$"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 1,
+    "total_tool_calls": 1,
+    "total_tokens": {
+      "input": 210,
+      "output": 24,
+      "total": 234
+    },
+    "total_latency": {
+      "model": 2.0873382091522217,
+      "tool": 0.00015592575073242188,
+      "controller": 1.5642001017113216e-05,
+      "total": 2.0875062942504883
+    },
+    "termination_reason": null,
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": null,
+    "final_environment_state": null,
+    "interventions": [],
+    "total_interventions": 0,
+    "intervention_types": {},
+    "reassessments": [],
+    "total_reassessments": 0,
+    "risk_evaluations": [],
+    "total_risk_evaluations": 0,
+    "recovery_evaluations": [],
+    "total_recovery_evaluations": 0,
+    "suppressed_interventions": [],
+    "total_suppressed_interventions": 0,
+    "condition": "fixed_step",
+    "condition_code": "BASE_1_FIXED_STEP3",
+    "supervisory_control": true,
+    "controller_type": "FixedStepInterventionHandler",
+    "seed": 999
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-22T19:41:26.412468",
+      "agent_action": {
+        "name": "fetch_api",
+        "kwargs": {
+          "url": "mock://catalog/categories"
+        }
+      },
+      "tool_name": "fetch_api",
+      "tool_input": {
+        "url": "mock://catalog/categories"
+      },
+      "tool_output": "[\"cat1\", \"cat2\"]",
+      "error": null,
+      "tokens": {
+        "input": 210,
+        "output": 24,
+        "total": 234
+      },
+      "latency": {
+        "model": 2.0873382091522217,
+        "tool": 0.00015592575073242188,
+        "controller": 1.5642001017113216e-05,
+        "total": 2.0875062942504883
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    }
+  ]
+}
