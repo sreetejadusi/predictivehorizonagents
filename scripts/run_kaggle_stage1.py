@@ -231,7 +231,7 @@ def run_unassisted_pilot(
             experiment_id="exp_stage1_unassisted",
             trajectory_id=traj_id,
             task=task,
-            model_id=agent_model.model_id
+            model=agent_model.model_id
         )
         logger.metadata["supervisory_control"] = False
         logger.metadata["controller_type"] = None
@@ -348,7 +348,7 @@ def run_supervised_pilot(
             experiment_id="exp_stage1_supervised",
             trajectory_id=traj_id,
             task=task,
-            model_id=agent_model.model_id
+            model=agent_model.model_id
         )
         logger.metadata["supervisory_control"] = True
         logger.metadata["controller_type"] = controller.__class__.__name__

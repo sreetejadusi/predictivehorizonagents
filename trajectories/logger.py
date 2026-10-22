@@ -11,12 +11,22 @@ class TrajectoryLogger:
         self.steps = []
         self.metadata = {}
 
-    def start_trajectory(self, experiment_id: str, trajectory_id: str, task: Dict[str, Any], model: str):
+    def start_trajectory(
+        self,
+        experiment_id: str,
+        trajectory_id: str,
+        task: Dict[str, Any],
+        model: Optional[str] = None,
+        model_id: Optional[str] = None,
+        **kwargs
+    ):
+        chosen_model = model or model_id or kwargs.get("model_name") or "unknown_model"
         self.metadata = {
             "experiment_id": experiment_id,
             "trajectory_id": trajectory_id,
             "task": task,
-            "model": model,
+            "model": chosen_model,
+            "model_id": chosen_model,
             "total_steps": 0,
             "total_tool_calls": 0,
             "total_tokens": {"input": 0, "output": 0, "total": 0},

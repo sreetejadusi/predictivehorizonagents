@@ -29,6 +29,8 @@ from scripts.run_kaggle_stage1 import (
     check_kaggle_environment,
     get_stage1_pilot_tasks,
     setup_workspace_for_task,
+    run_unassisted_pilot,
+    run_supervised_pilot,
     PROJECT_ROOT as SCRIPT_PROJECT_ROOT,
 )
 
@@ -241,6 +243,67 @@ class TestKaggleStage1Workflow(unittest.TestCase):
             res = gsm_disabled.sync_trajectory_finish("traj_1", "task_1", "unassisted", True, mock_log)
             self.assertTrue(mock_log.saved)
             self.assertFalse(res)
+
+    def test_pilot_runs_end_to_end_mocked_model(self):
+        """Exercises run_unassisted_pilot and run_supervised_pilot end-to-end with mocked model."""
+        tasks = get_stage1_pilot_tasks()
+        self.assertGreater(len(tasks), 0)
+        single_task = [tasks[0]]
+
+        class MockAgentModel:
+            def __init__(self, model_id="Qwen/Qwen2.5-7B-Instruct"):
+                self.model_id = model_id
+                self.system_prompt = "mock_system_prompt"
+                self.is_loaded = True
+            def generate(self, task, observation, do_sample=False, temperature=0.7):
+                return '{"action": {"name": "finish", "kwargs": {}}}', {
+                    "input": 25, "output": 10, "total": 35, "latency": 0.02
+                }
+            def parse_action(self, text):
+                return json.loads(text)
+
+        mock_model = MockAgentModel()
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # 1. Unassisted run
+            unassisted_dir = os.path.join(tmpdir, "unassisted")
+            u_results = run_unassisted_pilot(
+                agent_model=mock_model,
+                tasks=single_task,
+                output_dir=unassisted_dir,
+                execution_budget=3,
+                seed=42,
+                git_sync=None
+            )
+            self.assertEqual(len(u_results), 1)
+            self.assertEqual(u_results[0]["condition"], "unassisted")
+            self.assertTrue(os.path.exists(u_results[0]["raw_log_path"]))
+
+            # Verify saved JSON contains model / model_id metadata without crash
+            with open(u_results[0]["raw_log_path"], "r") as f:
+                saved_traj = json.load(f)
+            self.assertEqual(saved_traj["metadata"]["model"], mock_model.model_id)
+            self.assertFalse(saved_traj["metadata"]["supervisory_control"])
+
+            # 2. Supervised run
+            supervised_dir = os.path.join(tmpdir, "supervised")
+            s_results = run_supervised_pilot(
+                agent_model=mock_model,
+                tasks=single_task,
+                output_dir=supervised_dir,
+                execution_budget=3,
+                seed=42,
+                git_sync=None
+            )
+            self.assertEqual(len(s_results), 1)
+            self.assertEqual(s_results[0]["condition"], "supervised")
+            self.assertTrue(os.path.exists(s_results[0]["raw_log_path"]))
+
+            with open(s_results[0]["raw_log_path"], "r") as f:
+                s_saved_traj = json.load(f)
+            self.assertEqual(s_saved_traj["metadata"]["model"], mock_model.model_id)
+            self.assertTrue(s_saved_traj["metadata"]["supervisory_control"])
+            self.assertEqual(s_saved_traj["metadata"]["controller_type"], "RiskGatedSupervisoryController")
 
     # -------------------------------------------------------------------------
     # 8. Preservation of Predecessor Artifacts
