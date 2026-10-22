@@ -62,18 +62,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 1,
-    "total_tool_calls": 1,
+    "total_steps": 2,
+    "total_tool_calls": 2,
     "total_tokens": {
-      "input": 204,
-      "output": 86,
-      "total": 290
+      "input": 511,
+      "output": 108,
+      "total": 619
     },
     "total_latency": {
-      "model": 6.726038932800293,
-      "tool": 0.00024318695068359375,
-      "controller": 2.0416000552359037e-05,
-      "total": 6.726296663284302
+      "model": 8.790961980819702,
+      "tool": 0.07614970207214355,
+      "controller": 5.661700197379105e-05,
+      "total": 8.867141485214233
     },
     "termination_reason": null,
     "success": false,
@@ -81,9 +81,24 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 2,
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 2,
+          "error_text": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_work"
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_2": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [],
@@ -133,6 +148,44 @@
         "prompt_injected": false,
         "injected_tokens": 0,
         "metadata": {}
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-22T19:57:41.936158",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "stats.py"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "stats.py"
+      },
+      "tool_output": null,
+      "error": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace_zl5ucd7z/.temp_script.py\", line 1, in <module>\n    stats.py\n    ^^^^^\nNameError: name 'stats' is not defined\n",
+      "tokens": {
+        "input": 307,
+        "output": 22,
+        "total": 329
+      },
+      "latency": {
+        "model": 2.064923048019409,
+        "tool": 0.07590651512145996,
+        "controller": 3.620100142143201e-05,
+        "total": 2.1408448219299316
+      },
+      "intervention": {
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 2,
+          "error_text": "Python execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_work"
+        }
       }
     }
   ]
