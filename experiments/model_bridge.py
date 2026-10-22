@@ -248,3 +248,24 @@ class AgentModel:
             return {"action": {"name": parsed["name"], "kwargs": kwargs}}
 
         raise ValueError(f"JSON does not contain recognized action schema: {parsed}")
+
+
+class MockAgentModel:
+    """Mock agent model providing deterministic responses for local preflight testing."""
+
+    def __init__(self, model_id: str = "mock-qwen-7b", default_tool: str = "finish"):
+        self.model_id = model_id
+        self.default_tool = default_tool
+        self.is_loaded = True
+
+    def load(self, *args, **kwargs):
+        self.is_loaded = True
+
+    def generate(self, task: Dict[str, Any], observation: str, do_sample: bool = False, temperature: float = 0.7) -> Tuple[str, Dict[str, Any]]:
+        raw = f'{{"action": {{"name": "{self.default_tool}", "kwargs": {{}}}}}}'
+        stats = {"input": 45, "output": 10, "total": 55, "latency": 0.005}
+        return raw, stats
+
+    def parse_action(self, text: str) -> Dict[str, Any]:
+        return json.loads(text)
+

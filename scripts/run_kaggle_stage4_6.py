@@ -466,10 +466,12 @@ def main():
     git_sync = None
     if not args.no_git_sync:
         git_sync = GitSyncManager(
-            repo_dir=PROJECT_ROOT,
+            repo_root=PROJECT_ROOT,
             branch="main",
-            github_token=args.github_token
+            push_every_step=True
         )
+        if args.github_token:
+            git_sync.configure_auth(token=args.github_token)
 
     print("=" * 72)
     print("PHASE IMPROVE — STAGES 4, 5, 6: BENCHMARK HARNESS WITH GIT SYNC")

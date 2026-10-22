@@ -31,9 +31,11 @@ class GitSyncManager:
         push_every_step: bool = True,
         repo_slug: str = "sreetejadusi/predictivehorizonagents",
         user_name: str = "Sree Teja Dusi",
-        user_email: str = "sreetejadusi@gmail.com"
+        user_email: str = "sreetejadusi@gmail.com",
+        **kwargs
     ):
-        self.repo_root = repo_root or os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        actual_root = repo_root or kwargs.get("repo_dir")
+        self.repo_root = actual_root or os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
         self.branch = branch
         self.enabled = enabled
         self.push_every_step = push_every_step
@@ -42,9 +44,21 @@ class GitSyncManager:
         self.user_email = user_email
         self._is_git_repo = os.path.exists(os.path.join(self.repo_root, ".git"))
 
+        token = kwargs.get("github_token") or kwargs.get("token")
+        if token:
+            self.configure_auth(token)
+
         if not self._is_git_repo:
             print(f"[GitSyncManager] Note: '{self.repo_root}' is not a git repository. Git sync disabled.")
             self.enabled = False
+
+    def is_active(self) -> bool:
+        """Returns True if git sync is enabled and operating on a valid git repository."""
+        return self.enabled and self._is_git_repo
+
+    def configure_remote_with_token(self, token: Optional[str] = None) -> bool:
+        """Alias for configure_auth."""
+        return self.configure_auth(token)
 
     def _run_git(self, args: List[str], check: bool = True, timeout: int = 45) -> subprocess.CompletedProcess:
         """Runs a git command in the repository root directory."""
@@ -203,6 +217,28 @@ class GitSyncManager:
         status_str = "PASS" if success else "FAIL"
         msg = f"Complete task {task_id} [{condition}] -> {status_str} ({trajectory_id})"
         return self.commit_and_push(files_to_sync, msg)
+
+    def sync_task_completion(
+        self,
+        task_id: str,
+        success: bool,
+        log_file_path: Optional[str] = None
+    ) -> bool:
+        """Alias for task-level completion sync."""
+        files = [log_file_path] if (log_file_path and os.path.exists(log_file_path)) else []
+        status_str = "PASS" if success else "FAIL"
+        msg = f"Complete task {task_id} -> {status_str}"
+        return self.commit_and_push(files, msg)
+
+    def push_summary(
+        self,
+        summary_file_path: str,
+        commit_message: str = "Benchmark Execution Complete"
+    ) -> bool:
+        """Commits and pushes benchmark summary results file."""
+        if summary_file_path and os.path.exists(summary_file_path):
+            return self.commit_and_push([summary_file_path], commit_message)
+        return False
 
     # -------------------------------------------------------------------------
     # Idempotent Resume and Checkpoint Detection
