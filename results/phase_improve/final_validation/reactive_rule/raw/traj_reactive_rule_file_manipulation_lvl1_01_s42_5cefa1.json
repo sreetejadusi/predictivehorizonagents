@@ -71,18 +71,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 1,
-    "total_tool_calls": 1,
+    "total_steps": 2,
+    "total_tool_calls": 2,
     "total_tokens": {
-      "input": 193,
-      "output": 21,
-      "total": 214
+      "input": 430,
+      "output": 55,
+      "total": 485
     },
     "total_latency": {
-      "model": 1.8446848392486572,
-      "tool": 0.00013184547424316406,
-      "controller": 7.6466001701192e-05,
-      "total": 1.8448843955993652
+      "model": 4.612906217575073,
+      "tool": 0.00013875961303710938,
+      "controller": 0.00010018900320574176,
+      "total": 4.613128662109375
     },
     "termination_reason": null,
     "success": false,
@@ -90,9 +90,24 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 2,
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 2,
+          "error_text": "Unknown tool: rename_file"
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_2": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [],
@@ -144,6 +159,46 @@
         "prompt_injected": false,
         "injected_tokens": 0,
         "metadata": {}
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-22T19:48:26.427020",
+      "agent_action": {
+        "name": "rename_file",
+        "kwargs": {
+          "old_path": "logs/debug.tmp",
+          "new_path": "logs/archived.log"
+        }
+      },
+      "tool_name": "rename_file",
+      "tool_input": {
+        "old_path": "logs/debug.tmp",
+        "new_path": "logs/archived.log"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: rename_file",
+      "tokens": {
+        "input": 237,
+        "output": 34,
+        "total": 271
+      },
+      "latency": {
+        "model": 2.768221378326416,
+        "tool": 6.9141387939453125e-06,
+        "controller": 2.3723001504549757e-05,
+        "total": 2.7682442665100098
+      },
+      "intervention": {
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 2,
+          "error_text": "Unknown tool: rename_file"
+        }
       }
     }
   ]
