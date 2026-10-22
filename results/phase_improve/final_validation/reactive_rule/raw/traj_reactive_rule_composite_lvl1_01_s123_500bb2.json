@@ -67,18 +67,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 2,
-    "total_tool_calls": 2,
+    "total_steps": 3,
+    "total_tool_calls": 3,
     "total_tokens": {
-      "input": 460,
-      "output": 93,
-      "total": 553
+      "input": 797,
+      "output": 116,
+      "total": 913
     },
     "total_latency": {
-      "model": 7.5029754638671875,
-      "tool": 0.0003941059112548828,
-      "controller": 4.375300159153994e-05,
-      "total": 7.50340461730957
+      "model": 9.636183023452759,
+      "tool": 10.011778354644775,
+      "controller": 8.030100070754997e-05,
+      "total": 19.64801573753357
     },
     "termination_reason": null,
     "success": false,
@@ -86,9 +86,24 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 3,
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 3,
+          "error_text": "Command 'python temp.py' timed out after 10 seconds"
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_2": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [],
@@ -172,6 +187,44 @@
         "prompt_injected": false,
         "injected_tokens": 0,
         "metadata": {}
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-22T20:01:26.112373",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python temp.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python temp.py"
+      },
+      "tool_output": null,
+      "error": "Command 'python temp.py' timed out after 10 seconds",
+      "tokens": {
+        "input": 337,
+        "output": 23,
+        "total": 360
+      },
+      "latency": {
+        "model": 2.1332075595855713,
+        "tool": 10.01138424873352,
+        "controller": 3.654799911601003e-05,
+        "total": 12.144611120223999
+      },
+      "intervention": {
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 3,
+          "error_text": "Command 'python temp.py' timed out after 10 seconds"
+        }
       }
     }
   ]
