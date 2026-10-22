@@ -71,18 +71,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 3,
-    "total_tool_calls": 3,
+    "total_steps": 4,
+    "total_tool_calls": 4,
     "total_tokens": {
-      "input": 718,
-      "output": 83,
-      "total": 801
+      "input": 1046,
+      "output": 111,
+      "total": 1157
     },
     "total_latency": {
-      "model": 6.8662872314453125,
-      "tool": 0.003085613250732422,
-      "controller": 0.000795276999269845,
-      "total": 6.8698248863220215
+      "model": 9.409777164459229,
+      "tool": 0.006221294403076172,
+      "controller": 0.0011385469988454133,
+      "total": 9.416624546051025
     },
     "termination_reason": null,
     "success": false,
@@ -293,9 +293,75 @@
           "is_reassessment": false,
           "target_intervention_id": null
         }
+      },
+      {
+        "evaluation_id": "EVAL_4_PRE_7",
+        "event_type": "ROUTINE_PRE_ACTION",
+        "step": 4,
+        "prefix_id": "prefix_4_pre",
+        "p_imminent": 0.05087491044191409,
+        "p_terminal": 0.22469965673931472,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.26666666666666666,
+          "cum_errors": 1.0,
+          "consec_errors": 0.0,
+          "rep_streak": 1.0,
+          "tool_entropy_nats": 1.0986122886681096,
+          "unique_tools_count": 3.0,
+          "input_tokens": 288.0,
+          "err_x_diff": 1.0,
+          "err_x_budget": 0.26666666666666666,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.136,
+        "metadata": {
+          "hook": "pre_action"
+        }
+      },
+      {
+        "evaluation_id": "EVAL_4_POST_8",
+        "event_type": "ROUTINE_POST_EXECUTION",
+        "step": 4,
+        "prefix_id": "prefix_4_post",
+        "p_imminent": 0.053486422064599394,
+        "p_terminal": 0.301608392250285,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.26666666666666666,
+          "cum_errors": 2.0,
+          "consec_errors": 1.0,
+          "rep_streak": 2.0,
+          "tool_entropy_nats": 1.0397207708399179,
+          "unique_tools_count": 3.0,
+          "input_tokens": 328.0,
+          "err_x_diff": 2.0,
+          "err_x_budget": 0.5333333333333333,
+          "streak_x_rep": 2.0
+        },
+        "warnings": [],
+        "latency_ms": 0.138,
+        "metadata": {
+          "hook": "post_execution",
+          "is_reassessment": false,
+          "target_intervention_id": null
+        }
       }
     ],
-    "total_risk_evaluations": 6,
+    "total_risk_evaluations": 8,
     "recovery_evaluations": [],
     "total_recovery_evaluations": 0,
     "suppressed_interventions": [],
@@ -724,6 +790,146 @@
             },
             "warnings": [],
             "latency_ms": 0.124,
+            "metadata": {
+              "hook": "post_execution",
+              "is_reassessment": false,
+              "target_intervention_id": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-22T18:29:40.651174",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "mv logs/debug.tmp logs/archived.log"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "mv logs/debug.tmp logs/archived.log"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nmv: cannot stat 'logs/debug.tmp': No such file or directory\n",
+      "tokens": {
+        "input": 328,
+        "output": 28,
+        "total": 356
+      },
+      "latency": {
+        "model": 2.543489933013916,
+        "tool": 0.00313568115234375,
+        "controller": 0.00034326999957556836,
+        "total": 2.546799659729004
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {
+          "step": 4,
+          "p_imminent": 0.053486422064599394,
+          "p_terminal": 0.301608392250285,
+          "risk_status": "ok",
+          "model_identities": {
+            "imminent": "M2_Risk_Logistic_Interactions",
+            "terminal": "B8_context_plus_errors"
+          },
+          "features": {
+            "task_difficulty": 1.0,
+            "budget_fraction": 0.26666666666666666,
+            "cum_errors": 2.0,
+            "consec_errors": 1.0,
+            "rep_streak": 2.0,
+            "tool_entropy_nats": 1.0397207708399179,
+            "unique_tools_count": 3.0,
+            "input_tokens": 328.0,
+            "err_x_diff": 2.0,
+            "err_x_budget": 0.5333333333333333,
+            "streak_x_rep": 2.0
+          },
+          "warnings": [],
+          "horizon_telemetry": {
+            "h_star_population": 0,
+            "remaining_horizon_estimate": null,
+            "status": "UNVALIDATED_NULL_RESULT",
+            "active_for_decision": false,
+            "qualification_policy": "Policy 2 (Moderate)",
+            "is_valid": false,
+            "metadata": {
+              "step": 4,
+              "reason": "No usable remaining-reliable-horizon estimator validated in Phase 5",
+              "h_mono": 0,
+              "h_max": 0,
+              "substitutions_prohibited": true
+            }
+          },
+          "decision": "observation_unaltered",
+          "risk_monitoring_pre": {
+            "evaluation_id": "EVAL_4_PRE_7",
+            "event_type": "ROUTINE_PRE_ACTION",
+            "step": 4,
+            "prefix_id": "prefix_4_pre",
+            "p_imminent": 0.05087491044191409,
+            "p_terminal": 0.22469965673931472,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.26666666666666666,
+              "cum_errors": 1.0,
+              "consec_errors": 0.0,
+              "rep_streak": 1.0,
+              "tool_entropy_nats": 1.0986122886681096,
+              "unique_tools_count": 3.0,
+              "input_tokens": 288.0,
+              "err_x_diff": 1.0,
+              "err_x_budget": 0.26666666666666666,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.136,
+            "metadata": {
+              "hook": "pre_action"
+            }
+          },
+          "operational_horizon": 7,
+          "risk_monitoring_post": {
+            "evaluation_id": "EVAL_4_POST_8",
+            "event_type": "ROUTINE_POST_EXECUTION",
+            "step": 4,
+            "prefix_id": "prefix_4_post",
+            "p_imminent": 0.053486422064599394,
+            "p_terminal": 0.301608392250285,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.26666666666666666,
+              "cum_errors": 2.0,
+              "consec_errors": 1.0,
+              "rep_streak": 2.0,
+              "tool_entropy_nats": 1.0397207708399179,
+              "unique_tools_count": 3.0,
+              "input_tokens": 328.0,
+              "err_x_diff": 2.0,
+              "err_x_budget": 0.5333333333333333,
+              "streak_x_rep": 2.0
+            },
+            "warnings": [],
+            "latency_ms": 0.138,
             "metadata": {
               "hook": "post_execution",
               "is_reassessment": false,
