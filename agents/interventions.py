@@ -14,6 +14,7 @@ Includes:
 """
 
 import os
+import math
 import json
 import time
 from dataclasses import dataclass, field
@@ -120,7 +121,11 @@ def check_task_deliverables(task: Dict[str, Any], workspace: Any) -> Tuple[bool,
       1. task.get("target_file")
       2. task.get("deliverables")
       3. task.get("expected_files")
-      4. task.get("evaluation_procedure", {}).get("rules", []) with type "file_exists"
+      4. task.get("expected_final_state", {}).get("files", {})
+      5. task.get("evaluation_procedure", {}).get("rules", []) requiring files on disk:
+         ("file_exists", "json_equals", "file_contains", "file_not_empty", "python_execution_output_matches")
+      6. Verifies that editable target scripts (when script_fixed or files_modified is expected)
+         were actually updated and do not remain identical to their initial broken state.
 
     Returns:
       (all_exist, missing_files)
@@ -141,11 +146,22 @@ def check_task_deliverables(task: Dict[str, Any], workspace: Any) -> Tuple[bool,
         if isinstance(ef, str) and ef != "none":
             required_files.add(ef)
 
+    efs = task.get("expected_final_state", {})
+    if isinstance(efs, dict) and "files" in efs and isinstance(efs["files"], dict):
+        for f in efs["files"].keys():
+            if not f.startswith("."):
+                required_files.add(f)
+
     eval_proc = task.get("evaluation_procedure", {})
     if isinstance(eval_proc, dict):
+        file_requiring_rule_types = {
+            "file_exists", "json_equals", "file_contains", "file_not_empty", "python_execution_output_matches"
+        }
         for rule in eval_proc.get("rules", []):
-            if isinstance(rule, dict) and rule.get("type") == "file_exists" and rule.get("path"):
-                required_files.add(rule["path"])
+            if isinstance(rule, dict) and rule.get("path"):
+                p = rule["path"]
+                if not p.startswith(".") and rule.get("type") in file_requiring_rule_types:
+                    required_files.add(p)
 
     missing = []
     for rel_path in sorted(list(required_files)):
@@ -155,6 +171,26 @@ def check_task_deliverables(task: Dict[str, Any], workspace: Any) -> Tuple[bool,
                 missing.append(rel_path)
         except Exception:
             missing.append(rel_path)
+
+    if missing:
+        return False, missing
+
+    # Check for unmodified target files when script_fixed or files_modified is expected
+    if isinstance(efs, dict) and (efs.get("script_fixed") or efs.get("files_modified")):
+        init_files = task.get("initial_workspace_state", {}).get("files", {})
+        if isinstance(init_files, dict):
+            for rel_path, init_content in init_files.items():
+                if rel_path.startswith(".") or rel_path.endswith(".json") or rel_path.endswith(".tmp"):
+                    continue
+                try:
+                    full_path = workspace.get_path(rel_path)
+                    if os.path.exists(full_path):
+                        with open(full_path, "r", errors="ignore") as fp:
+                            curr_content = fp.read()
+                        if curr_content == init_content:
+                            missing.append(f"{rel_path} (unmodified from initial state)")
+                except Exception:
+                    pass
 
     return len(missing) == 0, missing
 
@@ -1445,4 +1481,158 @@ class RiskGatedSupervisoryController(InterventionHandler):
             "monitoring_evaluations_count": len(self.monitoring_records),
             "controller_errors_count": self.overhead_metrics["controller_errors"]
         }
+
+
+# ---------------------------------------------------------------------------
+# Calibrated Supervisory Constants (Phase Improve Stages 4-6)
+# ---------------------------------------------------------------------------
+CALIBRATED_TAU_IMMINENT_M2 = 0.08   # M2 imminent failure threshold calibrated on live Qwen data (F1=0.336, Prec=64.3%)
+CALIBRATED_TAU_REASSESS_B8 = 0.45   # B8 terminal failure reassessment threshold (Prec=85.0%, Rec=15.7%)
+CALIBRATED_TAU_PLAN_B8 = 0.30       # B8 terminal failure plan check threshold for clean early runs
+CALIBRATED_TAU_HALT_B8 = 0.75       # B8 terminal failure safe halt threshold
+
+ACT_2_PROMPT_PARSE_ERROR = (
+    "\n\n[SUPERVISOR NOTICE]: The previous tool call failed with a JSON parsing error. "
+    "Ensure your response is valid JSON. Avoid nesting unescaped quotes inside command arguments. "
+    "Use standard tools such as 'write_file' or straightforward commands."
+)
+
+
+class ImprovedSupervisoryController(RiskGatedSupervisoryController):
+    """Refined closed-loop supervisory controller (Phase Improve Stages 4-6).
+
+    Incorporates empirical risk calibration, consecutive error streak gating,
+    syntax/parse error guidance, expanded deliverable auditing, and operational horizon.
+    """
+
+    def __init__(
+        self,
+        risk_predictor: Optional[FrozenRiskPredictor] = None,
+        horizon_estimator: Optional[HorizonEstimatorInterface] = None,
+        tau_immin: float = CALIBRATED_TAU_IMMINENT_M2,
+        tau_reassess: float = CALIBRATED_TAU_REASSESS_B8,
+        tau_plan: float = CALIBRATED_TAU_PLAN_B8,
+        tau_halt: float = CALIBRATED_TAU_HALT_B8,
+        consec_errors_gate: int = 2,
+        max_interventions: int = 2,
+        cooldown_steps: int = 2,
+        headroom_floor_guidance: int = 2,
+        headroom_floor_halt: int = 3,
+        max_budget: int = 15
+    ):
+        super().__init__(
+            risk_predictor=risk_predictor,
+            horizon_estimator=horizon_estimator,
+            tau_immin=tau_immin,
+            tau_reassess=tau_reassess,
+            tau_plan=tau_plan,
+            tau_halt=tau_halt,
+            max_interventions=max_interventions,
+            cooldown_steps=cooldown_steps,
+            headroom_floor_guidance=headroom_floor_guidance,
+            headroom_floor_halt=headroom_floor_halt,
+            max_budget=max_budget
+        )
+        self.consec_errors_gate = consec_errors_gate
+
+    def compute_operational_horizon(self, step: int, p_terminal: Optional[float]) -> int:
+        """Computes operational step horizon H_op(s_t) = max(0, min(B - t, floor((1 - P_term) * (B - t))))."""
+        rem_budget = max(0, self.max_budget - step)
+        p_term = p_terminal if p_terminal is not None else 0.5
+        effective_fraction = max(0.0, min(1.0, 1.0 - p_term))
+        return int(math.floor(effective_fraction * rem_budget))
+
+    def pre_action_hook(
+        self,
+        step: int,
+        task: Dict[str, Any],
+        agent_action: Dict[str, Any],
+        context: Optional[Dict[str, Any]] = None
+    ) -> InterventionDecision:
+        decision = super().pre_action_hook(step, task, agent_action, context=context)
+        p_term = self.last_risk_prediction.p_terminal if self.last_risk_prediction else None
+        h_op = self.compute_operational_horizon(step, p_term)
+        decision.metadata["operational_horizon"] = h_op
+        return decision
+
+    def post_execution_hook(
+        self,
+        step: int,
+        task: Dict[str, Any],
+        agent_action: Dict[str, Any],
+        tool_result: Dict[str, Any],
+        observation: str,
+        context: Optional[Dict[str, Any]] = None
+    ) -> Tuple[str, InterventionDecision]:
+        obs, decision = super().post_execution_hook(
+            step, task, agent_action, tool_result, observation, context=context
+        )
+
+        p_term = self.last_risk_prediction.p_terminal if self.last_risk_prediction else None
+        h_op = self.compute_operational_horizon(step, p_term)
+        decision.metadata["operational_horizon"] = h_op
+
+        # 1. If parse error occurred and ACT_2 was fired, upgrade prompt to dedicated parse error guidance
+        features = self.last_features or {}
+        consec_err = features.get("consec_errors", 0.0)
+        tool_name = agent_action.get("name") if isinstance(agent_action, dict) else ""
+        is_parse_error = (tool_name == "parse_error") or ("parse" in str(tool_result.get("error", "")).lower())
+        has_error = bool(tool_result.get("error")) if isinstance(tool_result, dict) else False
+
+        if decision.action_id == ACT_2 and is_parse_error:
+            if decision.prompt_injection == ACT_2_PROMPT:
+                obs = obs.replace(ACT_2_PROMPT, ACT_2_PROMPT_PARSE_ERROR)
+                decision.prompt_injection = ACT_2_PROMPT_PARSE_ERROR
+                decision.metadata["is_parse_error"] = True
+
+        # 2. Consecutive error streak circuit breaker
+        # If tool errored or parse error occurred, and consecutive errors >= consec_errors_gate,
+        # but super() returned ACT_0 (e.g. because p_term was just under tau_reassess),
+        # intervene with ACT_2 to prevent catastrophic loop exhaustion.
+        if decision.action_id == ACT_0 and (has_error or consec_err >= 1.0):
+            can_guide, _ = self._check_constraints(step, is_halt=False)
+            if can_guide and (consec_err >= self.consec_errors_gate or is_parse_error):
+                prompt = ACT_2_PROMPT_PARSE_ERROR if is_parse_error else ACT_2_PROMPT
+                augmented_obs = observation + prompt
+                int_id = f"INT_{step}_{ACT_2}"
+                int_rec = InterventionRecord(
+                    intervention_id=int_id,
+                    action_id=ACT_2,
+                    step_initiated=step,
+                    lifecycle_state=InterventionLifecycleState.INTERVENTION_APPLIED,
+                    pre_risk_imminent=self.last_risk_prediction.p_imminent if self.last_risk_prediction else None,
+                    pre_risk_terminal=p_term,
+                    pre_features=dict(features),
+                    prompt_injected=prompt,
+                    metadata={
+                        "rule": "RULE_4_ERROR_STREAK_GATE",
+                        "prior_tool_name": tool_name,
+                        "consec_errors": consec_err,
+                        "is_parse_error": is_parse_error,
+                        "trigger": f"consec_errors={consec_err}>={self.consec_errors_gate} or parse_err={is_parse_error}"
+                    }
+                )
+                self.pending_reassessment = int_rec
+                self.intervention_records.append(int_rec)
+                self._record_intervention(step, ACT_2)
+
+                decision = InterventionDecision(
+                    action_id=ACT_2,
+                    prompt_injection=prompt,
+                    injected_tokens=ACTION_TOKEN_ESTIMATES[ACT_2],
+                    metadata={
+                        "step": step,
+                        "p_imminent": self.last_risk_prediction.p_imminent if self.last_risk_prediction else None,
+                        "p_terminal": p_term,
+                        "operational_horizon": h_op,
+                        "rule": "RULE_4_ERROR_STREAK_GATE",
+                        "consec_errors": consec_err,
+                        "is_parse_error": is_parse_error,
+                        "intervention_record": int_rec.to_dict()
+                    }
+                )
+                return augmented_obs, decision
+
+        return obs, decision
+
 

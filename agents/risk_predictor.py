@@ -243,13 +243,20 @@ class FrozenRiskPredictor:
                     act_str = str(act)
                 action_strings.append(act_str)
 
-        # If last_tool_result provided from current step execution, integrate it
+        # If last_tool_result provided from current step execution, integrate it (if not already in history)
         if last_tool_result and isinstance(last_tool_result, dict):
-            if last_tool_result.get("error") is not None:
-                cum_errors += 1
-                consec_errors += 1
-            else:
-                consec_errors = 0
+            already_in_history = bool(
+                history and (
+                    history[-1].get("tool_result") is last_tool_result or
+                    (history[-1].get("step") == step and history[-1].get("error") == last_tool_result.get("error"))
+                )
+            )
+            if not already_in_history:
+                if last_tool_result.get("error") is not None:
+                    cum_errors += 1
+                    consec_errors += 1
+                else:
+                    consec_errors = 0
 
         # 4. Repetition streak (streak of identical proposed action)
         rep_streak = 0
