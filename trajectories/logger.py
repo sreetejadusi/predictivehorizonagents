@@ -1,6 +1,7 @@
+from __future__ import annotations
 import json
 import os
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from datetime import datetime
 
 class TrajectoryLogger:

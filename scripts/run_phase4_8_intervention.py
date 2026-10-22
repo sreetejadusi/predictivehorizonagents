@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from __future__ import annotations
 """
 Phase 4.8: Live Runtime Intervention & Error Repair Execution Harness
 Informed by Dubey et al. (2026), 'Real-Time Detection and Repair of LLM Agent Failures' (arXiv:2608.02464).
