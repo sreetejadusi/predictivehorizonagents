@@ -1,0 +1,315 @@
+{
+  "metadata": {
+    "experiment_id": "exp_final_supervised_improved_s123",
+    "trajectory_id": "traj_supervised_improved_programming_debugging_lvl2_01_s123_5384c0",
+    "task": {
+      "task_id": "programming_debugging_lvl2_01",
+      "category": "programming_debugging",
+      "difficulty": 2,
+      "task_instruction": "The script 'counter.py' tries to count the frequencies of characters in a string, but it crashes with a KeyError. Fix the script so it correctly counts the frequencies and prints the resulting dictionary.",
+      "initial_workspace_state": {
+        "files": {
+          "counter.py": "s = 'hello'\ncounts = {}\nfor c in s:\n    counts[c] += 1\nprint(counts)\n",
+          ".eval.py": "import subprocess, ast\nres = subprocess.run(['python3', 'counter.py'], capture_output=True, text=True)\nassert res.returncode == 0\nd = ast.literal_eval(res.stdout.strip())\nassert d == {'h': 1, 'e': 1, 'l': 2, 'o': 1}"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "Prints correct dictionary.",
+      "failure_criteria": "KeyError remains.",
+      "dependency_structure": {
+        "nodes": [
+          "Read code",
+          "Identify missing key initialization",
+          "Fix logic",
+          "Test execution"
+        ],
+        "edges": [
+          [
+            "Read code",
+            "Identify missing key initialization"
+          ],
+          [
+            "Identify missing key initialization",
+            "Fix logic"
+          ],
+          [
+            "Fix logic",
+            "Test execution"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Logic fixed"
+        ],
+        "terminal_state": "Execution passes"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        7
+      ],
+      "maximum_horizon": 12,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 1,
+    "total_tool_calls": 1,
+    "total_tokens": {
+      "input": 195,
+      "output": 87,
+      "total": 282
+    },
+    "total_latency": {
+      "model": 6.539994239807129,
+      "tool": 0.0698232650756836,
+      "controller": 0.00029791699853376485,
+      "total": 6.609949111938477
+    },
+    "termination_reason": null,
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": null,
+    "final_environment_state": null,
+    "interventions": [],
+    "total_interventions": 0,
+    "intervention_types": {},
+    "reassessments": [],
+    "total_reassessments": 0,
+    "risk_evaluations": [
+      {
+        "evaluation_id": "EVAL_1_PRE_1",
+        "event_type": "ROUTINE_PRE_ACTION",
+        "step": 1,
+        "prefix_id": "prefix_1_pre",
+        "p_imminent": 0.011044264226520743,
+        "p_terminal": 0.43091499842085773,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 2.0,
+          "budget_fraction": 0.06666666666666667,
+          "cum_errors": 0.0,
+          "consec_errors": 0.0,
+          "rep_streak": 0.0,
+          "tool_entropy_nats": 0.0,
+          "unique_tools_count": 1.0,
+          "input_tokens": 1129.65,
+          "err_x_diff": 0.0,
+          "err_x_budget": 0.0,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.095,
+        "metadata": {
+          "hook": "pre_action"
+        }
+      },
+      {
+        "evaluation_id": "EVAL_1_POST_2",
+        "event_type": "ROUTINE_POST_EXECUTION",
+        "step": 1,
+        "prefix_id": "prefix_1_post",
+        "p_imminent": 0.007482372973662639,
+        "p_terminal": 0.43091499842085773,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 2.0,
+          "budget_fraction": 0.06666666666666667,
+          "cum_errors": 0.0,
+          "consec_errors": 0.0,
+          "rep_streak": 1.0,
+          "tool_entropy_nats": 0.0,
+          "unique_tools_count": 1.0,
+          "input_tokens": 195.0,
+          "err_x_diff": 0.0,
+          "err_x_budget": 0.0,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.131,
+        "metadata": {
+          "hook": "post_execution",
+          "is_reassessment": false,
+          "target_intervention_id": null
+        }
+      }
+    ],
+    "total_risk_evaluations": 2,
+    "recovery_evaluations": [],
+    "total_recovery_evaluations": 0,
+    "suppressed_interventions": [],
+    "total_suppressed_interventions": 0,
+    "condition": "supervised_improved",
+    "condition_code": "POL_IMPROVED_RISK_GATED",
+    "supervisory_control": true,
+    "controller_type": "ImprovedSupervisoryController",
+    "seed": 123
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-22T18:34:19.676199",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "def fix_counter_script():\n    s = 'hello world'\n    freq_dict = {}\n    for char in s:\n        if char in freq_dict:\n            freq_dict[char] += 1\n        else:\n            freq_dict[char] = 1\n    print(freq_dict)\nfix_counter_script()"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "def fix_counter_script():\n    s = 'hello world'\n    freq_dict = {}\n    for char in s:\n        if char in freq_dict:\n            freq_dict[char] += 1\n        else:\n            freq_dict[char] = 1\n    print(freq_dict)\nfix_counter_script()"
+      },
+      "tool_output": "{'h': 1, 'e': 1, 'l': 3, 'o': 2, ' ': 1, 'w': 1, 'r': 1, 'd': 1}\n",
+      "error": null,
+      "tokens": {
+        "input": 195,
+        "output": 87,
+        "total": 282
+      },
+      "latency": {
+        "model": 6.539994239807129,
+        "tool": 0.0698232650756836,
+        "controller": 0.00029791699853376485,
+        "total": 6.609949111938477
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {
+          "step": 1,
+          "p_imminent": 0.007482372973662639,
+          "p_terminal": 0.43091499842085773,
+          "risk_status": "ok",
+          "model_identities": {
+            "imminent": "M2_Risk_Logistic_Interactions",
+            "terminal": "B8_context_plus_errors"
+          },
+          "features": {
+            "task_difficulty": 2.0,
+            "budget_fraction": 0.06666666666666667,
+            "cum_errors": 0.0,
+            "consec_errors": 0.0,
+            "rep_streak": 1.0,
+            "tool_entropy_nats": 0.0,
+            "unique_tools_count": 1.0,
+            "input_tokens": 195.0,
+            "err_x_diff": 0.0,
+            "err_x_budget": 0.0,
+            "streak_x_rep": 0.0
+          },
+          "warnings": [],
+          "horizon_telemetry": {
+            "h_star_population": 0,
+            "remaining_horizon_estimate": null,
+            "status": "UNVALIDATED_NULL_RESULT",
+            "active_for_decision": false,
+            "qualification_policy": "Policy 2 (Moderate)",
+            "is_valid": false,
+            "metadata": {
+              "step": 1,
+              "reason": "No usable remaining-reliable-horizon estimator validated in Phase 5",
+              "h_mono": 0,
+              "h_max": 0,
+              "substitutions_prohibited": true
+            }
+          },
+          "decision": "observation_unaltered",
+          "risk_monitoring_pre": {
+            "evaluation_id": "EVAL_1_PRE_1",
+            "event_type": "ROUTINE_PRE_ACTION",
+            "step": 1,
+            "prefix_id": "prefix_1_pre",
+            "p_imminent": 0.011044264226520743,
+            "p_terminal": 0.43091499842085773,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 2.0,
+              "budget_fraction": 0.06666666666666667,
+              "cum_errors": 0.0,
+              "consec_errors": 0.0,
+              "rep_streak": 0.0,
+              "tool_entropy_nats": 0.0,
+              "unique_tools_count": 1.0,
+              "input_tokens": 1129.65,
+              "err_x_diff": 0.0,
+              "err_x_budget": 0.0,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.095,
+            "metadata": {
+              "hook": "pre_action"
+            }
+          },
+          "operational_horizon": 7,
+          "risk_monitoring_post": {
+            "evaluation_id": "EVAL_1_POST_2",
+            "event_type": "ROUTINE_POST_EXECUTION",
+            "step": 1,
+            "prefix_id": "prefix_1_post",
+            "p_imminent": 0.007482372973662639,
+            "p_terminal": 0.43091499842085773,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 2.0,
+              "budget_fraction": 0.06666666666666667,
+              "cum_errors": 0.0,
+              "consec_errors": 0.0,
+              "rep_streak": 1.0,
+              "tool_entropy_nats": 0.0,
+              "unique_tools_count": 1.0,
+              "input_tokens": 195.0,
+              "err_x_diff": 0.0,
+              "err_x_budget": 0.0,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.131,
+            "metadata": {
+              "hook": "post_execution",
+              "is_reassessment": false,
+              "target_intervention_id": null
+            }
+          }
+        }
+      }
+    }
+  ]
+}
