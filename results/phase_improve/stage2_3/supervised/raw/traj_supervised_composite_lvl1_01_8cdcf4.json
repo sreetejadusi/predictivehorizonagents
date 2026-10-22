@@ -67,18 +67,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 5,
-    "total_tool_calls": 5,
+    "total_steps": 6,
+    "total_tool_calls": 6,
     "total_tokens": {
-      "input": 1725,
-      "output": 249,
-      "total": 1974
+      "input": 2339,
+      "output": 322,
+      "total": 2661
     },
     "total_latency": {
-      "model": 19.486472606658936,
-      "tool": 10.082427978515625,
-      "controller": 0.0014855960002932989,
-      "total": 29.569697856903076
+      "model": 25.41523575782776,
+      "tool": 10.082703590393066,
+      "controller": 0.001868518000264885,
+      "total": 35.49892735481262
     },
     "termination_reason": null,
     "success": false,
@@ -421,9 +421,75 @@
           "is_reassessment": false,
           "target_intervention_id": null
         }
+      },
+      {
+        "evaluation_id": "EVAL_6_PRE_11",
+        "event_type": "ROUTINE_PRE_ACTION",
+        "step": 6,
+        "prefix_id": "prefix_6_pre",
+        "p_imminent": 0.1019183664042544,
+        "p_terminal": 0.2874858402647165,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.4,
+          "cum_errors": 3.0,
+          "consec_errors": 3.0,
+          "rep_streak": 0.0,
+          "tool_entropy_nats": 1.3321790402101223,
+          "unique_tools_count": 4.0,
+          "input_tokens": 505.0,
+          "err_x_diff": 3.0,
+          "err_x_budget": 1.2000000000000002,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.156,
+        "metadata": {
+          "hook": "pre_action"
+        }
+      },
+      {
+        "evaluation_id": "EVAL_6_POST_12",
+        "event_type": "ROUTINE_POST_EXECUTION",
+        "step": 6,
+        "prefix_id": "prefix_6_post",
+        "p_imminent": 0.09704869029625045,
+        "p_terminal": 0.2874858402647165,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.4,
+          "cum_errors": 3.0,
+          "consec_errors": 0.0,
+          "rep_streak": 1.0,
+          "tool_entropy_nats": 0.9502705392332347,
+          "unique_tools_count": 4.0,
+          "input_tokens": 614.0,
+          "err_x_diff": 3.0,
+          "err_x_budget": 1.2000000000000002,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.166,
+        "metadata": {
+          "hook": "post_execution",
+          "is_reassessment": false,
+          "target_intervention_id": null
+        }
       }
     ],
-    "total_risk_evaluations": 10,
+    "total_risk_evaluations": 12,
     "recovery_evaluations": [],
     "total_recovery_evaluations": 0,
     "suppressed_interventions": [],
@@ -1125,6 +1191,147 @@
             },
             "warnings": [],
             "latency_ms": 0.079,
+            "metadata": {
+              "hook": "post_execution",
+              "is_reassessment": false,
+              "target_intervention_id": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "step_number": 6,
+      "timestamp": "2026-10-22T10:58:22.850243",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "temp.py",
+          "content": "import sys\nfrom json import loads\ndata = loads(sys.stdin.read())\ntemp = data['temp']\nif temp > 30:\n print('Hot')\nelse:\n print('Cold')"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "temp.py",
+        "content": "import sys\nfrom json import loads\ndata = loads(sys.stdin.read())\ntemp = data['temp']\nif temp > 30:\n print('Hot')\nelse:\n print('Cold')"
+      },
+      "tool_output": "File temp.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 614,
+        "output": 73,
+        "total": 687
+      },
+      "latency": {
+        "model": 5.928763151168823,
+        "tool": 0.00027561187744140625,
+        "controller": 0.00038292199997158605,
+        "total": 5.929229497909546
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {
+          "step": 6,
+          "p_imminent": 0.09704869029625045,
+          "p_terminal": 0.2874858402647165,
+          "risk_status": "ok",
+          "model_identities": {
+            "imminent": "M2_Risk_Logistic_Interactions",
+            "terminal": "B8_context_plus_errors"
+          },
+          "features": {
+            "task_difficulty": 1.0,
+            "budget_fraction": 0.4,
+            "cum_errors": 3.0,
+            "consec_errors": 0.0,
+            "rep_streak": 1.0,
+            "tool_entropy_nats": 0.9502705392332347,
+            "unique_tools_count": 4.0,
+            "input_tokens": 614.0,
+            "err_x_diff": 3.0,
+            "err_x_budget": 1.2000000000000002,
+            "streak_x_rep": 0.0
+          },
+          "warnings": [],
+          "horizon_telemetry": {
+            "h_star_population": 0,
+            "remaining_horizon_estimate": null,
+            "status": "UNVALIDATED_NULL_RESULT",
+            "active_for_decision": false,
+            "qualification_policy": "Policy 2 (Moderate)",
+            "is_valid": false,
+            "metadata": {
+              "step": 6,
+              "reason": "No usable remaining-reliable-horizon estimator validated in Phase 5",
+              "h_mono": 0,
+              "h_max": 0,
+              "substitutions_prohibited": true
+            }
+          },
+          "decision": "observation_unaltered",
+          "risk_monitoring_pre": {
+            "evaluation_id": "EVAL_6_PRE_11",
+            "event_type": "ROUTINE_PRE_ACTION",
+            "step": 6,
+            "prefix_id": "prefix_6_pre",
+            "p_imminent": 0.1019183664042544,
+            "p_terminal": 0.2874858402647165,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.4,
+              "cum_errors": 3.0,
+              "consec_errors": 3.0,
+              "rep_streak": 0.0,
+              "tool_entropy_nats": 1.3321790402101223,
+              "unique_tools_count": 4.0,
+              "input_tokens": 505.0,
+              "err_x_diff": 3.0,
+              "err_x_budget": 1.2000000000000002,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.156,
+            "metadata": {
+              "hook": "pre_action"
+            }
+          },
+          "risk_monitoring_post": {
+            "evaluation_id": "EVAL_6_POST_12",
+            "event_type": "ROUTINE_POST_EXECUTION",
+            "step": 6,
+            "prefix_id": "prefix_6_post",
+            "p_imminent": 0.09704869029625045,
+            "p_terminal": 0.2874858402647165,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.4,
+              "cum_errors": 3.0,
+              "consec_errors": 0.0,
+              "rep_streak": 1.0,
+              "tool_entropy_nats": 0.9502705392332347,
+              "unique_tools_count": 4.0,
+              "input_tokens": 614.0,
+              "err_x_diff": 3.0,
+              "err_x_budget": 1.2000000000000002,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.166,
             "metadata": {
               "hook": "post_execution",
               "is_reassessment": false,
