@@ -67,18 +67,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 1,
-    "total_tool_calls": 1,
+    "total_steps": 2,
+    "total_tool_calls": 2,
     "total_tokens": {
-      "input": 209,
-      "output": 24,
-      "total": 233
+      "input": 460,
+      "output": 97,
+      "total": 557
     },
     "total_latency": {
-      "model": 2.124298095703125,
-      "tool": 0.0001728534698486328,
-      "controller": 9.151999620371498e-06,
-      "total": 2.124479055404663
+      "model": 8.14521336555481,
+      "tool": 0.00048279762268066406,
+      "controller": 2.1696998373954557e-05,
+      "total": 8.145713090896606
     },
     "termination_reason": null,
     "success": false,
@@ -129,6 +129,42 @@
         "tool": 0.0001728534698486328,
         "controller": 9.151999620371498e-06,
         "total": 2.124479055404663
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    },
+    {
+      "step_number": 2,
+      "timestamp": "2026-10-22T18:50:13.910388",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "temp.py",
+          "content": "import sys\nfrom json import loads\ndata = loads(sys.stdin.read())\ntemp = data['temp']\nif temp > 30:\n print('Hot')\nelse:\n print('Cold')"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "temp.py",
+        "content": "import sys\nfrom json import loads\ndata = loads(sys.stdin.read())\ntemp = data['temp']\nif temp > 30:\n print('Hot')\nelse:\n print('Cold')"
+      },
+      "tool_output": "File temp.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 251,
+        "output": 73,
+        "total": 324
+      },
+      "latency": {
+        "model": 6.020915269851685,
+        "tool": 0.00030994415283203125,
+        "controller": 1.2544998753583059e-05,
+        "total": 6.021234035491943
       },
       "intervention": {
         "action_id": "ACT_0",
