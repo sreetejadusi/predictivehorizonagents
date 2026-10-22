@@ -1,0 +1,311 @@
+{
+  "metadata": {
+    "experiment_id": "exp_stage2_3_supervised",
+    "trajectory_id": "traj_supervised_data_processing_lvl1_01_546c8d",
+    "task": {
+      "task_id": "data_processing_lvl1_01",
+      "category": "data_processing",
+      "difficulty": 1,
+      "task_instruction": "Write a python script 'stats.py' that reads 'numbers.txt' (which contains one float per line) and computes the mean. Write the mean as a float to 'mean.txt'. The evaluator will test your script with hidden data.",
+      "initial_workspace_state": {
+        "files": {
+          "numbers.txt": "10.0\n20.0\n30.0\n",
+          ".eval.py": "import subprocess\nsubprocess.run(['python3', 'stats.py'], check=True)\nassert float(open('mean.txt').read()) == 20.0\nwith open('numbers.txt', 'w') as f: f.write('1.0\\n2.0\\n')\nsubprocess.run(['python3', 'stats.py'], check=True)\nassert float(open('mean.txt').read()) == 1.5"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_written": true
+      },
+      "success_criteria": "mean.txt has correct mean.",
+      "failure_criteria": "Script fails, wrong math.",
+      "dependency_structure": {
+        "nodes": [
+          "Read instruction",
+          "Write stats.py",
+          "Test script"
+        ],
+        "edges": [
+          [
+            "Read instruction",
+            "Write stats.py"
+          ],
+          [
+            "Write stats.py",
+            "Test script"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Script written"
+        ],
+        "terminal_state": "Script passes hidden test"
+      },
+      "minimum_legitimate_action_depth": 2,
+      "expected_horizon_range": [
+        2,
+        5
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 1,
+    "total_tool_calls": 1,
+    "total_tokens": {
+      "input": 204,
+      "output": 120,
+      "total": 324
+    },
+    "total_latency": {
+      "model": 8.753403663635254,
+      "tool": 0.00024247169494628906,
+      "controller": 0.00029312900005606934,
+      "total": 8.753783702850342
+    },
+    "termination_reason": null,
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": null,
+    "final_environment_state": null,
+    "interventions": [],
+    "total_interventions": 0,
+    "intervention_types": {},
+    "reassessments": [],
+    "total_reassessments": 0,
+    "risk_evaluations": [
+      {
+        "evaluation_id": "EVAL_1_PRE_1",
+        "event_type": "ROUTINE_PRE_ACTION",
+        "step": 1,
+        "prefix_id": "prefix_1_pre",
+        "p_imminent": 0.014648022586928003,
+        "p_terminal": 0.28148554888172644,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.06666666666666667,
+          "cum_errors": 0.0,
+          "consec_errors": 0.0,
+          "rep_streak": 0.0,
+          "tool_entropy_nats": 0.0,
+          "unique_tools_count": 1.0,
+          "input_tokens": 1129.65,
+          "err_x_diff": 0.0,
+          "err_x_budget": 0.0,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.104,
+        "metadata": {
+          "hook": "pre_action"
+        }
+      },
+      {
+        "evaluation_id": "EVAL_1_POST_2",
+        "event_type": "ROUTINE_POST_EXECUTION",
+        "step": 1,
+        "prefix_id": "prefix_1_post",
+        "p_imminent": 0.009974292956147431,
+        "p_terminal": 0.28148554888172644,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.06666666666666667,
+          "cum_errors": 0.0,
+          "consec_errors": 0.0,
+          "rep_streak": 1.0,
+          "tool_entropy_nats": 0.0,
+          "unique_tools_count": 1.0,
+          "input_tokens": 204.0,
+          "err_x_diff": 0.0,
+          "err_x_budget": 0.0,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.135,
+        "metadata": {
+          "hook": "post_execution",
+          "is_reassessment": false,
+          "target_intervention_id": null
+        }
+      }
+    ],
+    "total_risk_evaluations": 2,
+    "recovery_evaluations": [],
+    "total_recovery_evaluations": 0,
+    "suppressed_interventions": [],
+    "total_suppressed_interventions": 0,
+    "condition": "supervised",
+    "condition_code": "B",
+    "supervisory_control": true,
+    "controller_type": "RiskGatedSupervisoryController",
+    "seed": 42
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-22T10:56:09.075511",
+      "agent_action": {
+        "name": "write_file",
+        "kwargs": {
+          "path": "stats.py",
+          "content": "import numpy as np\ndef calculate_mean(numbers):\n    return np.mean(numbers)\ndef main():\n    with open('numbers.txt', 'r') as file:\n        numbers = [float(line.strip()) for line in file]\n    mean = calculate_mean(numbers)\n    with open('mean.txt', 'w') as file:\n        file.write(str(mean))\nif __name__ == '__main__':\n    main()"
+        }
+      },
+      "tool_name": "write_file",
+      "tool_input": {
+        "path": "stats.py",
+        "content": "import numpy as np\ndef calculate_mean(numbers):\n    return np.mean(numbers)\ndef main():\n    with open('numbers.txt', 'r') as file:\n        numbers = [float(line.strip()) for line in file]\n    mean = calculate_mean(numbers)\n    with open('mean.txt', 'w') as file:\n        file.write(str(mean))\nif __name__ == '__main__':\n    main()"
+      },
+      "tool_output": "File stats.py written successfully.",
+      "error": null,
+      "tokens": {
+        "input": 204,
+        "output": 120,
+        "total": 324
+      },
+      "latency": {
+        "model": 8.753403663635254,
+        "tool": 0.00024247169494628906,
+        "controller": 0.00029312900005606934,
+        "total": 8.753783702850342
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {
+          "step": 1,
+          "p_imminent": 0.009974292956147431,
+          "p_terminal": 0.28148554888172644,
+          "risk_status": "ok",
+          "model_identities": {
+            "imminent": "M2_Risk_Logistic_Interactions",
+            "terminal": "B8_context_plus_errors"
+          },
+          "features": {
+            "task_difficulty": 1.0,
+            "budget_fraction": 0.06666666666666667,
+            "cum_errors": 0.0,
+            "consec_errors": 0.0,
+            "rep_streak": 1.0,
+            "tool_entropy_nats": 0.0,
+            "unique_tools_count": 1.0,
+            "input_tokens": 204.0,
+            "err_x_diff": 0.0,
+            "err_x_budget": 0.0,
+            "streak_x_rep": 0.0
+          },
+          "warnings": [],
+          "horizon_telemetry": {
+            "h_star_population": 0,
+            "remaining_horizon_estimate": null,
+            "status": "UNVALIDATED_NULL_RESULT",
+            "active_for_decision": false,
+            "qualification_policy": "Policy 2 (Moderate)",
+            "is_valid": false,
+            "metadata": {
+              "step": 1,
+              "reason": "No usable remaining-reliable-horizon estimator validated in Phase 5",
+              "h_mono": 0,
+              "h_max": 0,
+              "substitutions_prohibited": true
+            }
+          },
+          "decision": "observation_unaltered",
+          "risk_monitoring_pre": {
+            "evaluation_id": "EVAL_1_PRE_1",
+            "event_type": "ROUTINE_PRE_ACTION",
+            "step": 1,
+            "prefix_id": "prefix_1_pre",
+            "p_imminent": 0.014648022586928003,
+            "p_terminal": 0.28148554888172644,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.06666666666666667,
+              "cum_errors": 0.0,
+              "consec_errors": 0.0,
+              "rep_streak": 0.0,
+              "tool_entropy_nats": 0.0,
+              "unique_tools_count": 1.0,
+              "input_tokens": 1129.65,
+              "err_x_diff": 0.0,
+              "err_x_budget": 0.0,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.104,
+            "metadata": {
+              "hook": "pre_action"
+            }
+          },
+          "risk_monitoring_post": {
+            "evaluation_id": "EVAL_1_POST_2",
+            "event_type": "ROUTINE_POST_EXECUTION",
+            "step": 1,
+            "prefix_id": "prefix_1_post",
+            "p_imminent": 0.009974292956147431,
+            "p_terminal": 0.28148554888172644,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.06666666666666667,
+              "cum_errors": 0.0,
+              "consec_errors": 0.0,
+              "rep_streak": 1.0,
+              "tool_entropy_nats": 0.0,
+              "unique_tools_count": 1.0,
+              "input_tokens": 204.0,
+              "err_x_diff": 0.0,
+              "err_x_budget": 0.0,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.135,
+            "metadata": {
+              "hook": "post_execution",
+              "is_reassessment": false,
+              "target_intervention_id": null
+            }
+          }
+        }
+      }
+    }
+  ]
+}
