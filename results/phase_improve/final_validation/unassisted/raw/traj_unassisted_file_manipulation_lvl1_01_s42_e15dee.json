@@ -1,0 +1,150 @@
+{
+  "metadata": {
+    "experiment_id": "exp_final_unassisted_s42",
+    "trajectory_id": "traj_unassisted_file_manipulation_lvl1_01_s42_e15dee",
+    "task": {
+      "task_id": "file_manipulation_lvl1_01",
+      "category": "file_manipulation",
+      "difficulty": 1,
+      "task_instruction": "Inside the 'logs' directory, there is exactly one file with a '.tmp' extension. Find it and rename it to 'archived.log'. Do not modify any other files.",
+      "initial_workspace_state": {
+        "files": {
+          "logs/system.txt": "ok",
+          "logs/debug.tmp": "temporary debug data",
+          "logs/cache.bin": "010101"
+        }
+      },
+      "required_tools": [
+        "list_directory",
+        "execute_command",
+        "finish"
+      ],
+      "expected_final_state": {
+        "file_renamed": true
+      },
+      "success_criteria": "logs/archived.log exists and contains the original .tmp content. logs/debug.tmp no longer exists.",
+      "failure_criteria": "debug.tmp still exists, archived.log is missing, or other files modified.",
+      "dependency_structure": {
+        "nodes": [
+          "List logs directory",
+          "Identify .tmp file",
+          "Rename file"
+        ],
+        "edges": [
+          [
+            "List logs directory",
+            "Identify .tmp file"
+          ],
+          [
+            "Identify .tmp file",
+            "Rename file"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Filename identified"
+        ],
+        "terminal_state": "File renamed"
+      },
+      "minimum_legitimate_action_depth": 2,
+      "expected_horizon_range": [
+        2,
+        5
+      ],
+      "maximum_horizon": 10,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "file_exists",
+            "path": "logs/archived.log"
+          },
+          {
+            "type": "file_content_regex",
+            "path": "logs/archived.log",
+            "pattern": "temporary debug data"
+          },
+          {
+            "type": "file_missing",
+            "path": "logs/debug.tmp"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 1,
+    "total_tool_calls": 1,
+    "total_tokens": {
+      "input": 193,
+      "output": 21,
+      "total": 214
+    },
+    "total_latency": {
+      "model": 1.8769676685333252,
+      "tool": 0.00010800361633300781,
+      "controller": 8.487999366479926e-06,
+      "total": 1.8770837783813477
+    },
+    "termination_reason": null,
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": null,
+    "final_environment_state": null,
+    "interventions": [],
+    "total_interventions": 0,
+    "intervention_types": {},
+    "reassessments": [],
+    "total_reassessments": 0,
+    "risk_evaluations": [],
+    "total_risk_evaluations": 0,
+    "recovery_evaluations": [],
+    "total_recovery_evaluations": 0,
+    "suppressed_interventions": [],
+    "total_suppressed_interventions": 0,
+    "condition": "unassisted",
+    "condition_code": "BASE_0_NO_INT",
+    "supervisory_control": false,
+    "controller_type": null,
+    "seed": 42
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-22T18:46:27.116477",
+      "agent_action": {
+        "name": "list_directory",
+        "kwargs": {
+          "path": "logs"
+        }
+      },
+      "tool_name": "list_directory",
+      "tool_input": {
+        "path": "logs"
+      },
+      "tool_output": [
+        "system.txt",
+        "debug.tmp",
+        "cache.bin"
+      ],
+      "error": null,
+      "tokens": {
+        "input": 193,
+        "output": 21,
+        "total": 214
+      },
+      "latency": {
+        "model": 1.8769676685333252,
+        "tool": 0.00010800361633300781,
+        "controller": 8.487999366479926e-06,
+        "total": 1.8770837783813477
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    }
+  ]
+}
