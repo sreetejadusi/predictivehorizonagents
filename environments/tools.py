@@ -94,6 +94,6 @@ class Tools:
         # Block external requests for determinism
         raise ToolError("External network requests are blocked. Use mock:// URIs for deterministic tasks.")
 
-    def finish(self) -> str:
+    def finish(self, **kwargs) -> str:
         self.is_finished = True
         return "Task finished."
