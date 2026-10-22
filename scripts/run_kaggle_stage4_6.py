@@ -504,11 +504,13 @@ def main():
         agent_model = MockAgentModel(model_id="mock-qwen-7b")
     else:
         print(f"\nLoading model '{args.model}'...")
-        agent_model = AgentModel(
-            model_id=args.model,
-            quantization="4bit" if env_info["cuda_available"] else None,
-            seed=args.seed
-        )
+        agent_model = AgentModel(model_id=args.model)
+        load_in_4bit = bool(env_info["cuda_available"])
+        try:
+            agent_model.load(load_in_4bit=load_in_4bit)
+        except Exception as e:
+            print(f"\nFATAL: Failed to load model '{args.model}': {e}")
+            sys.exit(1)
 
     reuse_stage23 = not args.no_reuse_stage23
     all_results: Dict[str, List[Dict[str, Any]]] = {}

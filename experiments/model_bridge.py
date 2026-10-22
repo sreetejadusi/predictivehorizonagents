@@ -13,8 +13,10 @@ class AgentModel:
     and configuration validation on systems without CUDA/PyTorch installed.
     """
 
-    def __init__(self, model_id: str = "Qwen/Qwen2.5-7B-Instruct"):
+    def __init__(self, model_id: str = "Qwen/Qwen2.5-7B-Instruct", *args, **kwargs):
         self.model_id = model_id
+        self.quantization = kwargs.get("quantization")
+        self.seed = kwargs.get("seed")
         self.model = None
         self.tokenizer = None
         self.is_loaded = False
