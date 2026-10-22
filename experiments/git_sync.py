@@ -74,7 +74,8 @@ class GitSyncManager:
             try:
                 from kaggle_secrets import UserSecretsClient
                 discovered_token = UserSecretsClient().get_secret("GITHUB_TOKEN")
-                print("[GitSyncManager] Successfully loaded GITHUB_TOKEN from Kaggle Secrets.")
+                if discovered_token:
+                    print("[GitSyncManager] Successfully loaded GITHUB_TOKEN from Kaggle Secrets.")
             except Exception:
                 pass
 
@@ -96,7 +97,7 @@ class GitSyncManager:
                 print(f"[GitSyncManager] Warning: Failed to set remote URL: {e}")
                 return False
         else:
-            print("[GitSyncManager] No GitHub token provided; git sync will use existing remote credentials.")
+            print("[GitSyncManager] Note: No GitHub token found (check Kaggle Secrets or set GITHUB_TOKEN). Push will attempt existing remote credentials.")
             return True
 
     def commit_and_push(
@@ -119,9 +120,9 @@ class GitSyncManager:
             return False
 
         try:
-            # 1. Stage files
+            # 1. Stage files (force-add in case gitignore matches)
             rel_paths = [os.path.relpath(p, self.repo_root) for p in valid_paths]
-            self._run_git(["add"] + rel_paths)
+            self._run_git(["add", "-f"] + rel_paths)
 
             # 2. Check if there are staged changes
             diff_res = self._run_git(["diff", "--cached", "--quiet"], check=False)
@@ -150,6 +151,10 @@ class GitSyncManager:
             print(f"[GitSyncManager] Warning: Push failed after {max_retries} attempts. Changes committed locally.")
             return False
 
+        except subprocess.CalledProcessError as e:
+            err_msg = e.stderr.strip() if e.stderr else str(e)
+            print(f"[GitSyncManager] Git command failed ({' '.join(e.cmd)}): {err_msg}")
+            return False
         except Exception as e:
             print(f"[GitSyncManager] Error during commit_and_push: {e}")
             return False

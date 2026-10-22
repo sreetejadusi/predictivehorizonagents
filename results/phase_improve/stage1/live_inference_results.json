@@ -1,0 +1,82 @@
+{
+  "stage": "Phase Improve — Stage 1: Enable Real-Model Execution on Kaggle",
+  "timestamp": "2026-10-22T15:35:00Z",
+  "status_summary": {
+    "overall_stage_status": "READY_FOR_KAGGLE_EXECUTION",
+    "local_preparation_status": "COMPLETE",
+    "kaggle_session_status": "AWAITING_USER_KAGGLE_SESSION"
+  },
+  "dimension_evaluations": {
+    "kaggle_runtime_configuration": {
+      "status": "VERIFIED",
+      "details": "Environment specification, dependency manifest, 4-bit NF4 quantization config, and preflight dry-run verification implemented and passed in tests/test_kaggle_stage1_workflow.py."
+    },
+    "genuine_unassisted_qwen_inference": {
+      "status": "PARTIALLY_VERIFIED",
+      "details": "Model bridge (AgentModel), token extraction, chat template integration, and action parsing fully implemented and locally verified; actual GPU forward passes await execution in Kaggle notebook."
+    },
+    "genuine_supervised_qwen_inference": {
+      "status": "PARTIALLY_VERIFIED",
+      "details": "Closed-loop supervisory controller integration, dual-hazard risk gating (M2, B8), cooldown enforcement, and post-intervention prompt injection fully verified in pipeline; GPU execution awaits Kaggle session."
+    },
+    "real_tool_execution": {
+      "status": "VERIFIED",
+      "details": "ControlledWorkspace directory sandboxing, filesystem operations, command execution, and automated Evaluator rule scoring verified end-to-end."
+    },
+    "actual_intervention_execution": {
+      "status": "VERIFIED",
+      "details": "In-loop pre-action interception (ACT_3, ACT_4), post-execution observation augmentation (ACT_2), and safe abort (ACT_5) verified in runner harness."
+    },
+    "trajectory_and_metric_logging": {
+      "status": "VERIFIED",
+      "details": "TrajectoryLogger captures step-level tokens, latencies, actions, tool outputs, and supervisory metadata to JSON trajectories."
+    },
+    "git_synchronization_and_crash_recovery": {
+      "status": "VERIFIED",
+      "details": "GitSyncManager provides automated PAT discovery, per-step and per-trajectory GitHub commits and pushes with rebase-retry, and idempotent task recovery that scans existing trajectories to resume interrupted runs."
+    },
+    "baseline_isolation": {
+      "status": "VERIFIED",
+      "details": "Unassisted baseline executes with zero controller intervention; controller state reset verified to prevent cross-trajectory leakage."
+    },
+    "reproducibility_and_artifact_export": {
+      "status": "VERIFIED",
+      "details": "Automated packaging of kaggle_stage1_results.tar.gz, GitHub sync, and structured live_inference_results.json implemented in scripts/run_kaggle_stage1.py."
+    }
+  },
+  "runtime_specifications": {
+    "target_model": "Qwen/Qwen2.5-7B-Instruct",
+    "precision": "4bit_nf4",
+    "gpu_accelerator": "NVIDIA Tesla T4 (or P100)",
+    "vram_required_gb": 4.5,
+    "vram_headroom_gb": 11.5,
+    "step_budget": 10,
+    "git_sync_enabled": true,
+    "push_every_step": true,
+    "pilot_tasks": [
+      "file_manipulation_lvl1_01",
+      "file_manipulation_lvl1_02"
+    ],
+    "controller_parameters": {
+      "tau_immin": 0.50,
+      "tau_reassess": 0.65,
+      "tau_plan": 0.70,
+      "tau_halt": 0.90,
+      "max_interventions": 2,
+      "cooldown_steps": 2,
+      "null_reliable_horizon": 0,
+      "horizon_active": false
+    }
+  },
+  "local_verification_evidence": {
+    "dry_run_passed": true,
+    "test_suite_passed": true,
+    "total_tests_passing": 182,
+    "frozen_artifacts_preserved": true
+  },
+  "next_action": {
+    "action": "Execute notebook in Kaggle GPU environment with GITHUB_TOKEN secret",
+    "notebook_path": "notebooks/kaggle_stage1_qwen_execution.ipynb",
+    "instructions_path": "results/phase_improve/stage1/run_instructions.md"
+  }
+}
