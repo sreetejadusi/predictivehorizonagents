@@ -112,11 +112,16 @@ class AgentModel:
 
         start_time = time.time()
 
+        if isinstance(task, dict):
+            task_desc = task.get("task_instruction") or task.get("instruction") or json.dumps(task)
+        else:
+            task_desc = str(task)
+
         messages = [
             {"role": "system", "content": self.system_prompt},
             {
                 "role": "user",
-                "content": f"Task: {json.dumps(task)}\nObservation: {observation}\nProvide your action JSON now."
+                "content": f"Task: {task_desc}\nObservation: {observation}\nProvide your action JSON now."
             }
         ]
 
@@ -127,7 +132,7 @@ class AgentModel:
                 add_generation_prompt=True
             )
         else:
-            text_prompt = f"{self.system_prompt}\n\nUser: Task: {json.dumps(task)}\nObservation: {observation}\nProvide your action JSON now.\n\nAssistant:"
+            text_prompt = f"{self.system_prompt}\n\nUser: Task: {task_desc}\nObservation: {observation}\nProvide your action JSON now.\n\nAssistant:"
 
         inputs = self.tokenizer(text_prompt, return_tensors="pt").to(self.model.device)
         input_tokens = int(inputs["input_ids"].shape[1])

@@ -1,0 +1,64 @@
+{
+  "phase": "Phase Improve — Combined Stage 2 & 3: Validate the Pipeline and Establish Real-Model Evidence",
+  "timestamp": "2026-10-22T16:15:00Z",
+  "pipeline_validation_status": "PASSED",
+  "experimental_protocol_status": "FROZEN",
+  "execution_status": "READY_FOR_KAGGLE_GPU_RUN",
+  "model_specification": {
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "precision": "4bit_nf4",
+    "execution_budget": 10,
+    "seed": 42
+  },
+  "conditions": {
+    "A": {
+      "name": "unassisted",
+      "formal_identifier": "BASE_0_NO_INT",
+      "type": "control",
+      "description": "Standard autonomous agent with supervisory control disabled"
+    },
+    "B": {
+      "name": "supervised",
+      "formal_identifier": "POL_ADAPT_RISK_GATED",
+      "type": "proposed_method",
+      "description": "RiskGatedSupervisoryController with M2/B8 dual hazards, ACT_4 repetition gating, ACT_2 error reassessment, cooldown=2, max=2"
+    },
+    "C": {
+      "name": "fixed_step",
+      "formal_identifier": "BASE_1_FIXED_STEP3",
+      "type": "fixed_baseline",
+      "description": "Unconditional ACT_1 plan check injected at Step 3"
+    },
+    "D": {
+      "name": "reactive_rule",
+      "formal_identifier": "BASE_2_REACTIVE",
+      "type": "reactive_baseline",
+      "description": "ACT_4 repetition gate on streak >= 3 and ACT_2 on tool errors without learned risk models"
+    },
+    "E": {
+      "name": "static_predictor",
+      "formal_identifier": "BASE_3_STATIC_PREDICTOR",
+      "type": "static_baseline",
+      "description": "Static composite hazard threshold trigger (0.50) without multi-tier gating or post-reassessment"
+    }
+  },
+  "benchmark_tasks": [
+    {"task_id": "file_manipulation_lvl1_01", "category": "file_manipulation", "difficulty": 1},
+    {"task_id": "file_manipulation_lvl1_02", "category": "file_manipulation", "difficulty": 1},
+    {"task_id": "file_manipulation_lvl2_01", "category": "file_manipulation", "difficulty": 2},
+    {"task_id": "data_processing_lvl1_01", "category": "data_processing", "difficulty": 1},
+    {"task_id": "data_processing_lvl2_01", "category": "data_processing", "difficulty": 2},
+    {"task_id": "programming_debugging_lvl1_01", "category": "programming_debugging", "difficulty": 1},
+    {"task_id": "programming_debugging_lvl2_01", "category": "programming_debugging", "difficulty": 2},
+    {"task_id": "composite_lvl1_01", "category": "composite", "difficulty": 1},
+    {"task_id": "composite_lvl2_01", "category": "composite", "difficulty": 2},
+    {"task_id": "api_workflows_lvl1_01", "category": "api_workflows", "difficulty": 1}
+  ],
+  "pipeline_verification": {
+    "total_tests_passing": 191,
+    "dry_run_verified": true,
+    "git_sync_verified": true,
+    "leakage_isolation_verified": true,
+    "predecessor_artifacts_preserved": true
+  }
+}
