@@ -71,18 +71,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 4,
-    "total_tool_calls": 4,
+    "total_steps": 5,
+    "total_tool_calls": 5,
     "total_tokens": {
-      "input": 1054,
-      "output": 117,
-      "total": 1171
+      "input": 1441,
+      "output": 150,
+      "total": 1591
     },
     "total_latency": {
-      "model": 9.817817211151123,
-      "tool": 0.0003771781921386719,
-      "controller": 0.001518557000963483,
-      "total": 9.819054126739502
+      "model": 12.676026105880737,
+      "tool": 0.00038313865661621094,
+      "controller": 0.0018410970014883787,
+      "total": 12.677457809448242
     },
     "termination_reason": null,
     "success": false,
@@ -90,9 +90,113 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 5,
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "step": 5,
+          "p_imminent": 0.09784168237439167,
+          "p_terminal": 0.33755240196578323,
+          "risk_status": "ok",
+          "model_identities": {
+            "imminent": "M2_Risk_Logistic_Interactions",
+            "terminal": "B8_context_plus_errors"
+          },
+          "features": {
+            "task_difficulty": 1.0,
+            "budget_fraction": 0.3333333333333333,
+            "cum_errors": 2.0,
+            "consec_errors": 1.0,
+            "rep_streak": 0.0,
+            "tool_entropy_nats": 1.0397207708399179,
+            "unique_tools_count": 3.0,
+            "input_tokens": 336.0,
+            "err_x_diff": 2.0,
+            "err_x_budget": 0.6666666666666666,
+            "streak_x_rep": 0.0
+          },
+          "warnings": [],
+          "horizon_telemetry": {
+            "h_star_population": 0,
+            "remaining_horizon_estimate": null,
+            "status": "UNVALIDATED_NULL_RESULT",
+            "active_for_decision": false,
+            "qualification_policy": "Policy 2 (Moderate)",
+            "is_valid": false,
+            "metadata": {
+              "step": 5,
+              "reason": "No usable remaining-reliable-horizon estimator validated in Phase 5",
+              "h_mono": 0,
+              "h_max": 0,
+              "substitutions_prohibited": true
+            }
+          },
+          "decision": "continue_unhindered",
+          "risk_monitoring_pre": {
+            "evaluation_id": "EVAL_5_PRE_9",
+            "event_type": "ROUTINE_PRE_ACTION",
+            "step": 5,
+            "prefix_id": "prefix_5_pre",
+            "p_imminent": 0.05497353544204873,
+            "p_terminal": 0.25482235012703264,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.3333333333333333,
+              "cum_errors": 2.0,
+              "consec_errors": 1.0,
+              "rep_streak": 0.0,
+              "tool_entropy_nats": 1.0397207708399179,
+              "unique_tools_count": 3.0,
+              "input_tokens": 336.0,
+              "err_x_diff": 2.0,
+              "err_x_budget": 0.6666666666666666,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.153,
+            "metadata": {
+              "hook": "pre_action"
+            }
+          },
+          "operational_horizon": 6,
+          "rule": "RULE_4_ERROR_STREAK_GATE",
+          "consec_errors": 2.0,
+          "is_parse_error": true,
+          "intervention_record": {
+            "intervention_id": "INT_5_ACT_2",
+            "action_id": "ACT_2",
+            "step_initiated": 5,
+            "lifecycle_state": "INTERVENTION_APPLIED",
+            "pre_risk_imminent": 0.09784168237439167,
+            "pre_risk_terminal": 0.33755240196578323,
+            "prompt_injected": "\n\n[SUPERVISOR NOTICE]: The previous tool call failed with a JSON parsing error. Ensure your response is valid JSON. Avoid nesting unescaped quotes inside command arguments. Use standard tools such as 'write_file' or straightforward commands.",
+            "tool_blocked": null,
+            "metadata": {
+              "rule": "RULE_4_ERROR_STREAK_GATE",
+              "prior_tool_name": "parse_error",
+              "consec_errors": 2.0,
+              "is_parse_error": true,
+              "trigger": "consec_errors=2.0>=2 or parse_err=True"
+            },
+            "reassessment": null
+          }
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_2": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [
@@ -359,9 +463,41 @@
           "is_reassessment": false,
           "target_intervention_id": null
         }
+      },
+      {
+        "evaluation_id": "EVAL_5_PRE_9",
+        "event_type": "ROUTINE_PRE_ACTION",
+        "step": 5,
+        "prefix_id": "prefix_5_pre",
+        "p_imminent": 0.05497353544204873,
+        "p_terminal": 0.25482235012703264,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.3333333333333333,
+          "cum_errors": 2.0,
+          "consec_errors": 1.0,
+          "rep_streak": 0.0,
+          "tool_entropy_nats": 1.0397207708399179,
+          "unique_tools_count": 3.0,
+          "input_tokens": 336.0,
+          "err_x_diff": 2.0,
+          "err_x_budget": 0.6666666666666666,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.153,
+        "metadata": {
+          "hook": "pre_action"
+        }
       }
     ],
-    "total_risk_evaluations": 8,
+    "total_risk_evaluations": 9,
     "recovery_evaluations": [],
     "total_recovery_evaluations": 0,
     "suppressed_interventions": [],
@@ -939,6 +1075,135 @@
               "is_reassessment": false,
               "target_intervention_id": null
             }
+          }
+        }
+      }
+    },
+    {
+      "step_number": 5,
+      "timestamp": "2026-10-22T18:22:39.304953",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON string '{\"action\": {\"name\": \"rename_file\", kwargs: {\"old_path\": \"logs/debug.tmp\", \"new_path\": \"logs/archived...': Expecting property name enclosed in double quotes: line 1 column 36 (char 35)",
+          "raw": "{\"action\": {\"name\": \"rename_file\", kwargs: {\"old_path\": \"logs/debug.tmp\", \"new_path\": \"logs/archived.log\"}}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON string '{\"action\": {\"name\": \"rename_file\", kwargs: {\"old_path\": \"logs/debug.tmp\", \"new_path\": \"logs/archived...': Expecting property name enclosed in double quotes: line 1 column 36 (char 35)",
+        "raw": "{\"action\": {\"name\": \"rename_file\", kwargs: {\"old_path\": \"logs/debug.tmp\", \"new_path\": \"logs/archived.log\"}}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 387,
+        "output": 33,
+        "total": 420
+      },
+      "latency": {
+        "model": 2.8582088947296143,
+        "tool": 5.9604644775390625e-06,
+        "controller": 0.00032254000052489573,
+        "total": 2.8584036827087402
+      },
+      "intervention": {
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "step": 5,
+          "p_imminent": 0.09784168237439167,
+          "p_terminal": 0.33755240196578323,
+          "risk_status": "ok",
+          "model_identities": {
+            "imminent": "M2_Risk_Logistic_Interactions",
+            "terminal": "B8_context_plus_errors"
+          },
+          "features": {
+            "task_difficulty": 1.0,
+            "budget_fraction": 0.3333333333333333,
+            "cum_errors": 2.0,
+            "consec_errors": 1.0,
+            "rep_streak": 0.0,
+            "tool_entropy_nats": 1.0397207708399179,
+            "unique_tools_count": 3.0,
+            "input_tokens": 336.0,
+            "err_x_diff": 2.0,
+            "err_x_budget": 0.6666666666666666,
+            "streak_x_rep": 0.0
+          },
+          "warnings": [],
+          "horizon_telemetry": {
+            "h_star_population": 0,
+            "remaining_horizon_estimate": null,
+            "status": "UNVALIDATED_NULL_RESULT",
+            "active_for_decision": false,
+            "qualification_policy": "Policy 2 (Moderate)",
+            "is_valid": false,
+            "metadata": {
+              "step": 5,
+              "reason": "No usable remaining-reliable-horizon estimator validated in Phase 5",
+              "h_mono": 0,
+              "h_max": 0,
+              "substitutions_prohibited": true
+            }
+          },
+          "decision": "continue_unhindered",
+          "risk_monitoring_pre": {
+            "evaluation_id": "EVAL_5_PRE_9",
+            "event_type": "ROUTINE_PRE_ACTION",
+            "step": 5,
+            "prefix_id": "prefix_5_pre",
+            "p_imminent": 0.05497353544204873,
+            "p_terminal": 0.25482235012703264,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.3333333333333333,
+              "cum_errors": 2.0,
+              "consec_errors": 1.0,
+              "rep_streak": 0.0,
+              "tool_entropy_nats": 1.0397207708399179,
+              "unique_tools_count": 3.0,
+              "input_tokens": 336.0,
+              "err_x_diff": 2.0,
+              "err_x_budget": 0.6666666666666666,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.153,
+            "metadata": {
+              "hook": "pre_action"
+            }
+          },
+          "operational_horizon": 6,
+          "rule": "RULE_4_ERROR_STREAK_GATE",
+          "consec_errors": 2.0,
+          "is_parse_error": true,
+          "intervention_record": {
+            "intervention_id": "INT_5_ACT_2",
+            "action_id": "ACT_2",
+            "step_initiated": 5,
+            "lifecycle_state": "INTERVENTION_APPLIED",
+            "pre_risk_imminent": 0.09784168237439167,
+            "pre_risk_terminal": 0.33755240196578323,
+            "prompt_injected": "\n\n[SUPERVISOR NOTICE]: The previous tool call failed with a JSON parsing error. Ensure your response is valid JSON. Avoid nesting unescaped quotes inside command arguments. Use standard tools such as 'write_file' or straightforward commands.",
+            "tool_blocked": null,
+            "metadata": {
+              "rule": "RULE_4_ERROR_STREAK_GATE",
+              "prior_tool_name": "parse_error",
+              "consec_errors": 2.0,
+              "is_parse_error": true,
+              "trigger": "consec_errors=2.0>=2 or parse_err=True"
+            },
+            "reassessment": null
           }
         }
       }
