@@ -67,18 +67,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 2,
-    "total_tool_calls": 2,
+    "total_steps": 3,
+    "total_tool_calls": 3,
     "total_tokens": {
-      "input": 460,
-      "output": 97,
-      "total": 557
+      "input": 801,
+      "output": 136,
+      "total": 937
     },
     "total_latency": {
-      "model": 7.754762172698975,
-      "tool": 0.000423431396484375,
-      "controller": 3.834900235233363e-05,
-      "total": 7.755213499069214
+      "model": 11.048691511154175,
+      "tool": 10.01433777809143,
+      "controller": 7.283400191226974e-05,
+      "total": 21.063074588775635
     },
     "termination_reason": null,
     "success": false,
@@ -86,9 +86,24 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 3,
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 3,
+          "error_text": "Command '['python3', '/tmp/agent_workspace_ii6_2k0e/.temp_script.py']' timed out after 10 seconds"
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_2": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [],
@@ -172,6 +187,44 @@
         "prompt_injected": false,
         "injected_tokens": 0,
         "metadata": {}
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-22T20:07:59.374766",
+      "agent_action": {
+        "name": "execute_python",
+        "kwargs": {
+          "code": "import subprocess; subprocess.run(['python3', 'temp.py'], capture_output=True, text=True)"
+        }
+      },
+      "tool_name": "execute_python",
+      "tool_input": {
+        "code": "import subprocess; subprocess.run(['python3', 'temp.py'], capture_output=True, text=True)"
+      },
+      "tool_output": null,
+      "error": "Command '['python3', '/tmp/agent_workspace_ii6_2k0e/.temp_script.py']' timed out after 10 seconds",
+      "tokens": {
+        "input": 341,
+        "output": 39,
+        "total": 380
+      },
+      "latency": {
+        "model": 3.2939293384552,
+        "tool": 10.013914346694946,
+        "controller": 3.4484999559936114e-05,
+        "total": 13.307861089706421
+      },
+      "intervention": {
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 3,
+          "error_text": "Command '['python3', '/tmp/agent_workspace_ii6_2k0e/.temp_script.py']' timed out after 10 seconds"
+        }
       }
     }
   ]
