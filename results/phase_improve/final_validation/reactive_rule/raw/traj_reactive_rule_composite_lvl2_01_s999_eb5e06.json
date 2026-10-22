@@ -76,18 +76,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 2,
-    "total_tool_calls": 2,
+    "total_steps": 3,
+    "total_tool_calls": 3,
     "total_tokens": {
-      "input": 464,
-      "output": 92,
-      "total": 556
+      "input": 802,
+      "output": 115,
+      "total": 917
     },
     "total_latency": {
-      "model": 7.392240285873413,
-      "tool": 0.0004169940948486328,
-      "controller": 4.003899994131643e-05,
-      "total": 7.392686605453491
+      "model": 9.499538898468018,
+      "tool": 0.0790402889251709,
+      "controller": 0.00011883300066983793,
+      "total": 9.578672170639038
     },
     "termination_reason": null,
     "success": false,
@@ -95,9 +95,24 @@
     "failure_step": null,
     "evaluator_result": null,
     "final_environment_state": null,
-    "interventions": [],
-    "total_interventions": 0,
-    "intervention_types": {},
+    "interventions": [
+      {
+        "step": 3,
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 3,
+          "error_text": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_wor"
+        }
+      }
+    ],
+    "total_interventions": 1,
+    "intervention_types": {
+      "ACT_2": 1
+    },
     "reassessments": [],
     "total_reassessments": 0,
     "risk_evaluations": [],
@@ -181,6 +196,44 @@
         "prompt_injected": false,
         "injected_tokens": 0,
         "metadata": {}
+      }
+    },
+    {
+      "step_number": 3,
+      "timestamp": "2026-10-22T20:08:43.681160",
+      "agent_action": {
+        "name": "execute_command",
+        "kwargs": {
+          "command": "python app.py"
+        }
+      },
+      "tool_name": "execute_command",
+      "tool_input": {
+        "command": "python app.py"
+      },
+      "tool_output": null,
+      "error": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_workspace__7nu9fbj/app.py\", line 3, in <module>\n    from config import db_host\nModuleNotFoundError: No module named 'config'\n",
+      "tokens": {
+        "input": 338,
+        "output": 23,
+        "total": 361
+      },
+      "latency": {
+        "model": 2.1072986125946045,
+        "tool": 0.07862329483032227,
+        "controller": 7.87940007285215e-05,
+        "total": 2.185985565185547
+      },
+      "intervention": {
+        "action_id": "ACT_2",
+        "blocked": false,
+        "prompt_injected": true,
+        "injected_tokens": 75,
+        "metadata": {
+          "strategy": "reactive_error_reassessment",
+          "step": 3,
+          "error_text": "Command execution failed:\nSTDOUT:\n\nSTDERR:\nTraceback (most recent call last):\n  File \"/tmp/agent_wor"
+        }
       }
     }
   ]
