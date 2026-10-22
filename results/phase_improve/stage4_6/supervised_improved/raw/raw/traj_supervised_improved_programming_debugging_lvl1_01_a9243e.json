@@ -67,18 +67,18 @@
     },
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "model_id": "Qwen/Qwen2.5-7B-Instruct",
-    "total_steps": 3,
-    "total_tool_calls": 2,
+    "total_steps": 4,
+    "total_tool_calls": 3,
     "total_tokens": {
-      "input": 828,
-      "output": 127,
-      "total": 955
+      "input": 1250,
+      "output": 142,
+      "total": 1392
     },
     "total_latency": {
-      "model": 10.07813572883606,
-      "tool": 0.07572507858276367,
-      "controller": 0.0012193009999919013,
-      "total": 10.154546737670898
+      "model": 11.601609230041504,
+      "tool": 0.07573246955871582,
+      "controller": 0.0016563670001232822,
+      "total": 11.678355932235718
     },
     "termination_reason": null,
     "success": false,
@@ -469,9 +469,75 @@
           "is_reassessment": true,
           "target_intervention_id": "INT_2_ACT_3"
         }
+      },
+      {
+        "evaluation_id": "EVAL_4_PRE_7",
+        "event_type": "ROUTINE_PRE_ACTION",
+        "step": 4,
+        "prefix_id": "prefix_4_pre",
+        "p_imminent": 0.05132404977414612,
+        "p_terminal": 0.22469965673931472,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.26666666666666666,
+          "cum_errors": 1.0,
+          "consec_errors": 0.0,
+          "rep_streak": 0.0,
+          "tool_entropy_nats": 1.0986122886681096,
+          "unique_tools_count": 3.0,
+          "input_tokens": 344.0,
+          "err_x_diff": 1.0,
+          "err_x_budget": 0.26666666666666666,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.289,
+        "metadata": {
+          "hook": "pre_action"
+        }
+      },
+      {
+        "evaluation_id": "EVAL_4_POST_8",
+        "event_type": "ROUTINE_POST_EXECUTION",
+        "step": 4,
+        "prefix_id": "prefix_4_post",
+        "p_imminent": 0.05151636630896938,
+        "p_terminal": 0.22469965673931472,
+        "status": "ok",
+        "is_valid": true,
+        "features_changed": true,
+        "intervention_followed": false,
+        "intervention_id": null,
+        "target_action_id": null,
+        "features_used": {
+          "task_difficulty": 1.0,
+          "budget_fraction": 0.26666666666666666,
+          "cum_errors": 1.0,
+          "consec_errors": 0.0,
+          "rep_streak": 1.0,
+          "tool_entropy_nats": 1.0397207708399179,
+          "unique_tools_count": 3.0,
+          "input_tokens": 422.0,
+          "err_x_diff": 1.0,
+          "err_x_budget": 0.26666666666666666,
+          "streak_x_rep": 0.0
+        },
+        "warnings": [],
+        "latency_ms": 0.09,
+        "metadata": {
+          "hook": "post_execution",
+          "is_reassessment": false,
+          "target_intervention_id": null
+        }
       }
     ],
-    "total_risk_evaluations": 6,
+    "total_risk_evaluations": 8,
     "recovery_evaluations": [],
     "total_recovery_evaluations": 0,
     "suppressed_interventions": [],
@@ -958,6 +1024,142 @@
               "hook": "post_execution",
               "is_reassessment": true,
               "target_intervention_id": "INT_2_ACT_3"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step_number": 4,
+      "timestamp": "2026-10-22T16:33:36.752284",
+      "agent_action": {
+        "name": "finish",
+        "kwargs": {}
+      },
+      "tool_name": "finish",
+      "tool_input": {},
+      "tool_output": "Task finished.",
+      "error": null,
+      "tokens": {
+        "input": 422,
+        "output": 15,
+        "total": 437
+      },
+      "latency": {
+        "model": 1.5234735012054443,
+        "tool": 7.3909759521484375e-06,
+        "controller": 0.00043706600013138086,
+        "total": 1.5238091945648193
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {
+          "step": 4,
+          "p_imminent": 0.05151636630896938,
+          "p_terminal": 0.22469965673931472,
+          "risk_status": "ok",
+          "model_identities": {
+            "imminent": "M2_Risk_Logistic_Interactions",
+            "terminal": "B8_context_plus_errors"
+          },
+          "features": {
+            "task_difficulty": 1.0,
+            "budget_fraction": 0.26666666666666666,
+            "cum_errors": 1.0,
+            "consec_errors": 0.0,
+            "rep_streak": 1.0,
+            "tool_entropy_nats": 1.0397207708399179,
+            "unique_tools_count": 3.0,
+            "input_tokens": 422.0,
+            "err_x_diff": 1.0,
+            "err_x_budget": 0.26666666666666666,
+            "streak_x_rep": 0.0
+          },
+          "warnings": [],
+          "horizon_telemetry": {
+            "h_star_population": 0,
+            "remaining_horizon_estimate": null,
+            "status": "UNVALIDATED_NULL_RESULT",
+            "active_for_decision": false,
+            "qualification_policy": "Policy 2 (Moderate)",
+            "is_valid": false,
+            "metadata": {
+              "step": 4,
+              "reason": "No usable remaining-reliable-horizon estimator validated in Phase 5",
+              "h_mono": 0,
+              "h_max": 0,
+              "substitutions_prohibited": true
+            }
+          },
+          "decision": "observation_unaltered",
+          "risk_monitoring_pre": {
+            "evaluation_id": "EVAL_4_PRE_7",
+            "event_type": "ROUTINE_PRE_ACTION",
+            "step": 4,
+            "prefix_id": "prefix_4_pre",
+            "p_imminent": 0.05132404977414612,
+            "p_terminal": 0.22469965673931472,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.26666666666666666,
+              "cum_errors": 1.0,
+              "consec_errors": 0.0,
+              "rep_streak": 0.0,
+              "tool_entropy_nats": 1.0986122886681096,
+              "unique_tools_count": 3.0,
+              "input_tokens": 344.0,
+              "err_x_diff": 1.0,
+              "err_x_budget": 0.26666666666666666,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.289,
+            "metadata": {
+              "hook": "pre_action"
+            }
+          },
+          "operational_horizon": 8,
+          "risk_monitoring_post": {
+            "evaluation_id": "EVAL_4_POST_8",
+            "event_type": "ROUTINE_POST_EXECUTION",
+            "step": 4,
+            "prefix_id": "prefix_4_post",
+            "p_imminent": 0.05151636630896938,
+            "p_terminal": 0.22469965673931472,
+            "status": "ok",
+            "is_valid": true,
+            "features_changed": true,
+            "intervention_followed": false,
+            "intervention_id": null,
+            "target_action_id": null,
+            "features_used": {
+              "task_difficulty": 1.0,
+              "budget_fraction": 0.26666666666666666,
+              "cum_errors": 1.0,
+              "consec_errors": 0.0,
+              "rep_streak": 1.0,
+              "tool_entropy_nats": 1.0397207708399179,
+              "unique_tools_count": 3.0,
+              "input_tokens": 422.0,
+              "err_x_diff": 1.0,
+              "err_x_budget": 0.26666666666666666,
+              "streak_x_rep": 0.0
+            },
+            "warnings": [],
+            "latency_ms": 0.09,
+            "metadata": {
+              "hook": "post_execution",
+              "is_reassessment": false,
+              "target_intervention_id": null
             }
           }
         }
