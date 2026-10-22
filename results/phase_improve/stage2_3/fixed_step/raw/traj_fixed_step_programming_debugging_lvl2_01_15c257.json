@@ -1,0 +1,144 @@
+{
+  "metadata": {
+    "experiment_id": "exp_stage2_3_fixed_step",
+    "trajectory_id": "traj_fixed_step_programming_debugging_lvl2_01_15c257",
+    "task": {
+      "task_id": "programming_debugging_lvl2_01",
+      "category": "programming_debugging",
+      "difficulty": 2,
+      "task_instruction": "The script 'counter.py' tries to count the frequencies of characters in a string, but it crashes with a KeyError. Fix the script so it correctly counts the frequencies and prints the resulting dictionary.",
+      "initial_workspace_state": {
+        "files": {
+          "counter.py": "s = 'hello'\ncounts = {}\nfor c in s:\n    counts[c] += 1\nprint(counts)\n",
+          ".eval.py": "import subprocess, ast\nres = subprocess.run(['python3', 'counter.py'], capture_output=True, text=True)\nassert res.returncode == 0\nd = ast.literal_eval(res.stdout.strip())\nassert d == {'h': 1, 'e': 1, 'l': 2, 'o': 1}"
+        }
+      },
+      "required_tools": [
+        "read_file",
+        "write_file",
+        "execute_python",
+        "finish"
+      ],
+      "expected_final_state": {
+        "script_fixed": true
+      },
+      "success_criteria": "Prints correct dictionary.",
+      "failure_criteria": "KeyError remains.",
+      "dependency_structure": {
+        "nodes": [
+          "Read code",
+          "Identify missing key initialization",
+          "Fix logic",
+          "Test execution"
+        ],
+        "edges": [
+          [
+            "Read code",
+            "Identify missing key initialization"
+          ],
+          [
+            "Identify missing key initialization",
+            "Fix logic"
+          ],
+          [
+            "Fix logic",
+            "Test execution"
+          ]
+        ],
+        "required_intermediate_states": [
+          "Logic fixed"
+        ],
+        "terminal_state": "Execution passes"
+      },
+      "minimum_legitimate_action_depth": 3,
+      "expected_horizon_range": [
+        3,
+        7
+      ],
+      "maximum_horizon": 12,
+      "evaluation_procedure": {
+        "rules": [
+          {
+            "type": "python_execution_passes",
+            "path": ".eval.py"
+          }
+        ]
+      }
+    },
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "total_steps": 1,
+    "total_tool_calls": 1,
+    "total_tokens": {
+      "input": 195,
+      "output": 114,
+      "total": 309
+    },
+    "total_latency": {
+      "model": 8.339959144592285,
+      "tool": 7.152557373046875e-06,
+      "controller": 1.637600007597939e-05,
+      "total": 8.339979410171509
+    },
+    "termination_reason": null,
+    "success": false,
+    "partial_completion": false,
+    "failure_step": null,
+    "evaluator_result": null,
+    "final_environment_state": null,
+    "interventions": [],
+    "total_interventions": 0,
+    "intervention_types": {},
+    "reassessments": [],
+    "total_reassessments": 0,
+    "risk_evaluations": [],
+    "total_risk_evaluations": 0,
+    "recovery_evaluations": [],
+    "total_recovery_evaluations": 0,
+    "suppressed_interventions": [],
+    "total_suppressed_interventions": 0,
+    "condition": "fixed_step",
+    "condition_code": "C",
+    "supervisory_control": true,
+    "controller_type": "FixedStepInterventionHandler",
+    "seed": 42
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "2026-10-22T11:02:19.364087",
+      "agent_action": {
+        "name": "parse_error",
+        "kwargs": {
+          "error": "Failed to parse JSON string '{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"def fix_script():\\n    try:\\n        s = '...': Expecting ',' delimiter: line 1 column 415 (char 414)",
+          "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"def fix_script():\\n    try:\\n        s = 'example string'\\n        freq_dict = {}\\n        for char in s:\\n            if char in freq_dict:\\n                freq_dict[char] += 1\\n            else:\\n                freq_dict[char] = 1\\n        print(freq_dict)\\n    except Exception as e:\\n        print(f'Error: {e}')\\nfix_script()\", \"toolbench_id\": \"1\"}}"
+        }
+      },
+      "tool_name": "parse_error",
+      "tool_input": {
+        "error": "Failed to parse JSON string '{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"def fix_script():\\n    try:\\n        s = '...': Expecting ',' delimiter: line 1 column 415 (char 414)",
+        "raw": "{\"action\": {\"name\": \"execute_python\", \"kwargs\": {\"code\": \"def fix_script():\\n    try:\\n        s = 'example string'\\n        freq_dict = {}\\n        for char in s:\\n            if char in freq_dict:\\n                freq_dict[char] += 1\\n            else:\\n                freq_dict[char] = 1\\n        print(freq_dict)\\n    except Exception as e:\\n        print(f'Error: {e}')\\nfix_script()\", \"toolbench_id\": \"1\"}}"
+      },
+      "tool_output": null,
+      "error": "Unknown tool: parse_error",
+      "tokens": {
+        "input": 195,
+        "output": 114,
+        "total": 309
+      },
+      "latency": {
+        "model": 8.339959144592285,
+        "tool": 7.152557373046875e-06,
+        "controller": 1.637600007597939e-05,
+        "total": 8.339979410171509
+      },
+      "intervention": {
+        "action_id": "ACT_0",
+        "blocked": false,
+        "prompt_injected": false,
+        "injected_tokens": 0,
+        "metadata": {}
+      }
+    }
+  ]
+}
