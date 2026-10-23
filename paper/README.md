@@ -2,7 +2,8 @@
 
 This directory contains the complete LaTeX source, figures, tables, and verification artifacts for the research paper:
 
-> **Predictive Supervisory Control for Autonomous Tool-Using Language Agents: Architecture, Deliverable Guarding, and Empirical Evaluation**  
+> **Predictive Horizon Adaptation for Reliable Long-Horizon LLM Agents**  
+> *Subtitle:* An Empirical Study of Runtime Supervisory Control, Deliverable Guarding, and the Limits of Horizon Lookahead  
 > *Author:* Sree Teja Dusi
 
 ---
@@ -76,10 +77,11 @@ pip install matplotlib numpy
 * **Compute:** Cloud NVIDIA Tesla T4 GPU (15 GB VRAM)
 * **Cohort Size:** 144 executed trajectories across 36 strictly matched task-seed instances
 * **Benchmark Results:**
-  * Proposed Improved Controller: **16/36 (44.4%)** clean passes (95% Wilson CI: [29.5%, 60.4%])
+  * Evaluated Controller: **16/36 (44.4%)** clean passes (95% Wilson CI: [29.5%, 60.4%])
   * Unassisted Baseline: **14/36 (38.9%)** clean passes
   * Fixed-Step Baseline: **14/36 (38.9%)** clean passes
   * Reactive-Rule Baseline: **13/36 (36.1%)** clean passes
-  * Paired Discordant Wins: **+4/-2** vs. unassisted, **+3/-1** vs. fixed-step, **+3/-0** vs. reactive-rule
-  * Level 2 Multi-Step Tasks: **3/15 (20.0%)** vs. **1/15 (6.7%)** unassisted ($3\times$ gain)
-  * Programming & Debugging: **3/6 (50.0%)** vs. **0/6 (0.0%)** unassisted
+  * Paired Discordant Margins: **+4/-2** vs. unassisted ($p=0.6875$), **+3/-1** vs. fixed-step ($p=0.6250$), **+3/-0** vs. reactive-rule ($p=0.2500$)
+  * Level 2 Multi-Step Tasks: **3/15 (20.0%)** vs. **1/15 (6.7%)** unassisted (exploratory)
+  * Programming & Debugging: **3/6 (50.0%)** vs. **0/6 (0.0%)** unassisted (exploratory)
+  * Overhead: +14.8% latency ($p=0.3622$), +18.1% tokens ($p=0.0945$)

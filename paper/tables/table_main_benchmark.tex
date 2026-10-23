@@ -5,17 +5,20 @@
 \toprule
 \textbf{Experimental Condition} & \textbf{Formal Code} & \textbf{Clean Pass Rate} & \textbf{95\% Wilson CI} & \textbf{State Match} & \textbf{Latency (s)} & \textbf{Tokens} \\
 \midrule
-\textbf{Proposed Controller} & \texttt{POL\_IMPROVED} & \textbf{16/36 (44.4\%)} & [29.5\%, 60.4\%] & \textbf{17/36 (47.2\%)} & 23.4 & 3,120 \\
+\textbf{Evaluated Controller} & \texttt{POL\_IMPROVED} & \textbf{16/36 (44.4\%)} & [29.5\%, 60.4\%] & \textbf{17/36 (47.2\%)} & 23.4 & 3,120 \\
 Unassisted Baseline & \texttt{BASE\_0} & 14/36 (38.9\%) & [24.8\%, 55.1\%] & 14/36 (38.9\%) & 20.4 & 2,642 \\
 Fixed-Step Baseline & \texttt{BASE\_1} & 14/36 (38.9\%) & [24.8\%, 55.1\%] & 16/36 (44.4\%) & 20.3 & 2,810 \\
 Reactive-Rule Baseline & \texttt{BASE\_2} & 13/36 (36.1\%) & [22.5\%, 52.4\%] & 15/36 (41.7\%) & 23.6 & 2,914 \\
 \midrule
-\multicolumn{7}{l}{\textbf{Paired Hypothesis Testing against Proposed Controller (Exact McNemar Test):}} \\
-\multicolumn{7}{l}{-- vs. Unassisted: Discordant $+4 / -2$ (Contingency: 12, 4, 2, 18), Two-Sided $p = 0.6875$ (Wilcoxon Latency $p=0.3622$, Tokens $p=0.0945$)} \\
-\multicolumn{7}{l}{-- vs. Fixed-Step: Discordant $+3 / -1$ (Contingency: 13, 3, 1, 19), Two-Sided $p = 0.6250$ (Wilcoxon Latency $p=0.1126$, Tokens $p=0.3624$)} \\
-\multicolumn{7}{l}{-- vs. Reactive-Rule: Discordant $+3 / -0$ (Contingency: 13, 3, 0, 20), Two-Sided $p = 0.2500$ (Wilcoxon Latency $p=1.0000$, Tokens $p=0.2312$)} \\
+\multicolumn{7}{c}{\textbf{Paired Statistical Comparisons against Evaluated Controller ($N=36$ Matched Instances)}} \\
+\midrule
+\textbf{Baseline Comparison} & \textbf{Discordant ($b/c$)} & \textbf{Contingency Table} & \textbf{Exact McNemar $p$} & \textbf{Holm $\alpha$} & \textbf{Latency $p$} & \textbf{Tokens $p$} \\
+\midrule
+vs. Unassisted Baseline & $+4 / -2$ & $[12, 4, 2, 18]$ & $p = 0.6875$ & 0.050 & $p = 0.3622$ & $p = 0.0945$ \\
+vs. Fixed-Step Baseline & $+3 / -1$ & $[13, 3, 1, 19]$ & $p = 0.6250$ & 0.025 & $p = 0.1126$ & $p = 0.3624$ \\
+vs. Reactive-Rule Baseline & $+3 / -0$ & $[13, 3, 0, 20]$ & $p = 0.2500$ & 0.017 & $p = 1.0000$ & $p = 0.2312$ \\
 \bottomrule
 \end{tabular}
-\caption{Main Empirical Evaluation Results across $N=36$ matched task-seed instances on \texttt{Qwen/Qwen2.5-7B-Instruct} (4-bit NF4). In all paired comparisons, the proposed controller achieves positive net win margins ($+2, +2, +3$), with bounded latency ($+14.8\%$) and token ($+18.1\%$) overhead.}
+\caption{Main Empirical Evaluation Results across $N=36$ matched task-seed instances on \texttt{Qwen/Qwen2.5-7B-Instruct} (4-bit NF4). In all paired comparisons, the evaluated controller achieves positive net win margins ($+2, +2, +3$), with bounded latency ($+14.8\%$) and token ($+18.1\%$) overhead. Differences do not cross significance thresholds ($p > 0.05$) and represent positive directional trends.}
 \label{tab:main_benchmark}
 \end{table*}

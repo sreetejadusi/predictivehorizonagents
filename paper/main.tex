@@ -20,7 +20,10 @@
     urlcolor=blue!70!black
 }
 
-\title{\textbf{Predictive Supervisory Control for Autonomous Tool-Using Language Agents: Architecture, Deliverable Guarding, and Empirical Evaluation}}
+\title{
+  \textbf{Predictive Horizon Adaptation for Reliable Long-Horizon LLM Agents} \\[0.5ex]
+  \Large An Empirical Study of Runtime Supervisory Control, Deliverable Guarding, and the Limits of Horizon Lookahead
+}
 
 \author{
   \textbf{Sree Teja Dusi} \\
@@ -35,186 +38,165 @@
 \maketitle
 
 \begin{abstract}
-Autonomous Large Language Model (LLM) agents operating in digital tool environments frequently suffer from compounding errors, repetitive action loops, and premature termination before resolving task objectives. Existing paradigms rely either on unconstrained in-context autoregressive reasoning (e.g., ReAct), which exhibits severe confirmation bias once errors arise, or episodic retrospective reflection (e.g., Reflexion), which incurs massive computational waste by discarding entire trajectories and re-executing from scratch. In this paper, we propose an external, model-agnostic \textbf{Predictive Supervisory Controller} that provides intra-episode runtime monitoring, calibrated risk gating, repetition suppression, and active deliverable verification. The controller dynamically intercepts high-risk transitions and blocked completions in-flight, injecting targeted diagnostic prompts without requiring parameter fine-tuning. We conduct a rigorous, pre-registered empirical benchmark evaluating the proposed controller on the real open-weights \texttt{Qwen/Qwen2.5-7B-Instruct} model (4-bit NF4 quantized) running on an NVIDIA Tesla T4 GPU. Across a paired cohort of 144 live episodes ($N=36$ strictly matched task-seed instances across 12 diverse operational environments and three random seeds), the proposed controller achieves an observed clean pass rate of \textbf{44.4\% (16/36)}, compared to \textbf{38.9\% (14/36)} for unassisted execution, \textbf{38.9\% (14/36)} for periodic fixed-step intervention, and \textbf{36.1\% (13/36)} for reactive rule-based error recovery. In paired comparisons, the controller achieves positive net win margins across all three baselines ($+4/-2$ vs. unassisted, $+3/-1$ vs. fixed-step, $+3/-0$ vs. reactive rule), with a marked $3\times$ pass rate improvement on complex multi-step tasks (20.0\% vs. 6.7\%) and a rise from 0.0\% to 50.0\% on programming and debugging tasks. Computational overhead remains strictly bounded ($+14.8\%$ latency, $+18.1\%$ tokens). While exact McNemar tests indicate that overall rate differences at $N=36$ represent positive directional trends rather than statistically significant divergence ($p = 0.6875$), qualitative trajectory auditing confirms that external deliverable guarding causally rescues agents from hallucinatory premature termination.
+Autonomous tool-using language-model agents hold significant promise for complex, multi-step problem solving, yet they remain vulnerable to compounding execution errors, repetitive action deadlocks, and premature task completion. In this work, we examine the problem of agent reliability through the lens of our original research objective: \textit{Predictive Horizon Adaptation}---dynamically forecasting an agent's safe operational horizon to adapt supervisory oversight. We first report an essential empirical finding: multi-step population lookahead estimation ($H^*$) collapses to zero on real, stochastic language-model trajectories ($H^*=0$), rendering dynamic multi-step lookahead unvalidated. Motivated by this boundary, we investigate the empirical feasibility of an external, model-agnostic runtime supervisory controller operating on step-wise risk monitoring, repetition/error streak detection, selective intervention, and active \textbf{deliverable-integrity guarding}. The controller monitors proposed tool calls in real time and intercepts premature completion actions when required workspace artifacts remain unpersisted, uncreated, or unmodified.
+
+We conduct a pre-registered, strictly matched empirical comparison evaluating the system on the open-weights foundation model \texttt{Qwen/Qwen2.5-7B-Instruct} (4-bit NF4 quantized) on a cloud NVIDIA Tesla T4 GPU. Across 144 executed trajectories ($N=36$ matched task-seed instances spanning 12 benchmark tasks in six operational domains and three random seeds), the evaluated controller achieved an observed clean pass rate of \textbf{44.4\% (16/36)} [95\% Wilson CI: 29.5\%, 60.4\%], compared to \textbf{38.9\% (14/36)} for unassisted execution, \textbf{38.9\% (14/36)} for periodic fixed-step intervention, and \textbf{36.1\% (13/36)} for reactive rule-based error recovery. In paired comparisons, the controller achieved positive net discordant margins across all baselines ($+4/-2$ vs. unassisted, $+3/-1$ vs. fixed-step, $+3/-0$ vs. reactive rule). In paired exact McNemar tests, these overall rate differences are \textbf{not statistically significant} ($p = 0.6875$ vs. unassisted, $p = 0.2500$ vs. reactive rule) and constitute positive directional evidence rather than demonstrated general superiority. Exploratory subgroup analysis suggests that gains are concentrated in complex multi-step tasks (Level 2: 20.0\% vs. 6.7\%) and programming/debugging tasks (50.0\% vs. 0.0\%), where qualitative trajectory audits confirm that deliverable guarding prevents hallucinatory exits without imposing substantial latency (+14.8\%) or token (+18.1\%) overhead.
 \end{abstract}
 
 \section{Introduction}
 
-Autonomous agents powered by Large Language Models (LLMs) represent a significant shift in artificial intelligence, moving beyond static question answering toward interactive problem solving in digital environments~\cite{yao2022react,schick2023toolformer}. By issuing tool calls to shell interpreters, file systems, code execution engines, and web APIs, agents can automate complex workflows spanning software engineering~\cite{yang2024sweagent}, data analysis, and multi-step system administration.
+Large Language Models (LLMs) deployed as autonomous agents interact with external digital environments via shell commands, code interpreters, filesystems, and web APIs~\cite{yao2022react,schick2023toolformer}. While promising for automating software engineering~\cite{yang2024sweagent} and data manipulation workflows, deploying 7B-parameter open-weights agents in long-horizon environments reveals substantial operational fragility. Small deviations in initial tool invocations or misinterpreted observations frequently trigger compounding failures~\cite{dziri2023faith}, leaving agents stuck in execution deadlocks or causing them to abandon partially completed tasks.
 
-Despite these capabilities, deploying open-weights 7B-parameter models as autonomous agents remains fraught with operational unreliability. In multi-step horizons, autoregressive language models suffer from rapid error compounding~\cite{dziri2023faith}: an initial invalid argument or misunderstood observation frequently initiates a cascade of catastrophic hallucinations. In practice, modern tool-using agents exhibit two primary failure pathologies:
-\begin{enumerate}[leftmargin=*]
-    \item \textbf{Premature Completion Hallucination:} The model tests a solution in an ephemeral execution shell or Python REPL, observes an expected output string, and erroneously concludes the task is resolved. Consequently, it invokes the terminal \texttt{finish} action while the primary deliverable files on disk remain uncreated, empty, or unmodified.
-    \item \textbf{Deadlock Repetition Loops:} Upon encountering a runtime exception or uninformative tool error, the model repeatedly dispatches identical or trivial syntactic variations of the failed command, exhausting its execution budget without making progress.
-\end{enumerate}
+Our investigation began with a specific research objective: \textbf{Predictive Horizon Adaptation}. Drawing from classical model predictive control and runtime verification~\cite{bartocci2018runtime,khanal2024runtime}, the hypothesis was that an external supervisory component could dynamically forecast the agent's safe operational horizon $H$ (the number of consecutive autonomous steps the agent can safely execute before an unrecoverable failure occurs), scaling supervisory oversight accordingly. However, preliminary empirical probing on real LLM trajectories revealed a fundamental limitation: open-weights 7B agents exhibit extreme stochastic error bifurcation. A minor variance in command formatting can abruptly transition trajectory dynamics from complete success to fatal crash. Consequently, multi-step population lookahead horizon estimators collapsed to an empirical horizon of zero ($H^* = 0$), leaving multi-step horizon prediction unvalidated.
 
-Existing literature attempts to mitigate these failures via two dominant paradigms. The first paradigm, exemplified by ReAct~\cite{yao2022react}, relies on in-context reasoning interleaving thoughts and actions within the agent's primary prompt. However, when an error occurs, the model's autoregressive self-conditioning frequently induces confirmation bias, leading the agent to generate plausible-sounding rationalizations that reinforce its erroneous belief state. The second paradigm, exemplified by Reflexion~\cite{shinn2023reflexion}, implements episodic self-reflection. An external evaluator assesses the agent after the trial terminates; if the trial failed, the agent inspects verbal feedback and executes the entire task from scratch. While effective in static benchmarks, episodic re-execution is computationally expensive and operationally hazardous in interactive environments where environment modifications (e.g., database writes, file deletions, API invocations) cannot be rolled back.
-
-To address these limitations, we design, implement, and empirically validate an external \textbf{Predictive Supervisory Controller} for tool-using language agents. Rather than modifying internal model weights or relying on post-hoc episodic restarts, our controller operates as an orthogonal runtime supervisor outside the model's autoregressive generation context (Figure~\ref{fig:architecture}). It performs step-wise online risk estimation, suppresses action loops, and enforces \textbf{deliverable integrity guarding}---verifying that all required environmental artifacts exist, are non-empty, and differ from initial failure states before permitting task termination.
+Recognizing this boundary, we directed our empirical study toward establishing what \textit{can} be achieved via runtime supervisory control when multi-step lookahead is unavailable. We investigate an external, modular runtime supervisory controller operating on step-wise empirical risk scoring, action repetition detection, error streak tracking, and \textbf{deliverable-integrity guarding} (Figure~\ref{fig:architecture}). Rather than modifying model weights or relying on episodic re-runs from scratch~\cite{shinn2023reflexion}, the controller intercepts actions in-flight. It addresses a prevalent failure pathology observed in open-weights agents: \textit{premature completion hallucination}, wherein an agent tests a solution in an ephemeral shell or Python REPL, observes an expected string in the console, and invokes the terminal \texttt{finish} command while the primary target files on disk remain untouched or broken.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/fig_architecture.pdf}
-\caption{System Architecture of the Predictive Supervisory Controller. Operating externally to the agent's autoregressive generation loop, the supervisor monitors proposed actions $a_t$, evaluates deliverable integrity, estimates online failure risk $R(s_t, a_t)$, and injects structured corrective prompts when thresholds are breached.}
+\caption{Architecture of the Runtime Supervisory Controller. Positioned externally between the LLM agent and the environment tools, the supervisor monitors proposed actions $a_t$, verifies deliverable integrity upon proposed completion, estimates step-wise risk $R(s_t, a_t)$, and injects selective corrective prompts when thresholds are breached.}
 \label{fig:architecture}
 \end{figure*}
 
-To evaluate this framework rigorously, we conduct a pre-registered, strictly matched multi-seed empirical comparison using the real open-weights foundation model \texttt{Qwen/Qwen2.5-7B-Instruct}~\cite{qwen2024qwen25} (4-bit NF4 quantized~\cite{dettmers2024qlora}) running on a cloud NVIDIA Tesla T4 GPU. Across 144 executed trajectories ($N=36$ matched task-seed instances evaluated across four controlled conditions), we compare our proposed controller against unassisted execution, periodic fixed-step intervention, and a reactive error-rule baseline.
+To evaluate this framework rigorously, we conducted a matched, multi-seed empirical comparison using \texttt{Qwen/Qwen2.5-7B-Instruct}~\cite{qwen2024qwen25} (4-bit NF4 quantized~\cite{dettmers2024qlora}) running on a cloud NVIDIA Tesla T4 GPU. Evaluating 144 executed trajectories across 36 strictly matched task-seed instances, we compare the evaluated controller against unassisted execution, periodic fixed-step intervention, and a reactive error-rule baseline.
 
-\paragraph{Key Contributions:}
+\paragraph{Contributions of this Study:}
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Supervisory Controller Architecture:} We formulate a modular, model-agnostic supervisory framework that integrates intra-episode risk gating, action deduplication, and active deliverable verification.
-    \item \textbf{Matched GPU Benchmark:} We execute a fully matched 144-episode evaluation on real 7B LLM hardware across 12 diverse tasks in 6 operational domains and 3 independent random seeds, capturing full token counts, latency, and trajectory logs.
-    \item \textbf{Empirical Findings and Subgroup Dynamics:} We demonstrate that the controller achieves an overall clean pass rate of 44.4\% vs. 38.9\% unassisted (+4 wins / -2 losses in discordant pairs), with a marked $3\times$ performance multiplier on complex multi-step tasks (20.0\% vs. 6.7\%) and a jump from 0.0\% to 50.0\% on programming/debugging tasks.
-    \item \textbf{Causal Mechanism Identification:} We trace the specific mechanism of supervisory recovery through qualitative trajectory analysis, proving that deliverable guarding reliably catches and reverses hallucinatory premature exits.
-    \item \textbf{Epistemic Transparency on Lookahead Limits:} We document our pre-registered finding that multi-step population lookahead estimation ($H^*$) collapses on stochastic LLM trajectories ($H^*=0$), demonstrating why step-wise calibrated risk gating is the viable paradigm.
+    \item \textbf{Empirical Boundary Documentation:} We formally document the failure of multi-step population lookahead estimation ($H^*=0$) on stochastic 7B language-model trajectories, establishing a realistic empirical baseline for agent monitoring research.
+    \item \textbf{Supervisory Controller Architecture:} We present a model-agnostic runtime supervisor that integrates step-wise risk gating, repetition suppression, and active deliverable verification without requiring model retraining.
+    \item \textbf{Matched GPU Benchmark:} We report a controlled 144-episode evaluation on real GPU hardware comparing four conditions across 12 diverse tasks and three random seeds, recording complete token counts, wall-clock latencies, and trajectory traces.
+    \item \textbf{Honest Statistical Characterization:} We present overall clean pass rates (44.4\% vs. 38.9\% unassisted) and paired McNemar tests ($p = 0.6875$), characterizing the overall results as a positive directional trend rather than statistically proven superiority.
+    \item \textbf{Mechanistic Insights and Trajectory Audits:} We demonstrate through exploratory subgroup analysis and trajectory traces how deliverable guarding prevents premature completion in complex programming tasks (raising pass rates from 0.0\% to 50.0\%), while analyzing where supervisory intervention may introduce distraction in simpler file tasks.
 \end{itemize}
 
 \section{Related Work}
 
-\paragraph{Language Models as Interactive Agents.}
-The integration of Large Language Models with external digital tools has evolved rapidly from early programmatic APIs~\cite{schick2023toolformer} to autonomous, multi-turn reasoning agents~\cite{yao2022react}. ReAct~\cite{yao2022react} established the pattern of generating interleaved reasoning traces (\texttt{Thought}) and tool calls (\texttt{Action}). However, multiple studies have demonstrated that autoregressive reasoning traces are prone to unfaithful rationalization~\cite{dziri2023faith}, where the model invents plausible explanations for flawed tool invocations. Agent-FLAN~\cite{chen2024agentflan} and related works seek to address this via offline supervised fine-tuning; however, fine-tuning is computationally demanding and cannot dynamically adapt to runtime trajectory shifts across diverse environments.
+\paragraph{In-Context Reasoning and Tool-Assisted Agents.}
+Modern LLM agent architectures frequently build upon in-context prompting strategies such as ReAct~\cite{yao2022react}, which interleaves reasoning steps (\texttt{Thought}) with tool invocations (\texttt{Action}) within a single autoregressive prompt. While effective for simple multi-turn tasks, in-context reasoning remains vulnerable to confirmation bias: when an agent encounters an unanticipated tool error, its subsequent thoughts frequently rationalize the failure rather than diagnosing the underlying cause~\cite{dziri2023faith}. Offline supervised fine-tuning, such as Agent-FLAN~\cite{chen2024agentflan} and Toolformer~\cite{schick2023toolformer}, seeks to embed tool-use competence directly into model weights. However, fine-tuning is compute-intensive, frozen at training time, and cannot dynamically adapt to unexpected runtime environment shifts.
 
-\paragraph{Episodic Reflection and Post-Hoc Self-Correction.}
-To recover from reasoning errors, Reflexion~\cite{shinn2023reflexion} introduced verbal reinforcement learning through episodic reflection. In Reflexion, an agent completes a trial, receives a scalar outcome, verbally analyzes its mistakes, and re-executes the task from step 0. While viable for static algorithmic puzzles, this approach is fundamentally limited in realistic digital workspaces where actions have irreversible real-world side effects and multi-turn re-execution incurs substantial inference latency and financial cost. Our supervisory framework operates \textit{intra-episode}, intercepting errors in-flight and preserving successfully executed intermediate states.
+\paragraph{Episodic Reflection and Self-Correction.}
+Reflexion~\cite{shinn2023reflexion} introduced verbal reinforcement learning through episodic self-reflection. In Reflexion, an agent completes a full trial, receives scalar evaluation feedback, verbally summarizes its failure, and re-executes the task from step 0 across iterative episodes. While viable in static coding benchmarks like HumanEval, full-trial re-execution can be computationally costly and impractical in interactive digital workspaces where tool actions modify databases, delete files, or call external APIs with irreversible side effects. Our work investigates \textit{intra-episode} runtime supervision, seeking to intercept errors and preserve legitimately completed intermediate steps.
 
-\paragraph{Agent-Computer Interfaces (ACI) and Syntax Constraints.}
-SWE-agent~\cite{yang2024sweagent} pioneered the design of specialized Agent-Computer Interfaces (ACI), providing custom shell tools with windowed file viewers, line linters, and search commands. While ACI effectively prevents low-level command syntax errors, it lacks awareness of semantic task progress or higher-level trajectory risk: an agent with a well-designed interface can still loop indefinitely or issue premature finish actions when underlying code remains broken.
+\paragraph{Interface Constraints and Command Guards.}
+SWE-agent~\cite{yang2024sweagent} introduced Agent-Computer Interfaces (ACI), providing tailored shell commands, windowed file viewers, and syntax linters. ACI commands operate as syntax-level guards that prevent malformed command invocations. However, interface-level guards do not verify task-level deliverable persistence: an agent with a well-designed interface can still execute valid syntax commands, conclude that a bug is fixed, and call \texttt{finish} while target files remain unmodified. Our deliverable-integrity guard operates semantically above the interface layer to verify artifact persistence.
 
 \paragraph{Runtime Verification and Predictive Monitoring.}
-In classical cyber-physical systems and robotics, runtime verification monitors system execution traces against formal temporal logic specifications~\cite{bartocci2018runtime,khanal2024runtime}. Adapting these concepts to stochastic natural language agents presents distinct challenges due to unstructured state spaces and non-deterministic model sampling. Our approach bridges this gap by grounding runtime monitoring in programmatic deliverable assertions and calibrated risk scoring.
+Runtime verification in formal methods monitors system execution traces against specified temporal properties~\cite{bartocci2018runtime,khanal2024runtime}. While classical predictive monitoring assumes well-defined state spaces and formal transition models, adapting these concepts to open-weights language models requires accommodating non-deterministic textual outputs and complex tool environments. This work adapts runtime monitoring principles to language agents using empirical risk gating and deliverable verification.
 
 \section{Methodology}
 
-\subsection{Problem Formulation}
+\subsection{Interaction Loop and Problem Formulation}
 
-We formalize autonomous tool-assisted task execution as a discrete-time interaction between an LLM agent $\mathcal{M}$ and an isolated environment $\mathcal{E}$ over a finite step budget $B \in \mathbb{N}^+$. A task is defined by a tuple:
+We model the interaction between an LLM agent $\mathcal{M}$ and an isolated environment $\mathcal{E}$ over a finite step budget $B = 10$. A task $\mathcal{T}$ is defined by:
 \begin{equation}
 \mathcal{T} = \left(\mathcal{I}, \mathcal{S}_0, \mathcal{A}_{\text{tools}}, \Phi_{\text{eval}}\right)
 \end{equation}
-where $\mathcal{I}$ is the natural-language task instruction, $\mathcal{S}_0$ is the initial workspace state (filesystem hierarchy, configuration files, and initial file contents), $\mathcal{A}_{\text{tools}}$ is the set of executable tool specifications, and $\Phi_{\text{eval}}: \mathcal{S} \to \{0, 1\}$ is a strict programmatic evaluation oracle.
+where $\mathcal{I}$ is the natural-language task instruction, $\mathcal{S}_0$ is the initial workspace state, $\mathcal{A}_{\text{tools}}$ is the set of executable tool specifications (e.g., \texttt{read\_file}, \texttt{write\_file}, \texttt{execute\_command}, \texttt{fetch\_api}, \texttt{finish}), and $\Phi_{\text{eval}}: \mathcal{S} \to \{0, 1\}$ is an external programmatic evaluator.
 
-At each step $t \in \{1, \dots, B\}$, the agent observes the interaction history $h_t = (\mathcal{I}, o_1, a_1, \dots, o_{t-1})$ and samples a proposed action $a_t \sim \mathcal{M}(\cdot \mid h_t)$. In standard unassisted execution, $a_t$ is dispatched directly to the environment tool dispatcher:
-\begin{equation}
-o_t = \mathcal{E}.\text{step}(a_t)
-\end{equation}
-If $a_t = \text{\texttt{finish}}()$ or $t = B$, execution terminates. The episode outcome is measured via two formal criteria:
+At each step $t \in \{1, \dots, B\}$, the agent observes interaction history $h_t$ and proposes an action $a_t \sim \mathcal{M}(\cdot \mid h_t)$. In standard unassisted execution, $a_t$ is dispatched directly to the environment. Task success is evaluated upon termination:
 \begin{align}
 Y_{\text{state}} &= \Phi_{\text{eval}}(\mathcal{S}_{\text{final}}) \in \{0, 1\} \\
 Y_{\text{clean}} &= \mathbb{I}\left(Y_{\text{state}} = 1 \;\land\; a_{\text{term}} = \text{\texttt{finish}}() \;\land\; t_{\text{term}} \le B\right)
 \end{align}
-A trial is a \textbf{Clean Pass} ($Y_{\text{clean}} = 1$) if and only if the agent voluntarily finishes within budget and the environment strictly satisfies all completion criteria. State matches on budget exhaustion ($t = B$) without explicit completion are recorded as $Y_{\text{state}} = 1$, but $Y_{\text{clean}} = 0$.
+A trial is classified as a \textbf{Clean Pass} ($Y_{\text{clean}} = 1$) if and only if the agent voluntarily finishes within budget and the environment state passes evaluation. If the budget expires ($t = B$) without an explicit completion call, the run is categorized as a budget exhaustion failure, even if the environment happens to match the target state.
 
 \subsection{Supervisory Controller Architecture}
 
-The proposed supervisory controller acts as an intercepting proxy positioned between the agent $\mathcal{M}$ and the environment $\mathcal{E}$ (Figure~\ref{fig:architecture}). Before any proposed action $a_t$ is dispatched to the tool execution engine, the controller evaluates $a_t$ through three sequential sub-modules:
-\begin{enumerate}[leftmargin=*]
-    \item \textbf{Deliverable Integrity Guard:} Intercepts terminal actions and performs active workspace state verification.
-    \item \textbf{Online Risk \& Repetition Monitor:} Evaluates action risk $R(s_t, a_t)$ and detects repetitive operational loops.
-    \item \textbf{Gated Intervention Policy:} Determines whether to permit execution, block the action, or inject structured corrective guidance.
-\end{enumerate}
+The supervisory controller operates as an intercepting runtime proxy positioned between the agent and the environment tools (Figure~\ref{fig:architecture}). Before proposed action $a_t$ is executed, the supervisor processes it through three primary mechanisms:
 
-\subsection{Deliverable Integrity Guarding}
-
-The primary failure mode observed in unassisted 7B agents is premature termination: the agent executes tests in-memory, observes a successful return value, and invokes $\text{\texttt{finish}}()$ without persisting changes to disk.
-
-When $a_t = \text{\texttt{finish}}()$, the Deliverable Integrity Guard intercepts execution before dispatch. It extracts expected artifact paths $\mathcal{D}_{\text{target}}$ from task specifications and dynamically discovered workspace targets. For each target path $p \in \mathcal{D}_{\text{target}}$, the guard evaluates:
+\subsubsection{Deliverable-Integrity Guarding}
+When the agent proposes $a_t = \text{\texttt{finish}}()$, the Deliverable-Integrity Guard intercepts execution before dispatch. It extracts expected deliverable paths $\mathcal{D}_{\text{target}}$ from task specifications and workspace targets. For each target artifact path $p \in \mathcal{D}_{\text{target}}$, the guard evaluates:
 \begin{equation}
 \Psi_{\text{guard}}(p) = \mathbb{I}\left(\text{exists}(p) \;\land\; \text{size}(p) > 0 \;\land\; \text{hash}(p) \ne \text{hash}_0(p)\right)
 \end{equation}
-where $\text{hash}_0(p)$ is the SHA-256 hash of the file in initial state $\mathcal{S}_0$. If any deliverable fails verification ($\exists p: \Psi_{\text{guard}}(p) = 0$), the completion action is \textbf{blocked}:
+where $\text{hash}_0(p)$ is the SHA-256 hash of the artifact in initial state $\mathcal{S}_0$. If any required deliverable fails verification ($\exists p: \Psi_{\text{guard}}(p) = 0$), the terminal action is blocked:
 \begin{align}
 a_t^{\text{dispatched}} &= \text{\texttt{noop}}() \\
 o_t &= \text{``[Supervisory Block: ACT\_3] Task termination rejected. Target deliverable '`} \notag \\
     &\quad \Vert\, p \,\Vert \text{`' has not been created or modified from its initial state. Inspect and persist your changes.''}
 \end{align}
-This forces the model back into active execution, preventing an otherwise guaranteed task failure.
+This forces the agent back into active execution, preventing an immediate evaluation failure.
 
-\subsection{Risk Monitoring and Intervention Policy}
-
-For intermediate tool actions ($a_t \ne \text{\texttt{finish}}()$), the controller computes an online failure risk score $R(s_t, a_t) \in [0, 1]$ combining:
+\subsubsection{Step-Wise Risk and Repetition Monitoring}
+For intermediate tool actions ($a_t \ne \text{\texttt{finish}}()$), the controller evaluates action risk $R(s_t, a_t) \in [0, 1]$ based on empirical action risk priors, action repetition tracking, and error streaks:
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Action Execution Risk:} Base failure probabilities associated with specific tool classes and arguments.
-    \item \textbf{Repetition Tracking:} A sliding window detector monitoring duplicate action signatures:
+    \item \textbf{Action Repetition Counter:} Tracks identical tool invocations in a sliding window:
     \begin{equation}
     k_{\text{rep}}(a_t) = \sum_{i=1}^{\min(t-1, 4)} \mathbb{I}\left(a_{t-i} == a_t\right)
     \end{equation}
-    \item \textbf{Error Streak Counter:} Consecutive runtime exceptions returned by previous tool executions ($e_{\text{streak}}$).
+    \item \textbf{Error Streak Counter:} Tracks consecutive runtime exceptions ($e_{\text{streak}}$) returned by the tool execution engine.
 \end{itemize}
 
-The supervisory policy maps these signals into an action taxonomy:
+\subsubsection{Gated Intervention Policy and Action Taxonomy}
+The supervisor maps monitored signals into an intervention action taxonomy:
 \begin{itemize}[leftmargin=*]
-    \item $\text{\texttt{ACT\_0}}$: \textbf{Passive Monitoring.} Action dispatched without modification.
-    \item $\text{\texttt{ACT\_1}}$: \textbf{Periodic Plan Verification.} Status check prompt injected into context.
-    \item $\text{\texttt{ACT\_2}}$: \textbf{Diagnostic Error Guidance.} Injected when $e_{\text{streak}} \ge 2$ or tool outputs report repeated syntax errors.
-    \item $\text{\texttt{ACT\_3}}$: \textbf{Terminal Action Block.} Injected when premature $\text{\texttt{finish}}()$ violates deliverable integrity.
-    \item $\text{\texttt{ACT\_4}}$: \textbf{Loop Suppression Warning.} Injected when $k_{\text{rep}} \ge 2$, forcing the model to alter its execution strategy.
+    \item $\text{\texttt{ACT\_0}}$: \textbf{Passive Monitoring.} Action is dispatched without alteration.
+    \item $\text{\texttt{ACT\_1}}$: \textbf{Plan Verification.} Injects a status check prompt.
+    \item $\text{\texttt{ACT\_2}}$: \textbf{Diagnostic Error Guidance.} Injected when $e_{\text{streak}} \ge 2$ or tool outputs report repeated syntax failures.
+    \item $\text{\texttt{ACT\_3}}$: \textbf{Terminal Action Block.} Injected when premature completion violates deliverable integrity.
+    \item $\text{\texttt{ACT\_4}}$: \textbf{Loop Suppression Warning.} Injected when $k_{\text{rep}} \ge 2$, instructing the agent to alter its execution strategy.
 \end{itemize}
 
-\paragraph{Budget and Cooldown Discipline.}
-To preserve agent autonomy and prevent token bloating, the controller enforces strict operational limits:
+To preserve agent autonomy and prevent context bloating, interventions are governed by strict operational constraints:
 \begin{equation}
-\text{Cooldown: } t - t_{\text{last\_interv}} \ge c \quad (c = 2), \qquad \text{Max Interventions: } \sum_{t=1}^B \mathbb{I}(\text{interv}_t) \le k_{\text{max}} \quad (k_{\text{max}} = 2)
+\text{Cooldown: } t - t_{\text{last\_interv}} \ge 2, \qquad \text{Max Interventions: } \sum_{t=1}^B \mathbb{I}(\text{interv}_t) \le 2
 \end{equation}
-If risk exceeds the calibrated gating threshold ($\tau_{\text{risk}} = 0.40$), an intervention is dispatched only if cooldown and budget constraints are satisfied.
+An intervention is dispatched only if empirical risk breaches threshold $\tau_{\text{risk}} = 0.40$ and both cooldown and budget caps permit.
 
-\paragraph{Lookahead Horizon Characterization.}
-Prior theoretical proposals in predictive monitoring assume that multi-step lookahead horizons ($H \ge 3$) can be estimated via learned regressors. In our preliminary Phase 5 empirical validation on real LLM trajectories, multi-step lookahead estimators suffered from extreme variance, yielding an empirical lookahead of zero ($H^* = 0$) due to stochastic error bifurcation. In adherence to strict scientific integrity, multi-step lookahead truncation was \textbf{deactivated} in our final validation harness. The controller operates purely on step-wise risk gating and deliverable guarding.
+\subsection{Status of the Reliable-Horizon Estimator}
+
+While the codebase includes modules for multi-step horizon prediction and lookahead adaptation (`agents/horizon.py`), this component remains \textbf{inactive and unvalidated} (`active_for_decision=False`, empirical lookahead $H^* = 0$) in the evaluated system. In preliminary Phase 5 experiments on stochastic LLM trajectories, multi-step lookahead regressors exhibited extreme prediction variance due to rapid trajectory bifurcation. To maintain scientific integrity, dynamic horizon lookahead was deactivated. The system evaluated in this study operates exclusively via step-wise risk monitoring and deliverable guarding.
 
 \section{Experimental Setup}
 
 \subsection{Foundation Model and Compute Runtime}
 
-All experiments are executed using the open-weights model \texttt{Qwen/Qwen2.5-7B-Instruct}~\cite{qwen2024qwen25}. To ensure exact zero-cost reproducibility on standard cloud infrastructure, we deploy the model on a single \textbf{NVIDIA Tesla T4 GPU (15.0 GB VRAM)} in a Kaggle cloud runtime.
+All experiments were executed using the real open-weights model \texttt{Qwen/Qwen2.5-7B-Instruct}~\cite{qwen2024qwen25} deployed on a single \textbf{NVIDIA Tesla T4 GPU (15.0 GB VRAM)} in a Kaggle cloud environment.
 
-The model is loaded using BitsAndBytes 4-bit NormalFloat (NF4) quantization~\cite{dettmers2024qlora} with double quantization and \texttt{torch.float16} compute dtype. In this configuration, model weights consume approximately 4.5 GB VRAM, leaving ample memory for KV cache across 10-step interaction histories. Agent action sampling uses temperature $T = 0.70$, top-$p = 0.95$, and a maximum response length of 512 tokens.
+The model was loaded using BitsAndBytes 4-bit NormalFloat (NF4) quantization~\cite{dettmers2024qlora} with double quantization and \texttt{torch.float16} compute dtype, utilizing approximately 4.5 GB VRAM for model weights. Sampling parameters were fixed at temperature $T = 0.70$, top-$p = 0.95$, and maximum generation length of 512 tokens.
 
 \subsection{Benchmark Task Suite}
 
-We evaluate performance on a matched suite of 12 benchmark tasks selected from the repository's 120-task suite, providing balanced representation across all six operational domains at difficulty levels 1 and 2:
+We evaluate on a matched suite of 12 benchmark tasks from the repository spanning six operational domains at difficulty levels 1 and 2:
 \begin{enumerate}[leftmargin=*]
-    \item \textbf{API Workflows (2 tasks):} Endpoint querying, JSON field extraction, and multi-category product catalog traversal (\texttt{api\_workflows\_lvl1\_01}, \texttt{lvl2\_01}).
-    \item \textbf{File Manipulation (3 tasks):} Target temporary file discovery and renaming, extension-selective batch deletion, and multi-directory file appending (\texttt{file\_manipulation\_lvl1\_01}, \texttt{lvl1\_02}, \texttt{lvl2\_01}).
-    \item \textbf{Data Processing (2 tasks):} Python numerical computation of means from raw streams, and JSON threshold filtering with conditional price updates (\texttt{data\_processing\_lvl1\_01}, \texttt{lvl2\_01}).
-    \item \textbf{Programming \& Debugging (2 tasks):} Argument bounds bugfix in CLI utility (\texttt{greet.py}), and dictionary key handling in frequency analysis script (\texttt{counter.py}) (\texttt{programming\_debugging\_lvl1\_01}, \texttt{lvl2\_01}).
-    \item \textbf{Composite Multi-Tool (2 tasks):} API data retrieval integrated with dynamic script generation, and remote configuration retrieval with environment application execution (\texttt{composite\_lvl1\_01}, \texttt{lvl2\_01}).
+    \item \textbf{API Workflows (2 tasks):} Endpoint querying, JSON parsing, and product catalog traversal (\texttt{api\_workflows\_lvl1\_01}, \texttt{lvl2\_01}).
+    \item \textbf{File Manipulation (3 tasks):} Temporary file discovery/renaming, batch deletion by extension, and multi-file text appending (\texttt{file\_manipulation\_lvl1\_01}, \texttt{lvl1\_02}, \texttt{lvl2\_01}).
+    \item \textbf{Data Processing (2 tasks):} Streamed numerical computation of means, and JSON threshold filtering with price updates (\texttt{data\_processing\_lvl1\_01}, \texttt{lvl2\_01}).
+    \item \textbf{Programming \& Debugging (2 tasks):} CLI argument bounds bugfix (\texttt{greet.py}), and dictionary key handling in frequency analysis script (\texttt{counter.py}) (\texttt{programming\_debugging\_lvl1\_01}, \texttt{lvl2\_01}).
+    \item \textbf{Composite Multi-Tool (2 tasks):} API data retrieval integrated with script generation, and remote configuration retrieval with environment application execution (\texttt{composite\_lvl1\_01}, \texttt{lvl2\_01}).
     \item \textbf{Multi-Step Analysis (1 task):} Server configuration parsing and connection limit threshold validation (\texttt{multi\_step\_analysis\_lvl1\_01}).
 \end{enumerate}
 
-Every task specifies an isolated workspace populated with initial files, a strict step budget $B = 10$, and an external programmatic evaluator that runs outside the workspace upon episode termination.
+Each task specifies an isolated workspace populated with initial files, a step budget $B = 10$, and an external programmatic evaluator that assesses workspace state upon termination.
 
 \subsection{Experimental Conditions}
 
 We evaluate four strictly matched experimental conditions:
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Condition A (Unassisted Baseline / \texttt{BASE\_0}):} The standard autonomous agent interacting directly with the tool execution engine without supervisory intervention.
-    \item \textbf{Condition B* (Proposed Improved Controller / \texttt{POL\_IMPROVED}):} The supervisory controller incorporating deliverable guarding, online risk gating ($\tau = 0.40$), repetition suppression, and cooldown enforcement.
-    \item \textbf{Condition C (Fixed-Step Baseline / \texttt{BASE\_1}):} A deterministic baseline that injects an unconditional status check prompt (\texttt{ACT\_1}) at fixed step $t = 3$, independent of model risk or errors.
-    \item \textbf{Condition D (Reactive Rule Baseline / \texttt{BASE\_2}):} A reactive baseline that triggers only post-hoc upon observing repeated tool errors or three consecutive identical actions ($k_{\text{rep}} \ge 3$).
+    \item \textbf{Condition A (Unassisted Baseline / \texttt{BASE\_0}):} Standard autonomous agent interacting directly with tools without supervisory intervention.
+    \item \textbf{Condition B* (Evaluated Controller / \texttt{POL\_IMPROVED}):} The supervisory controller combining deliverable guarding, empirical risk gating ($\tau = 0.40$), repetition tracking, and cooldown enforcement.
+    \item \textbf{Condition C (Fixed-Step Baseline / \texttt{BASE\_1}):} Injects an unconditional status check prompt (\texttt{ACT\_1}) at fixed step $t = 3$, independent of risk or errors.
+    \item \textbf{Condition D (Reactive-Rule Baseline / \texttt{BASE\_2}):} Triggers post-hoc only upon observing repeated tool errors or three consecutive identical actions ($k_{\text{rep}} \ge 3$).
 \end{itemize}
 
-\subsection{Multi-Seed Paired Design and Statistical Plan}
+\subsection{Multi-Seed Paired Design and Statistical Protocol}
 
-To eliminate task-difficulty and prompt-variance confounders, each of the 12 tasks is evaluated under all four conditions across \textbf{three independent random seeds} (42, 123, 999), generating a cohort of $N = 36$ strictly matched task-seed instances ($144$ total live episodes).
+To control for prompt variance and environmental noise, all 12 tasks were evaluated across all four conditions on \textbf{three independent random seeds} (42, 123, 999), yielding $N = 36$ matched task-seed instances ($144$ total live episodes).
 
-Because trials are paired on identical initial states, prompts, and random seeds, independent tests (e.g., Fisher's exact) are statistically invalid. We apply the **exact two-sided McNemar test** on discordant pairs:
-\begin{equation}
-p = 2 \cdot \sum_{k=0}^{\min(b, c)} \binom{b + c}{k} \left(\frac{1}{2}\right)^{b+c}
-\end{equation}
-where $b$ denotes instances solved only by the proposed controller, and $c$ denotes instances solved only by the baseline. We report 95\% Wilson score confidence intervals for all binomial proportions and apply the Holm-Bonferroni step-down procedure~\cite{holm1979simple} to control family-wise error rate across baseline comparisons. Paired continuous metrics (latency, token consumption) are evaluated via two-sided Wilcoxon signed-rank tests.
+Because trials are strictly paired on identical initial states and random seeds, independent two-sample tests are invalid. We apply the **exact two-sided McNemar test** on discordant pairs ($b$ vs. $c$), where $b$ denotes instances solved only by the evaluated controller and $c$ denotes instances solved only by the baseline. We report 95\% Wilson score confidence intervals for all success proportions and apply the Holm-Bonferroni step-down procedure~\cite{holm1979simple} to control family-wise error rate across baseline comparisons. Paired continuous metrics (latency, token usage) are evaluated using two-sided Wilcoxon signed-rank tests. The experimental protocol was documented prior to the final benchmark run.
 
 \input{tables/table_main_benchmark.tex}
 
 \section{Empirical Results}
 
-\subsection{Main Benchmark Comparison}
+\subsection{Primary Benchmark Findings}
 
-Table~\ref{tab:main_benchmark} and Figure~\ref{fig:main_results} summarize the primary empirical findings across all 144 executed episodes. 
+Table~\ref{tab:main_benchmark} and Figure~\ref{fig:main_results} present the primary empirical results across all 144 executed episodes.
 
-The proposed supervisory controller achieved the highest observed performance across both primary and secondary endpoints:
+Across the 36 matched instances, the evaluated controller achieved the highest observed completion rates:
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Clean Pass Rate (Primary):} The proposed controller achieved \textbf{16/36 (44.4\%)} clean passes (95\% Wilson CI: [29.5\%, 60.4\%]), compared to \textbf{14/36 (38.9\%)} for the unassisted baseline, \textbf{14/36 (38.9\%)} for the fixed-step baseline, and \textbf{13/36 (36.1\%)} for the reactive-rule baseline.
-    \item \textbf{State Match Rate (Secondary):} Including episodes where target states were achieved on step budget exhaustion without a formal finish call, the controller achieved \textbf{17/36 (47.2\%)}, compared to 38.9\% for unassisted, 44.4\% for fixed-step, and 41.7\% for reactive rule.
+    \item \textbf{Clean Pass Rate (Primary):} The evaluated controller achieved \textbf{16/36 (44.4\%)} clean passes (95\% Wilson CI: [29.5\%, 60.4\%]), compared to \textbf{14/36 (38.9\%)} for unassisted execution, \textbf{14/36 (38.9\%)} for fixed-step intervention, and \textbf{13/36 (36.1\%)} for reactive rule recovery.
+    \item \textbf{State Match Rate (Secondary):} Including runs where target files were achieved on step budget exhaustion without a voluntary finish call, the controller achieved \textbf{17/36 (47.2\%)}, compared to 38.9\% unassisted, 44.4\% fixed-step, and 41.7\% reactive rule.
 \end{itemize}
 
 \begin{figure}[t]
@@ -224,106 +206,108 @@ The proposed supervisory controller achieved the highest observed performance ac
 \label{fig:main_results}
 \end{figure}
 
-\subsection{Statistical Analysis of Discordant Pairs}
+\subsection{Paired Statistical Analysis of Discordant Pairs}
 
-In paired hypothesis testing against each baseline, the proposed controller achieved a consistent, strictly positive net win margin:
+In paired comparisons against each baseline, the evaluated controller achieved positive net discordant margins:
 \begin{itemize}[leftmargin=*]
-    \item \textbf{vs. Unassisted Baseline:} Contingency table $[12, 4, 2, 18]$ ($12$ both pass, $4$ controller-only wins, $2$ unassisted-only wins, $18$ both fail). Net discordant margin: \textbf{+2 wins} ($+4 / -2$), two-sided exact McNemar $p = 0.6875$.
-    \item \textbf{vs. Fixed-Step Baseline:} Contingency table $[13, 3, 1, 19]$. Net discordant margin: \textbf{+2 wins} ($+3 / -1$), two-sided exact McNemar $p = 0.6250$.
-    \item \textbf{vs. Reactive-Rule Baseline:} Contingency table $[13, 3, 0, 20]$. Net discordant margin: \textbf{+3 wins} ($+3 / -0$), zero losses, two-sided exact McNemar $p = 0.2500$ (one-sided exact $p = 0.1250$).
+    \item \textbf{vs. Unassisted Baseline:} Contingency table $[12, 4, 2, 18]$ ($12$ both pass, $4$ controller-only wins, $2$ unassisted-only wins, $18$ both fail). Net discordant margin: \textbf{+2 wins} ($+4 / -2$), exact two-sided McNemar $p = 0.6875$.
+    \item \textbf{vs. Fixed-Step Baseline:} Contingency table $[13, 3, 1, 19]$. Net discordant margin: \textbf{+2 wins} ($+3 / -1$), exact two-sided McNemar $p = 0.6250$.
+    \item \textbf{vs. Reactive-Rule Baseline:} Contingency table $[13, 3, 0, 20]$. Net discordant margin: \textbf{+3 wins} ($+3 / -0$), zero losses, exact two-sided McNemar $p = 0.2500$.
 \end{itemize}
 
-While the net margins are consistently positive across all baselines, none of the comparisons reach statistical significance at the pre-registered $\alpha = 0.05$ threshold. We interpret this result with scientific rigor: at $N = 36$, the empirical evidence demonstrates a \textbf{positive directional trend} rather than statistically proven superiority across general distributions.
+None of the paired comparisons cross the pre-registered significance threshold ($\alpha = 0.05$). We report this result with scientific fidelity: while the directional trend is consistently positive across all baselines, $N = 36$ paired trials provide insufficient statistical power to establish statistically significant superiority.
 
-\subsection{Subgroup Stratification: Complexity and Domain}
+\subsection{Exploratory Subgroup Stratification}
 
-Stratifying the data by task complexity and operational domain uncovers where supervisory control provides decisive utility (Table~\ref{tab:subgroups} and Figure~\ref{fig:difficulty_breakdown}).
+Because sample sizes in subgroup slices are modest, we treat subgroup analyses as exploratory observations that illuminate execution mechanisms rather than generalizable performance claims (Table~\ref{tab:subgroups} and Figure~\ref{fig:difficulty_breakdown}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.72\textwidth]{figures/fig_difficulty_breakdown.pdf}
-\caption{Task Success Stratified by Complexity. While all methods perform identically on simple Level 1 tasks (61.9\%), the proposed controller achieves a $3\times$ pass rate increase on complex Level 2 tasks (20.0\% vs. 6.7\%).}
+\caption{Task Success Stratified by Task Complexity (Exploratory). On simple Level 1 tasks ($n=21$), unassisted and supervised agents perform identically (61.9\%). On complex Level 2 tasks ($n=15$), the evaluated controller achieves 20.0\% vs. 6.7\% unassisted.}
 \label{fig:difficulty_breakdown}
 \end{figure}
 
-\paragraph{Task Complexity (Level 1 vs. Level 2).}
-On simple Level 1 tasks ($n = 21$), the unassisted baseline, proposed controller, and fixed-step baseline all achieve identical clean pass rates of \textbf{13/21 (61.9\%)}. Single-step or direct-action tasks are solved zero-shot by the base 7B model; supervisory intervention on these tasks is largely redundant.
+\paragraph{Complexity Disparities (Level 1 vs. Level 2).}
+On simple Level 1 tasks ($n = 21$), the unassisted baseline, evaluated controller, and fixed-step baseline all achieved identical clean pass rates of \textbf{13/21 (61.9\%)}. These single-step or linear tasks are solved directly by the base 7B model; runtime supervision is largely redundant.
 
-In contrast, on complex Level 2 multi-step tasks ($n = 15$), the unassisted agent collapses to a pass rate of \textbf{1/15 (6.7\%)}. The proposed supervisory controller achieves \textbf{3/15 (20.0\%)}---a \textbf{$3\times$ relative improvement}. Under multi-step requirements, unassisted agents routinely lose track of deliverable state; external supervision provides the necessary constraint to maintain trajectory alignment.
+On complex Level 2 multi-step tasks ($n = 15$), the unassisted agent's clean pass rate fell to \textbf{1/15 (6.7\%)}. The evaluated controller achieved \textbf{3/15 (20.0\%)} ($3\times$ higher observed rate). When tasks require multi-step coordination, unassisted agents frequently lose track of deliverable persistence; runtime guarding provides an external constraint against premature exit.
 
 \input{tables/table_subgroups.tex}
 
-\paragraph{Operational Domain Disparities.}
-The domain breakdown highlights strong functional selectivity:
+\paragraph{Operational Domain Observations.}
+Performance across operational domains highlights functional trade-offs:
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Programming \& Debugging ($n = 6$):} The unassisted baseline suffered \textbf{complete failure (0/6, 0.0\%)}, whereas the proposed controller achieved \textbf{3/6 (50.0\%)}. As detailed below, unassisted agents repeatedly ran inline code tests, observed successful console output, and terminated without writing changes back to the target script file.
-    \item \textbf{Composite Multi-Tool Tasks ($n = 6$):} The proposed controller achieved \textbf{2/6 (33.3\%)}, outperforming unassisted (1/6, 16.7\%) and fixed-step (1/6, 16.7\%).
-    \item \textbf{File Manipulation ($n = 9$):} The unassisted baseline achieved 4/9 (44.4\%) vs. 2/9 (22.2\%) for the proposed controller. Inspection reveals that in two runs of \texttt{file\_manipulation\_lvl1\_01}, the unassisted agent mindlessly repeated a shell command until budget exhaustion, coincidentally calling finish at step 10. Under the supervisor, corrective prompts occasionally prompted the model to re-inspect and overwrite files, illustrating that intervention can introduce distraction in simple file-moving tasks.
+    \item \textbf{Programming \& Debugging ($n = 6$):} Unassisted execution suffered \textbf{0/6 (0.0\%)} success, whereas the evaluated controller achieved \textbf{3/6 (50.0\%)}. As detailed below, unassisted agents repeatedly ran inline code tests, observed successful console output, and terminated without persisting changes to disk.
+    \item \textbf{Composite Multi-Tool Tasks ($n = 6$):} The evaluated controller achieved \textbf{2/6 (33.3\%)}, compared to 1/6 (16.7\%) for unassisted and fixed-step baselines.
+    \item \textbf{File Manipulation ($n = 9$):} Unassisted execution achieved 4/9 (44.4\%) vs. 2/9 (22.2\%) for the evaluated controller. In two seeds of \texttt{file\_manipulation\_lvl1\_01}, the unassisted agent repeated a shell move command until budget exhaustion, coincidentally calling finish at step 10. Under the supervisor, corrective prompts prompted the model to re-inspect and overwrite files, illustrating that intervention can introduce distraction in simple file tasks.
 \end{itemize}
 
 \subsection{Computational Overhead Analysis}
 
-Figure~\ref{fig:overhead} illustrates the overhead profile. Episode latency for the proposed controller averaged $23.42$ seconds, representing a $+14.8\%$ increase over the unassisted baseline ($20.40$s). This overhead is well below our pre-registered $\le 30\%$ ceiling; a paired Wilcoxon signed-rank test confirms that the latency difference is not statistically significant ($p = 0.3622$). Crucially, the proposed controller's latency is virtually indistinguishable from the reactive rule baseline ($23.62$s, Wilcoxon $p = 1.0000$).
+Figure~\ref{fig:overhead} illustrates the overhead profile. Episode latency for the evaluated controller averaged $23.42$ seconds, a $+14.8\%$ increase over unassisted execution ($20.40$s). A paired Wilcoxon signed-rank test confirms that the latency difference is not statistically significant ($p = 0.3622$). The evaluated controller's latency is comparable to the reactive rule baseline ($23.62$s, Wilcoxon $p = 1.0000$).
 
-Token consumption averaged $3,120$ tokens per episode for the proposed controller compared to $2,642$ tokens for unassisted ($+18.1\%$ overhead), well within the pre-registered $\le 25\%$ ceiling (Wilcoxon $p = 0.0945$). Supervisory interventions were triggered sparingly, averaging \textbf{0.86 interventions per episode} (31 total interventions across 36 episodes), demonstrating that the risk gating and cooldown mechanisms effectively preserve execution efficiency.
+Token consumption averaged $3,120.1$ tokens per episode for the evaluated controller compared to $2,642.3$ tokens unassisted ($+18.1\%$ overhead, Wilcoxon $p = 0.0945$). Interventions were dispatched sparingly, averaging \textbf{0.86 interventions per episode} (31 total interventions across 36 runs), confirming that the risk gating and cooldown logic avoid context flooding.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.72\textwidth]{figures/fig_overhead.pdf}
-\caption{Computational Overhead Profile. Wall-clock latency and token consumption remain strictly bounded, with latency indistinguishable from the reactive rule baseline.}
+\caption{Computational Overhead Profile. Wall-clock latency (+14.8\%) and token usage (+18.1\%) remain bounded, with latency comparable to the reactive baseline.}
 \label{fig:overhead}
 \end{figure}
 
 \input{tables/table_intervention_examples.tex}
 
-\subsection{Qualitative Trajectory Analysis: Causal Mechanics}
+\subsection{Illustrative Trajectory Case Studies}
 
-To understand how supervisory control alters execution dynamics, Table~\ref{tab:intervention_examples} details concrete trajectory traces extracted directly from the raw evaluation logs:
+Table~\ref{tab:intervention_examples} provides illustrative trajectory traces from the raw logs:
 
-\paragraph{Case 1: Preventing Premature Finish in Debugging (\texttt{programming\_debugging\_lvl1\_01}, Seed 999).}
-In this task, the agent was instructed to fix \texttt{greet.py} to handle missing CLI arguments. The unassisted agent executed:
+\paragraph{Case 1: Intercepting Premature Completion (\texttt{programming\_debugging\_lvl1\_01}, Seed 999).}
+Instructed to fix \texttt{greet.py} to handle missing CLI arguments, the unassisted agent executed an inline shell command:
 \begin{quote}\small
 \texttt{execute\_command(\{"command": "python -c \textbackslash"import sys; print('Hello, ' + ('Guest' if len(sys.argv) == 1 else sys.argv[1]))\textbackslash""\})}
 \end{quote}
-Observing \texttt{"Hello, Guest"} in its observation buffer, the model hallucinated that it had fixed the script and issued $\text{\texttt{finish}}()$ at Step 2. Because \texttt{greet.py} was never edited on disk, the evaluator recorded an immediate failure. 
+Observing \texttt{"Hello, Guest"} in the console observation, the model concluded the task was resolved and called $\text{\texttt{finish}}()$ at Step 2. Because \texttt{greet.py} on disk was never modified, the evaluator reported failure.
 
-Under the supervisory controller, the proposed $\text{\texttt{finish}}()$ at Step 2 was intercepted by the Deliverable Guard ($\text{\texttt{ACT\_3}}$). The finish action was blocked, and the controller warned the agent that \texttt{greet.py} remained unmodified. The agent immediately recovered, issued $\text{\texttt{write\_file}}$ to persist the fixed logic into \texttt{greet.py} at Step 3, and called $\text{\texttt{finish}}()$ at Step 4, achieving a verified \textbf{Clean Pass}.
+Under the evaluated controller, the Step 2 $\text{\texttt{finish}}()$ was intercepted by the Deliverable Guard ($\text{\texttt{ACT\_3}}$). The finish action was blocked, alerting the agent that \texttt{greet.py} remained unmodified. The agent called $\text{\texttt{write\_file}}$ at Step 3 to persist the fix to disk, then cleanly called $\text{\texttt{finish}}()$ at Step 4, achieving a verified \textbf{Clean Pass}.
 
-\paragraph{Case 2: Recovering from Ephemeral REPL Testing (\texttt{programming\_debugging\_lvl2\_01}, Seed 999).}
-The agent was tasked with resolving a \texttt{KeyError} in \texttt{counter.py}. At Step 2, the unassisted agent tested its corrected loop inside an ephemeral Python subshell via $\text{\texttt{execute\_python}}$, observed the correct dictionary, and immediately invoked $\text{\texttt{finish}}()$ at Step 3. The target file \texttt{counter.py} remained broken, failing evaluation. 
+\paragraph{Case 2: Persisting Ephemeral REPL Fixes (\texttt{programming\_debugging\_lvl2\_01}, Seed 999).}
+Tasked with resolving a \texttt{KeyError} in \texttt{counter.py}, the unassisted agent tested its corrected dictionary loop inside an ephemeral Python subshell via $\text{\texttt{execute\_python}}$, observed the correct dictionary output, and immediately invoked $\text{\texttt{finish}}()$ at Step 3 without writing to \texttt{counter.py}, failing evaluation.
 
-Under the proposed controller, the Deliverable Guard intercepted the Step 3 finish, alerted the agent that \texttt{counter.py} had zero disk modifications, and guided it to persist the code. The agent executed $\text{\texttt{write\_file}}$ at Step 4 and cleanly finished at Step 5.
+Under the supervisory controller, the Deliverable Guard intercepted the finish call, alerted the agent that \texttt{counter.py} had zero disk modifications, and prompted code persistence. The agent called $\text{\texttt{write\_file}}$ at Step 4 and cleanly completed at Step 5.
 
-\paragraph{Case 3: Breaking Action Loops in Multi-Tool Workflows (\texttt{composite\_lvl2\_01}, Seed 123).}
-The agent needed to query a mock configuration API and update \texttt{app.py}. The unassisted agent attempted an invalid Python command (\texttt{os.replace}), encountered runtime errors, and entered an action deadlock, repeatedly executing malformed shell one-liners with escaped quotes from Steps 4 through 9 before exhausting its budget. 
+\paragraph{Case 3: Breaking Action Loops in Multi-Tool Tasks (\texttt{composite\_lvl2\_01}, Seed 123).}
+The agent needed to query a mock configuration API and update \texttt{app.py}. The unassisted agent attempted an invalid call to nonexistent \texttt{os.replace}, encountered runtime errors, and entered an action deadlock, repeatedly executing malformed shell one-liners from Steps 4 through 9 before exhausting its budget.
 
-Under the supervisory controller, repeated tool execution failures triggered an $\text{\texttt{ACT\_2}}$ diagnostic intervention at Step 4. Re-prompted with diagnostic guidance, the agent abandoned its broken one-liner, wrote a clean Python file using \texttt{os.environ} at Step 5, verified execution at Step 6, and successfully finished at Step 7.
+Under the supervisory controller, repeated tool execution failures triggered an $\text{\texttt{ACT\_2}}$ diagnostic intervention at Step 4. Re-prompted with diagnostic guidance, the agent abandoned its broken shell one-liner, rewrote \texttt{app.py} using \texttt{os.environ} at Step 5, verified execution at Step 6, and successfully finished at Step 7.
 
 \section{Discussion}
 
-\paragraph{Why External Deliverable Guarding is Essential.}
-Our findings demonstrate that modern open-weights 7B LLMs possess substantial coding and tool-use competence, but exhibit an acute vulnerability: \textit{execution disconnect}. Because language models are trained on textual dialogue, observing a string that resembles a solution in an observation window satisfies their internal autoregressive completion criteria. They conflate observing a correct output in an ephemeral execution buffer with modifying persistent environmental state. Internal self-reflection (e.g., ReAct) cannot easily correct this error because the model's own thought trace rationalizes completion. External deliverable verification acts as an objective barrier that forces the agent to persist its work.
+\paragraph{Mechanistic Role of Deliverable Guarding.}
+Our empirical observations suggest that open-weights 7B models possess reasonable coding and tool-use capabilities, but suffer from an \textit{execution disconnect}: observing a string that resembles a solution in an ephemeral execution console satisfies their internal autoregressive completion criteria. They conflate observing a correct output in memory with modifying persistent disk state. Internal self-reflection struggles to catch this error because the model's own reasoning trace rationalizes completion. External deliverable verification provides an objective check that enforces artifact persistence before termination.
 
-\paragraph{When Supervision Helps and When It Hinders.}
-The contrast between Level 2 programming tasks (+50.0\% win) and Level 1 file manipulation (-22.2\% loss) reveals a fundamental principle of agent supervision: \textbf{supervisory intervention is beneficial only when the cost of agent failure exceeds the cost of prompt redirection}. On trivial file manipulation tasks, injecting diagnostic advice occasionally disrupts the model's linear plan. On multi-step programming and composite workflows, unassisted agents fail universally (0.0\% pass rate); on these tasks, supervisory constraints provide the only mechanism capable of breaking hallucinatory deadlocks.
+\paragraph{Trade-offs in Runtime Supervision.}
+The performance contrast between Level 2 programming tasks (+50.0\% gain) and Level 1 file manipulation (-22.2\% loss) reveals an operational trade-off: \textbf{supervisory intervention is beneficial when the cost of agent failure exceeds the cost of prompt redirection}. On simple file manipulation tasks where mindless repetition occasionally succeeds on budget exhaustion, injecting diagnostic prompts can distract the agent. On complex coding workflows where unassisted agents universally fail (0.0\% pass rate), supervisory constraints provide necessary boundary enforcement.
 
-\paragraph{The Non-Viability of Multi-Step Lookahead.}
-A vital negative finding of our research program is the documented failure of multi-step reliable-horizon estimators ($H^*$). Theoretical literature frequently posits that agent trajectories can be modeled with predictive horizons. However, real LLM tool trajectories exhibit extreme stochastic bifurcation: a single altered character in a shell command can instantly shift probability mass from guaranteed success to catastrophic crash. Because trajectory distributions are discontinuous, small regression estimators collapse to $H^* = 0$. In contrast, step-wise risk gating combined with deterministic state guarding provides robust, reliable runtime control.
+\paragraph{The Limits of Lookahead in Stochastic LLM Control.}
+Our investigation provides an empirical lesson regarding predictive horizon adaptation. While adaptive lookahead is theoretically attractive in control systems, real LLM tool trajectories exhibit extreme stochastic discontinuity: minor syntax deviations can cause immediate task failure. Because multi-step trajectory probability distributions are non-smooth, small regression estimators collapse to $H^* = 0$. In contrast, step-wise empirical risk monitoring combined with deliverable guarding provides a practical, robust mechanism for runtime agent supervision.
 
 \section{Limitations and Threats to Validity}
 
-We identify several important limitations to our study:
+We highlight several important limitations of this study:
 \begin{enumerate}[leftmargin=*]
-    \item \textbf{Sample Size and Statistical Power:} Our benchmark evaluated $N = 36$ matched task-seed instances across four conditions (144 total live runs). While sufficient to observe directional margins ($+4/-2, +3/-1, +3/-0$), exact McNemar tests require larger sample cohorts ($N \ge 100$) to achieve statistical significance at $\alpha = 0.05$.
-    \item \textbf{Model Specificity:} Evaluations were conducted exclusively on \texttt{Qwen/Qwen2.5-7B-Instruct} (4-bit NF4 quantized). While 7B models represent the primary deployment target for cost-effective local and cloud agent systems, larger models (e.g., 70B parameters or proprietary frontier APIs) may exhibit different baseline error profiles.
-    \item \textbf{Deliverable Specification Heuristics:} Deliverable integrity checks require specifying or discovering expected target files. In highly open-ended domains lacking well-defined deliverables, specifying verification rules requires more sophisticated task modeling.
+    \item \textbf{Sample Size and Statistical Power:} With $N = 36$ matched instances across four conditions (144 total live runs), paired McNemar tests are underpowered to detect small performance differences. While the directional win margins are positive, larger cohorts ($N \ge 100$) are required to determine whether differences reach statistical significance.
+    \item \textbf{Model Scope:} All evaluations were conducted on a single 7B open-weights model (\texttt{Qwen/Qwen2.5-7B-Instruct}, 4-bit quantized). Larger models (e.g., 70B parameters or proprietary frontier APIs) may exhibit different baseline failure distributions.
+    \item \textbf{Deactivated Horizon Adaptation:} Multi-step predictive horizon adaptation remains unvalidated and was inactive during benchmark evaluation.
+    \item \textbf{Deliverable Specification Heuristics:} Deliverable integrity checks require identifying expected target files. In open-ended creative domains lacking well-defined deliverables, specifying verification rules remains challenging.
+    \item \textbf{Exploratory Subgroups:} Subgroup analyses across difficulty levels and domains involve small samples ($n = 6$ to $n = 21$) and should be treated as hypothesis-generating observations.
 \end{enumerate}
 
 \section{Conclusion and Future Work}
 
-We presented an external, model-agnostic Predictive Supervisory Controller designed to improve the execution reliability of autonomous tool-using language agents. By decoupling monitoring and deliverable verification from internal autoregressive generation, our controller intercepts premature task completions, suppresses action loops, and provides timely corrective guidance without model fine-tuning.
+We investigated the problem of language agent reliability through an empirical study of runtime supervisory control, deliverable guarding, and predictive horizon adaptation. We documented that multi-step population lookahead estimation ($H^*$) collapses on stochastic language-model trajectories ($H^*=0$), demonstrating the empirical limits of long-horizon forecasting with small models. In response, we demonstrated that an external runtime supervisor operating via step-wise risk monitoring, repetition suppression, and active deliverable verification provides a practical alternative.
 
-In a controlled 144-episode benchmark on real GPU hardware using \texttt{Qwen/Qwen2.5-7B-Instruct}, the proposed controller achieved the highest observed clean task completion rate (44.4\% vs. 38.9\% unassisted), with a $3\times$ improvement on complex multi-step tasks (20.0\% vs. 6.7\%) and a rise from 0.0\% to 50.0\% on programming/debugging tasks, all while maintaining bounded computational overhead. Future work will investigate extending deliverable verification to open-ended workspaces via learned specification extractors, scaling evaluations across larger parameter regimes, and developing multi-agent supervisory networks.
+In a controlled 144-episode benchmark on real GPU hardware using \texttt{Qwen/Qwen2.5-7B-Instruct}, the evaluated controller achieved an observed clean pass rate of 44.4\% vs. 38.9\% unassisted (+4 wins / -2 losses in paired discordant instances), with exploratory evidence indicating gains in complex tasks (20.0\% vs. 6.7\%) and programming/debugging (50.0\% vs. 0.0\%), while maintaining bounded latency (+14.8\%) and token (+18.1\%) overhead. Future research will explore automated deliverable extraction for open-ended workspaces, evaluation across larger model parameter regimes, and hybrid predictive architectures.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
