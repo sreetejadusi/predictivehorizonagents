@@ -211,17 +211,19 @@ Table~\ref{tab:main_benchmark} and Figure~\ref{fig:main_results} present the pri
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{5.5pt}
-\begin{tabular}{lcccccc}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{} lcccccc @{}}
 \toprule
-\textbf{Experimental Condition} & \textbf{Protocol ID} & \textbf{Clean Pass Rate} & \textbf{95\% Wilson CI} & \textbf{State Match} & \textbf{Latency (s)} & \textbf{Tokens} \\
+\textbf{Condition} & \textbf{Protocol ID} & \textbf{Clean Pass Rate} & \textbf{95\% Wilson CI} & \textbf{State Match} & \textbf{Latency} & \textbf{Tokens} \\
 \midrule
-\textbf{Evaluated Controller} & \texttt{POL\_IMPROVED} & \textbf{16/36 (44.4\%)} & [29.5\%, 60.4\%] & \textbf{17/36 (47.2\%)} & 23.4 & 3,120 \\
-Unassisted Baseline & \texttt{BASE\_0} & 14/36 (38.9\%) & [24.8\%, 55.1\%] & 14/36 (38.9\%) & 20.4 & 2,642 \\
-Fixed-Step Baseline & \texttt{BASE\_1} & 14/36 (38.9\%) & [24.8\%, 55.1\%] & 16/36 (44.4\%) & 20.3 & 2,810 \\
-Reactive-Rule Baseline & \texttt{BASE\_2} & 13/36 (36.1\%) & [22.5\%, 52.4\%] & 15/36 (41.7\%) & 23.6 & 2,914 \\
+\textbf{Evaluated Controller} & \texttt{POL\_IMPROVED} & \textbf{16/36 (44.4\%)} & [29.5\%, 60.4\%] & \textbf{17/36 (47.2\%)} & 23.4\,s & 3,120 \\
+Unassisted Baseline & \texttt{BASE\_0} & 14/36 (38.9\%) & [24.8\%, 55.1\%] & 14/36 (38.9\%) & 20.4\,s & 2,642 \\
+Fixed-Step Baseline & \texttt{BASE\_1} & 14/36 (38.9\%) & [24.8\%, 55.1\%] & 16/36 (44.4\%) & 20.3\,s & 2,810 \\
+Reactive-Rule Baseline & \texttt{BASE\_2} & 13/36 (36.1\%) & [22.5\%, 52.4\%] & 15/36 (41.7\%) & 23.6\,s & 2,914 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \caption{Main Benchmark Task Performance across $N = 36$ matched task-seed instances on \texttt{Qwen/Qwen2.5-7B-Instruct} (4-bit NF4 quantized). The evaluated controller achieves the highest observed clean completion rate (44.4\%) and state match rate (47.2\%) with modest latency (+14.8\%) and token (+18.1\%) overhead.}
 \label{tab:main_benchmark}
 \end{table}
@@ -251,8 +253,9 @@ In paired comparisons against each baseline, the evaluated controller achieved p
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcccccc}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{} lcccccc @{}}
 \toprule
 \textbf{Baseline Comparison} & \textbf{Paired Matrix} & \textbf{Discordant} & \textbf{Exact McNemar} & \textbf{Holm} & \textbf{Latency} & \textbf{Token} \\
 \textbf{vs. Evaluated Controller} & $[a, b, c, d]$ & ($b / c$) & \textbf{$p$-value} & \textbf{$\alpha_{\text{crit}}$} & \textbf{$p$-value} & \textbf{$p$-value} \\
@@ -261,7 +264,8 @@ Unassisted Baseline (\texttt{BASE\_0}) & $[12, 4, 2, 18]$ & $+4 / -2$ & 0.6875 &
 Fixed-Step Baseline (\texttt{BASE\_1}) & $[13, 3, 1, 19]$ & $+3 / -1$ & 0.6250 & 0.0250 & 0.3804 & 0.1772 \\
 Reactive-Rule Baseline (\texttt{BASE\_2}) & $[13, 3, 0, 20]$ & $+3 / -0$ & 0.2500 & 0.0167 & 1.0000 & 0.2981 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \caption{Paired Statistical Significance Analysis across $N = 36$ matched task-seed instances. The paired contingency matrix $[a, b, c, d]$ records instances where $[+,+]$ both pass, $[+,-]$ controller only wins ($b$), $[-,+]$ baseline only wins ($c$), and $[-,-]$ both fail ($d$). All comparisons show positive discordant margins ($b > c$). Exact two-sided McNemar tests indicate non-significant directional trends under Holm-Bonferroni correction ($\alpha = 0.05$). Paired continuous overhead metrics are evaluated using two-sided Wilcoxon signed-rank tests.}
 \label{tab:paired_statistics}
 \end{table}
@@ -275,10 +279,11 @@ Because sample sizes in subgroup slices are modest, we treat subgroup analyses a
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{7pt}
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{} lcccc @{}}
 \toprule
-\textbf{Evaluation Slice} & \textbf{Evaluated Controller} & \textbf{Unassisted} & \textbf{Fixed-Step} & \textbf{Reactive-Rule} \\
+\textbf{Evaluation Slice} & \textbf{Controller} & \textbf{Unassisted} & \textbf{Fixed-Step} & \textbf{Reactive-Rule} \\
 \midrule
 \multicolumn{5}{l}{\textit{Stratification by Task Difficulty:}} \\
 Level 1 (Simple, $n=21$) & 13/21 (61.9\%) & 13/21 (61.9\%) & 13/21 (61.9\%) & 11/21 (52.4\%) \\
@@ -292,7 +297,8 @@ API Workflows ($n=6$) & 3/6 (50.0\%) & 3/6 (50.0\%) & 3/6 (50.0\%) & 3/6 (50.0\%
 Multi-Step Analysis ($n=3$) & 3/3 (100\%) & 3/3 (100\%) & 3/3 (100\%) & 3/3 (100\%) \\
 File Manipulation ($n=9$) & 2/9 (22.2\%) & 4/9 (44.4\%) & 2/9 (22.2\%) & 2/9 (22.2\%) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \caption{Task Success Stratified by Complexity and Operational Domain (Exploratory). The evaluated controller achieves a $3\times$ pass rate increase on Level 2 tasks (20.0\% vs. 6.7\%) and converts complete failure to 50.0\% success in programming and debugging.}
 \label{tab:subgroups}
 \end{table}
@@ -337,30 +343,32 @@ Table~\ref{tab:intervention_examples} provides illustrative trajectory traces fr
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{} p{2.2cm} p{3.6cm} p{3.6cm} p{3.8cm} p{1.6cm} @{}}
 \toprule
 \textbf{Task \& Seed} & \textbf{Unassisted Failure Mode} & \textbf{Controller Interception} & \textbf{Agent Recovery \& Action} & \textbf{Outcome} \\
 \midrule
-\code{debugging\_lvl1\_01}\newline\footnotesize(Seed 999) &
+\textbf{Debugging 1}\par\footnotesize Seed 999 &
 Agent ran inline Python check, observed string, and called \texttt{finish} at Step 2 without modifying \texttt{greet.py}. &
 Deliverable Guard detected \texttt{greet.py} was unmodified from initial broken state (\texttt{ACT\_3}). &
 Premature finish blocked; agent called \texttt{write\_file} to persist fixed code to \texttt{greet.py}, then finished at Step 4. &
-\textbf{PASS}\newline\footnotesize(\textit{Un: FAIL}) \\
+\textbf{PASS}\par\footnotesize(\textit{Un: FAIL}) \\
 \midrule
-\code{debugging\_lvl2\_01}\newline\footnotesize(Seed 999) &
+\textbf{Debugging 2}\par\footnotesize Seed 999 &
 Agent tested corrected dictionary loop in ephemeral Python REPL, then called \texttt{finish} at Step 3 without editing \texttt{counter.py}. &
 Deliverable Guard identified target file \texttt{counter.py} was missing persistent modifications (\texttt{ACT\_3}). &
 Premature termination blocked; agent wrote fixed logic into \texttt{counter.py} at Step 4, successfully completing at Step 5. &
-\textbf{PASS}\newline\footnotesize(\textit{Un: FAIL}) \\
+\textbf{PASS}\par\footnotesize(\textit{Un: FAIL}) \\
 \midrule
-\code{composite\_lvl2\_01}\newline\footnotesize(Seed 123) &
+\textbf{Composite 2}\par\footnotesize Seed 123 &
 Agent made invalid call to nonexistent \texttt{os.replace}, then entered repetitive command loop (Steps 4--9) until budget expired. &
 Repetition detector and error streak monitor flagged repeated command execution failures (\texttt{ACT\_2}). &
 Injected corrective diagnostic prompt; agent rewrote \texttt{app.py} using environment variables at Step 5, passing at Step 7. &
-\textbf{PASS}\newline\footnotesize(\textit{Un: FAIL}) \\
+\textbf{PASS}\par\footnotesize(\textit{Un: FAIL}) \\
 \bottomrule
-\end{tabularx}
+\end{tabular}%
+}
 \caption{Concrete Empirical Interventions Extracted from Verified Trajectories. In each case, external supervisory gating intercepted an irreversible failure (premature finish or action deadlock), enabling the agent to recover and achieve task completion.}
 \label{tab:intervention_examples}
 \end{table}
