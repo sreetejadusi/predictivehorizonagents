@@ -1,29 +1,30 @@
-\begin{table*}[t]
+\begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{p{2.6cm}p{3.2cm}p{3.8cm}p{4.2cm}c}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c}
 \toprule
 \textbf{Task \& Seed} & \textbf{Unassisted Failure Mode} & \textbf{Controller Detection} & \textbf{Agent Recovery \& Action} & \textbf{Outcome} \\
 \midrule
-\texttt{programming\_debugging\_lvl1\_01} \newline (Seed 999) &
+\texttt{programming\_} \newline \texttt{debugging\_} \newline \texttt{lvl1\_01} \newline (Seed 999) &
 Agent ran inline Python check, observed string, and called \texttt{finish} at Step 2 without modifying \texttt{greet.py}. &
 Deliverable Guard detected \texttt{greet.py} was unmodified from initial broken state (\texttt{ACT\_3}). &
 Premature finish blocked; agent called \texttt{write\_file} to persist fixed code to \texttt{greet.py}, then finished at Step 4. &
 \textbf{PASS} \newline (\textit{Un: FAIL}) \\
 \midrule
-\texttt{programming\_debugging\_lvl2\_01} \newline (Seed 999) &
+\texttt{programming\_} \newline \texttt{debugging\_} \newline \texttt{lvl2\_01} \newline (Seed 999) &
 Agent tested corrected dictionary loop in ephemeral Python REPL, then called \texttt{finish} at Step 3 without editing \texttt{counter.py}. &
 Deliverable Guard identified target file \texttt{counter.py} was missing persistent modifications (\texttt{ACT\_3}). &
 Premature termination blocked; agent wrote fixed logic into \texttt{counter.py} at Step 4, successfully completing at Step 5. &
 \textbf{PASS} \newline (\textit{Un: FAIL}) \\
 \midrule
-\texttt{composite\_lvl2\_01} \newline (Seed 123) &
+\texttt{composite\_} \newline \texttt{lvl2\_01} \newline (Seed 123) &
 Agent made invalid call to nonexistent \texttt{os.replace}, then entered repetitive command loop (Steps 4--9) until budget expired. &
 Repetition detector and error streak monitor flagged repeated command execution failures (\texttt{ACT\_2}). &
 Injected corrective diagnostic prompt; agent rewrote \texttt{app.py} using environment variables at Step 5, passing at Step 7. &
 \textbf{PASS} \newline (\textit{Un: FAIL}) \\
 \bottomrule
-\end{tabular}
-\caption{Concrete Empirical Interventions Extracted from Verified Trajectories. In each case, external supervisory gating intercepted an irreversible failure (premature finish or action loop), enabling the agent to recover and achieve task completion.}
+\end{tabularx}
+\caption{Concrete Empirical Interventions Extracted from Verified Trajectories. In each case, external supervisory gating intercepted an irreversible failure (premature finish or action deadlock), enabling the agent to recover and achieve task completion.}
 \label{tab:intervention_examples}
-\end{table*}
+\end{table}
