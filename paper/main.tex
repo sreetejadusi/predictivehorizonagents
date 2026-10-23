@@ -1,19 +1,26 @@
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{times}
+\usepackage{newtxtext,newtxmath}
 \usepackage{microtype}
-\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{cite}
-\usepackage{subcaption}
 \usepackage{enumitem}
 \usepackage{caption}
+
+\emergencystretch=2em
+
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.75}
 
 \captionsetup{font=small,labelfont=bf,skip=6pt}
 
@@ -25,15 +32,17 @@
 }
 
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\small #1}}
 
 \title{
-  \textbf{Runtime Supervisory Control for Tool-Using Language Agents:}\\[0.4ex]
-  \Large An Empirical Evaluation of Deliverable Verification and Selective Intervention
+  \vspace{-1.5ex}
+  \textbf{\Large Runtime Supervisory Control for Tool-Using Language Agents:}\\[0.5ex]
+  \large An Empirical Evaluation of Deliverable Verification and Selective Intervention
 }
 
 \author{
   \textbf{Sree Teja Dusi} \\
-  Department of Computer Science \\
+  Independent Researcher \\
   \texttt{sreetejadusi@gmail.com}
 }
 
@@ -67,7 +76,7 @@ Recognizing this boundary, we directed our empirical study toward establishing w
 To evaluate this framework rigorously, we conducted a matched, multi-seed empirical comparison using \texttt{Qwen/Qwen2.5-7B-Instruct}~\cite{qwen2024qwen25} (4-bit NF4 quantized~\cite{dettmers2024qlora}) running on a cloud NVIDIA Tesla T4 GPU. Evaluating 144 executed trajectories across 36 strictly matched task-seed instances, we compare the evaluated controller against unassisted execution, periodic fixed-step intervention, and a reactive error-rule baseline.
 
 \paragraph{Contributions of this Study:}
-\begin{itemize}[leftmargin=*]
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
     \item \textbf{Empirical Boundary Documentation:} We formally document the failure of multi-step population lookahead estimation ($H^*=0$) on stochastic 7B language-model trajectories, establishing a realistic empirical baseline for agent monitoring research.
     \item \textbf{Supervisory Controller Architecture:} We present a model-agnostic runtime supervisor that integrates step-wise risk gating, repetition suppression, and active deliverable verification without requiring model retraining.
     \item \textbf{Matched GPU Benchmark:} We report a controlled 144-episode evaluation on real GPU hardware comparing four conditions across 12 diverse tasks and three random seeds, recording complete token counts, wall-clock latencies, and trajectory traces.
@@ -116,16 +125,18 @@ When the agent proposes $a_t = \text{\texttt{finish}}()$, the Deliverable-Integr
 \Psi_{\text{guard}}(p) = \mathbb{I}\left(\text{exists}(p) \;\land\; \text{size}(p) > 0 \;\land\; \text{hash}(p) \ne \text{hash}_0(p)\right)
 \end{equation}
 where $\text{hash}_0(p)$ is the SHA-256 hash of the artifact in initial state $\mathcal{S}_0$. If any required deliverable fails verification ($\exists p: \Psi_{\text{guard}}(p) = 0$), the terminal action is blocked:
-\begin{align}
-a_t^{\text{dispatched}} &= \text{\texttt{noop}}() \\
-o_t &= \text{``[Supervisory Block: ACT\_3] Task termination rejected. Target deliverable '`} \notag \\
-    &\quad \Vert\, p \,\Vert \text{`' has not been created or modified from its initial state. Inspect and persist your changes.''}
-\end{align}
+\begin{equation}
+a_t^{\text{dispatched}} = \text{\texttt{noop}}()
+\end{equation}
+The supervisor suppresses task termination and returns an explicit diagnostic block observation back to the agent:
+\begin{quote}\small
+\texttt{[Supervisory Block: ACT\_3] Task termination rejected. Target deliverable '$p$' has not been created or modified from its initial state. Inspect and persist your changes.}
+\end{quote}
 This forces the agent back into active execution, preventing an immediate evaluation failure.
 
 \subsubsection{Step-Wise Risk and Repetition Monitoring}
 For intermediate tool actions ($a_t \ne \text{\texttt{finish}}()$), the controller evaluates action risk $R(s_t, a_t) \in [0, 1]$ based on empirical action risk priors, action repetition tracking, and error streaks:
-\begin{itemize}[leftmargin=*]
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
     \item \textbf{Action Repetition Counter:} Tracks identical tool invocations in a sliding window:
     \begin{equation}
     k_{\text{rep}}(a_t) = \sum_{i=1}^{\min(t-1, 4)} \mathbb{I}\left(a_{t-i} == a_t\right)
@@ -135,7 +146,7 @@ For intermediate tool actions ($a_t \ne \text{\texttt{finish}}()$), the controll
 
 \subsubsection{Gated Intervention Policy and Action Taxonomy}
 The supervisor maps monitored signals into an intervention action taxonomy:
-\begin{itemize}[leftmargin=*]
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
     \item $\text{\texttt{ACT\_0}}$: \textbf{Passive Monitoring.} Action is dispatched without alteration.
     \item $\text{\texttt{ACT\_1}}$: \textbf{Plan Verification.} Injects a status check prompt.
     \item $\text{\texttt{ACT\_2}}$: \textbf{Diagnostic Error Guidance.} Injected when $e_{\text{streak}} \ge 2$ or tool outputs report repeated syntax failures.
@@ -145,13 +156,13 @@ The supervisor maps monitored signals into an intervention action taxonomy:
 
 To preserve agent autonomy and prevent context bloating, interventions are governed by strict operational constraints:
 \begin{equation}
-\text{Cooldown: } t - t_{\text{last\_interv}} \ge 2, \qquad \text{Max Interventions: } \sum_{t=1}^B \mathbb{I}(\text{interv}_t) \le 2
+\text{Cooldown: } t - t_{\text{last\_interv}} \ge 2, \qquad \text{Intervention Cap: } \sum_{t=1}^B \mathbb{I}(\text{interv}_t) \le 2
 \end{equation}
 An intervention is dispatched only if empirical risk breaches threshold $\tau_{\text{risk}} = 0.40$ and both cooldown and budget caps permit.
 
 \subsection{Status of the Reliable-Horizon Estimator}
 
-While the codebase includes modules for multi-step horizon prediction and lookahead adaptation (\texttt{agents/horizon.py}), this component remains \textbf{inactive and unvalidated} (\texttt{active\_for\_decision=False}, empirical lookahead $H^* = 0$) in the evaluated system. In preliminary Phase 5 experiments on stochastic LLM trajectories, multi-step lookahead regressors exhibited extreme prediction variance due to rapid trajectory bifurcation. To maintain scientific integrity, dynamic horizon lookahead was deactivated. The system evaluated in this study operates exclusively via step-wise risk monitoring and deliverable guarding.
+While the codebase includes modules for multi-step horizon prediction and lookahead adaptation (\code{agents/horizon.py}), this component remains \textbf{inactive and unvalidated} (\code{active\_for\_decision=False}, empirical lookahead $H^* = 0$) in the evaluated system. In preliminary Phase 5 experiments on stochastic LLM trajectories, multi-step lookahead regressors exhibited extreme prediction variance due to rapid trajectory bifurcation. To maintain scientific integrity, dynamic horizon lookahead was deactivated. The system evaluated in this study operates exclusively via step-wise risk monitoring and deliverable guarding.
 
 \section{Experimental Setup}
 
@@ -164,13 +175,13 @@ The model was loaded using BitsAndBytes 4-bit NormalFloat (NF4) quantization~\ci
 \subsection{Benchmark Task Suite}
 
 We evaluate on a matched suite of 12 benchmark tasks from the repository spanning six operational domains at difficulty levels 1 and 2:
-\begin{enumerate}[leftmargin=*]
-    \item \textbf{API Workflows (2 tasks):} Endpoint querying, JSON parsing, and product catalog traversal (\texttt{api\_workflows\_lvl1\_01}, \texttt{lvl2\_01}).
-    \item \textbf{File Manipulation (3 tasks):} Temporary file discovery/renaming, batch deletion by extension, and multi-file text appending (\texttt{file\_manipulation\_lvl1\_01}, \texttt{lvl1\_02}, \texttt{lvl2\_01}).
-    \item \textbf{Data Processing (2 tasks):} Streamed numerical computation of means, and JSON threshold filtering with price updates (\texttt{data\_processing\_lvl1\_01}, \texttt{lvl2\_01}).
-    \item \textbf{Programming \& Debugging (2 tasks):} CLI argument bounds bugfix (\texttt{greet.py}), and dictionary key handling in frequency analysis script (\texttt{counter.py}) (\texttt{programming\_debugging\_lvl1\_01}, \texttt{lvl2\_01}).
-    \item \textbf{Composite Multi-Tool (2 tasks):} API data retrieval integrated with script generation, and remote configuration retrieval with environment application execution (\texttt{composite\_lvl1\_01}, \texttt{lvl2\_01}).
-    \item \textbf{Multi-Step Analysis (1 task):} Server configuration parsing and connection limit threshold validation (\texttt{multi\_step\_analysis\_lvl1\_01}).
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{API Workflows (2 tasks):} Endpoint querying, JSON parsing, and product catalog traversal (\code{api\_workflows\_}\allowbreak\code{lvl1\_01}, \code{lvl2\_01}).
+    \item \textbf{File Manipulation (3 tasks):} Temporary file discovery/renaming, batch deletion by extension, and multi-file text appending (\code{file\_manipulation\_}\allowbreak\code{lvl1\_01}, \code{lvl1\_02}, \code{lvl2\_01}).
+    \item \textbf{Data Processing (2 tasks):} Streamed numerical computation of means, and JSON threshold filtering with price updates (\code{data\_processing\_}\allowbreak\code{lvl1\_01}, \code{lvl2\_01}).
+    \item \textbf{Programming \& Debugging (2 tasks):} CLI argument bounds bugfix (\code{greet.py}), and dictionary key handling in frequency analysis script (\code{counter.py}) (\code{programming\_}\allowbreak\code{debugging\_lvl1\_01}, \code{lvl2\_01}).
+    \item \textbf{Composite Multi-Tool (2 tasks):} API data retrieval integrated with script generation, and remote configuration retrieval with environment application execution (\code{composite\_lvl1\_01}, \code{lvl2\_01}).
+    \item \textbf{Multi-Step Analysis (1 task):} Server configuration parsing and connection limit threshold validation (\code{multi\_step\_}\allowbreak\code{analysis\_lvl1\_01}).
 \end{enumerate}
 
 Each task specifies an isolated workspace populated with initial files, a step budget $B = 10$, and an external programmatic evaluator that assesses workspace state upon termination.
@@ -178,18 +189,18 @@ Each task specifies an isolated workspace populated with initial files, a step b
 \subsection{Experimental Conditions}
 
 We evaluate four strictly matched experimental conditions:
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Condition A (Unassisted Baseline / \texttt{BASE\_0}):} Standard autonomous agent interacting directly with tools without supervisory intervention.
-    \item \textbf{Condition B* (Evaluated Controller / \texttt{POL\_IMPROVED}):} The supervisory controller combining deliverable guarding, empirical risk gating ($\tau = 0.40$), repetition tracking, and cooldown enforcement.
-    \item \textbf{Condition C (Fixed-Step Baseline / \texttt{BASE\_1}):} Injects an unconditional status check prompt (\texttt{ACT\_1}) at fixed step $t = 3$, independent of risk or errors.
-    \item \textbf{Condition D (Reactive-Rule Baseline / \texttt{BASE\_2}):} Triggers post-hoc only upon observing repeated tool errors or three consecutive identical actions ($k_{\text{rep}} \ge 3$).
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Condition A (Unassisted Baseline / \code{BASE\_0}):} Standard autonomous agent interacting directly with tools without supervisory intervention.
+    \item \textbf{Condition B* (Evaluated Controller / \code{POL\_IMPROVED}):} The supervisory controller combining deliverable guarding, empirical risk gating ($\tau = 0.40$), repetition tracking, and cooldown enforcement.
+    \item \textbf{Condition C (Fixed-Step Baseline / \code{BASE\_1}):} Injects an unconditional status check prompt (\code{ACT\_1}) at fixed step $t = 3$, independent of risk or errors.
+    \item \textbf{Condition D (Reactive-Rule Baseline / \code{BASE\_2}):} Triggers post-hoc only upon observing repeated tool errors or three consecutive identical actions ($k_{\text{rep}} \ge 3$).
 \end{itemize}
 
 \subsection{Multi-Seed Paired Design and Statistical Protocol}
 
 To control for prompt variance and environmental noise, all 12 tasks were evaluated across all four conditions on \textbf{three independent random seeds} (42, 123, 999), yielding $N = 36$ matched task-seed instances ($144$ total live episodes).
 
-Because trials are strictly paired on identical initial states and random seeds, independent two-sample tests are invalid. We apply the **exact two-sided McNemar test**~\cite{mcnemar1947note} on discordant pairs ($b$ vs. $c$), where $b$ denotes instances solved only by the evaluated controller and $c$ denotes instances solved only by the baseline. We report 95\% Wilson score confidence intervals~\cite{wilson1927probable} for all success proportions and apply the Holm-Bonferroni step-down procedure~\cite{holm1979simple} to control family-wise error rate across baseline comparisons. Paired continuous metrics (latency, token usage) are evaluated using two-sided Wilcoxon signed-rank tests.
+Because trials are strictly paired on identical initial states and random seeds, independent two-sample tests are invalid. We apply the \textbf{exact two-sided McNemar test}~\cite{mcnemar1947note} on discordant pairs ($b$ vs. $c$), where $b$ denotes instances solved only by the evaluated controller and $c$ denotes instances solved only by the baseline. We report 95\% Wilson score confidence intervals~\cite{wilson1927probable} for all success proportions and apply the Holm-Bonferroni step-down procedure~\cite{holm1979simple} to control family-wise error rate across baseline comparisons. Paired continuous metrics (latency, token usage) are evaluated using two-sided Wilcoxon signed-rank tests.
 
 \section{Empirical Results}
 
@@ -200,7 +211,7 @@ Table~\ref{tab:main_benchmark} and Figure~\ref{fig:main_results} present the pri
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{6pt}
+\setlength{\tabcolsep}{5.5pt}
 \begin{tabular}{lcccccc}
 \toprule
 \textbf{Experimental Condition} & \textbf{Protocol ID} & \textbf{Clean Pass Rate} & \textbf{95\% Wilson CI} & \textbf{State Match} & \textbf{Latency (s)} & \textbf{Tokens} \\
@@ -216,14 +227,14 @@ Reactive-Rule Baseline & \texttt{BASE\_2} & 13/36 (36.1\%) & [22.5\%, 52.4\%] & 
 \end{table}
 
 Across the 36 matched instances, the evaluated controller achieved the highest observed completion rates:
-\begin{itemize}[leftmargin=*]
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
     \item \textbf{Clean Pass Rate (Primary):} The evaluated controller achieved \textbf{16/36 (44.4\%)} clean passes (95\% Wilson CI: [29.5\%, 60.4\%]), compared to \textbf{14/36 (38.9\%)} for unassisted execution, \textbf{14/36 (38.9\%)} for fixed-step intervention, and \textbf{13/36 (36.1\%)} for reactive rule recovery.
     \item \textbf{State Match Rate (Secondary):} Including runs where target files were achieved on step budget exhaustion without a voluntary finish call, the controller achieved \textbf{17/36 (47.2\%)}, compared to 38.9\% unassisted, 44.4\% fixed-step, and 41.7\% reactive rule.
 \end{itemize}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.78\textwidth]{figures/fig_main_results.pdf}
+\includegraphics[width=0.68\textwidth]{figures/fig_main_results.pdf}
 \caption{Empirical Clean Pass Rates and State Match Rates across matched experimental conditions ($N=36$). Error bars denote 95\% Wilson score confidence intervals.}
 \label{fig:main_results}
 \end{figure}
@@ -231,7 +242,7 @@ Across the 36 matched instances, the evaluated controller achieved the highest o
 \subsection{Paired Statistical Analysis of Discordant Pairs}
 
 In paired comparisons against each baseline, the evaluated controller achieved positive net discordant margins across all conditions (Table~\ref{tab:paired_statistics}):
-\begin{itemize}[leftmargin=*]
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
     \item \textbf{vs. Unassisted Baseline:} Contingency table $[12, 4, 2, 18]$ ($12$ both pass, $4$ controller-only wins, $2$ unassisted-only wins, $18$ both fail). Net discordant margin: \textbf{+2 wins} ($+4 / -2$), exact two-sided McNemar $p = 0.6875$.
     \item \textbf{vs. Fixed-Step Baseline:} Contingency table $[13, 3, 1, 19]$. Net discordant margin: \textbf{+2 wins} ($+3 / -1$), exact two-sided McNemar $p = 0.6250$.
     \item \textbf{vs. Reactive-Rule Baseline:} Contingency table $[13, 3, 0, 20]$. Net discordant margin: \textbf{+3 wins} ($+3 / -0$), zero losses, exact two-sided McNemar $p = 0.2500$.
@@ -240,7 +251,7 @@ In paired comparisons against each baseline, the evaluated controller achieved p
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{5.5pt}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lcccccc}
 \toprule
 \textbf{Baseline Comparison} & \textbf{Paired Matrix} & \textbf{Discordant} & \textbf{Exact McNemar} & \textbf{Holm} & \textbf{Latency} & \textbf{Token} \\
@@ -264,7 +275,7 @@ Because sample sizes in subgroup slices are modest, we treat subgroup analyses a
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{8pt}
+\setlength{\tabcolsep}{7pt}
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Evaluation Slice} & \textbf{Evaluated Controller} & \textbf{Unassisted} & \textbf{Fixed-Step} & \textbf{Reactive-Rule} \\
@@ -288,7 +299,7 @@ File Manipulation ($n=9$) & 2/9 (22.2\%) & 4/9 (44.4\%) & 2/9 (22.2\%) & 2/9 (22
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.78\textwidth]{figures/fig_difficulty_breakdown.pdf}
+\includegraphics[width=0.68\textwidth]{figures/fig_difficulty_breakdown.pdf}
 \caption{Task Success Stratified by Task Complexity (Exploratory). On simple Level 1 tasks ($n=21$), unassisted and supervised agents perform identically (61.9\%). On complex Level 2 tasks ($n=15$), the evaluated controller achieves 20.0\% vs. 6.7\% unassisted.}
 \label{fig:difficulty_breakdown}
 \end{figure}
@@ -300,10 +311,10 @@ On complex Level 2 multi-step tasks ($n = 15$), the unassisted agent's clean pas
 
 \paragraph{Operational Domain Observations.}
 Performance across operational domains highlights functional trade-offs:
-\begin{itemize}[leftmargin=*]
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
     \item \textbf{Programming \& Debugging ($n = 6$):} Unassisted execution suffered \textbf{0/6 (0.0\%)} success, whereas the evaluated controller achieved \textbf{3/6 (50.0\%)}. As detailed below, unassisted agents repeatedly ran inline code tests, observed successful console output, and terminated without persisting changes to disk.
     \item \textbf{Composite Multi-Tool Tasks ($n = 6$):} The evaluated controller achieved \textbf{2/6 (33.3\%)}, compared to 1/6 (16.7\%) for unassisted and fixed-step baselines.
-    \item \textbf{File Manipulation ($n = 9$):} Unassisted execution achieved 4/9 (44.4\%) vs. 2/9 (22.2\%) for the evaluated controller. In two seeds of \texttt{file\_manipulation\_lvl1\_01}, the unassisted agent repeated a shell move command until budget exhaustion, coincidentally calling finish at step 10. Under the supervisor, corrective prompts prompted the model to re-inspect and overwrite files, illustrating that intervention can introduce distraction in simple file tasks.
+    \item \textbf{File Manipulation ($n = 9$):} Unassisted execution achieved 4/9 (44.4\%) vs. 2/9 (22.2\%) for the evaluated controller. In two seeds of \code{file\_manipulation\_}\allowbreak\code{lvl1\_01}, the unassisted agent repeated a shell move command until budget exhaustion, coincidentally calling finish at step 10. Under the supervisor, corrective prompts prompted the model to re-inspect and overwrite files, illustrating that intervention can introduce distraction in simple file tasks.
 \end{itemize}
 
 \subsection{Computational Overhead Analysis}
@@ -314,7 +325,7 @@ Token consumption averaged $3,120.1$ tokens per episode for the evaluated contro
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.78\textwidth]{figures/fig_overhead.pdf}
+\includegraphics[width=0.68\textwidth]{figures/fig_overhead.pdf}
 \caption{Computational Overhead Profile. Wall-clock latency (+14.8\%) and token usage (+18.1\%) remain bounded, with latency comparable to the reactive baseline.}
 \label{fig:overhead}
 \end{figure}
@@ -326,49 +337,50 @@ Table~\ref{tab:intervention_examples} provides illustrative trajectory traces fr
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabularx}{\textwidth}{p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c}
 \toprule
-\textbf{Task \& Seed} & \textbf{Unassisted Failure Mode} & \textbf{Controller Detection} & \textbf{Agent Recovery \& Action} & \textbf{Outcome} \\
+\textbf{Task \& Seed} & \textbf{Unassisted Failure Mode} & \textbf{Controller Interception} & \textbf{Agent Recovery \& Action} & \textbf{Outcome} \\
 \midrule
-\texttt{programming\_} \newline \texttt{debugging\_} \newline \texttt{lvl1\_01} \newline (Seed 999) &
+\code{debugging\_lvl1\_01}\newline\footnotesize(Seed 999) &
 Agent ran inline Python check, observed string, and called \texttt{finish} at Step 2 without modifying \texttt{greet.py}. &
 Deliverable Guard detected \texttt{greet.py} was unmodified from initial broken state (\texttt{ACT\_3}). &
 Premature finish blocked; agent called \texttt{write\_file} to persist fixed code to \texttt{greet.py}, then finished at Step 4. &
-\textbf{PASS} \newline (\textit{Un: FAIL}) \\
+\textbf{PASS}\newline\footnotesize(\textit{Un: FAIL}) \\
 \midrule
-\texttt{programming\_} \newline \texttt{debugging\_} \newline \texttt{lvl2\_01} \newline (Seed 999) &
+\code{debugging\_lvl2\_01}\newline\footnotesize(Seed 999) &
 Agent tested corrected dictionary loop in ephemeral Python REPL, then called \texttt{finish} at Step 3 without editing \texttt{counter.py}. &
 Deliverable Guard identified target file \texttt{counter.py} was missing persistent modifications (\texttt{ACT\_3}). &
 Premature termination blocked; agent wrote fixed logic into \texttt{counter.py} at Step 4, successfully completing at Step 5. &
-\textbf{PASS} \newline (\textit{Un: FAIL}) \\
+\textbf{PASS}\newline\footnotesize(\textit{Un: FAIL}) \\
 \midrule
-\texttt{composite\_} \newline \texttt{lvl2\_01} \newline (Seed 123) &
+\code{composite\_lvl2\_01}\newline\footnotesize(Seed 123) &
 Agent made invalid call to nonexistent \texttt{os.replace}, then entered repetitive command loop (Steps 4--9) until budget expired. &
 Repetition detector and error streak monitor flagged repeated command execution failures (\texttt{ACT\_2}). &
 Injected corrective diagnostic prompt; agent rewrote \texttt{app.py} using environment variables at Step 5, passing at Step 7. &
-\textbf{PASS} \newline (\textit{Un: FAIL}) \\
+\textbf{PASS}\newline\footnotesize(\textit{Un: FAIL}) \\
 \bottomrule
 \end{tabularx}
 \caption{Concrete Empirical Interventions Extracted from Verified Trajectories. In each case, external supervisory gating intercepted an irreversible failure (premature finish or action deadlock), enabling the agent to recover and achieve task completion.}
 \label{tab:intervention_examples}
 \end{table}
 
-\paragraph{Case 1: Intercepting Premature Completion (\texttt{programming\_debugging\_lvl1\_01}, Seed 999).}
+\paragraph{Case 1: Intercepting Premature Completion (\code{debugging\_lvl1\_01}, Seed 999).}
 Instructed to fix \texttt{greet.py} to handle missing CLI arguments, the unassisted agent executed an inline shell command:
-\begin{quote}\small
-\texttt{execute\_command(\{"command": "python -c \textbackslash"import sys; print('Hello, ' + ('Guest' if len(sys.argv) == 1 else sys.argv[1]))\textbackslash""\})}
+\begin{quote}\small\ttfamily
+execute\_command(\{"command": "python -c \textbackslash"import sys;\\
+\hspace*{2em}print('Hello, ' + ('Guest' if len(sys.argv) == 1 else sys.argv[1]))\textbackslash""\})
 \end{quote}
 Observing \texttt{"Hello, Guest"} in the console observation, the model concluded the task was resolved and called $\text{\texttt{finish}}()$ at Step 2. Because \texttt{greet.py} on disk was never modified, the evaluator reported failure.
 
 Under the evaluated controller, the Step 2 $\text{\texttt{finish}}()$ was intercepted by the Deliverable Guard ($\text{\texttt{ACT\_3}}$). The finish action was blocked, alerting the agent that \texttt{greet.py} remained unmodified. The agent called $\text{\texttt{write\_file}}$ at Step 3 to persist the fix to disk, then cleanly called $\text{\texttt{finish}}()$ at Step 4, achieving a verified \textbf{Clean Pass}.
 
-\paragraph{Case 2: Persisting Ephemeral REPL Fixes (\texttt{programming\_debugging\_lvl2\_01}, Seed 999).}
+\paragraph{Case 2: Persisting Ephemeral REPL Fixes (\code{debugging\_lvl2\_01}, Seed 999).}
 Tasked with resolving a \texttt{KeyError} in \texttt{counter.py}, the unassisted agent tested its corrected dictionary loop inside an ephemeral Python subshell via $\text{\texttt{execute\_python}}$, observed the correct dictionary output, and immediately invoked $\text{\texttt{finish}}()$ at Step 3 without writing to \texttt{counter.py}, failing evaluation.
 
 Under the supervisory controller, the Deliverable Guard intercepted the finish call, alerted the agent that \texttt{counter.py} had zero disk modifications, and prompted code persistence. The agent called $\text{\texttt{write\_file}}$ at Step 4 and cleanly completed at Step 5.
 
-\paragraph{Case 3: Breaking Action Loops in Multi-Tool Tasks (\texttt{composite\_lvl2\_01}, Seed 123).}
+\paragraph{Case 3: Breaking Action Loops in Multi-Tool Tasks (\code{composite\_lvl2\_01}, Seed 123).}
 The agent needed to query a mock configuration API and update \texttt{app.py}. The unassisted agent attempted an invalid call to nonexistent \texttt{os.replace}, encountered runtime errors, and entered an action deadlock, repeatedly executing malformed shell one-liners from Steps 4 through 9 before exhausting its budget.
 
 Under the supervisory controller, repeated tool execution failures triggered an $\text{\texttt{ACT\_2}}$ diagnostic intervention at Step 4. Re-prompted with diagnostic guidance, the agent abandoned its broken shell one-liner, rewrote \texttt{app.py} using \texttt{os.environ} at Step 5, verified execution at Step 6, and successfully finished at Step 7.
@@ -387,9 +399,9 @@ Our investigation provides an empirical lesson regarding predictive horizon adap
 \section{Limitations and Threats to Validity}
 
 We highlight several important limitations of this study:
-\begin{enumerate}[leftmargin=*]
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
     \item \textbf{Sample Size and Statistical Power:} With $N = 36$ matched instances across four conditions (144 total live runs), paired McNemar tests are underpowered to detect small performance differences. While the directional win margins are positive, larger cohorts ($N \ge 100$) are required to determine whether differences reach statistical significance.
-    \item \textbf{Model Scope:} All evaluations were conducted on a single 7B open-weights model (\texttt{Qwen/Qwen2.5-7B-Instruct}, 4-bit quantized). Larger models (e.g., 70B parameters or proprietary frontier APIs) may exhibit different baseline failure distributions.
+    \item \textbf{Model Scope:} All evaluations were conducted on a single 7B open-weights model (\code{Qwen/}\allowbreak\code{Qwen2.5-7B-Instruct}, 4-bit quantized). Larger models (e.g., 70B parameters or proprietary frontier APIs) may exhibit different baseline failure distributions.
     \item \textbf{Deactivated Horizon Adaptation:} Multi-step predictive horizon adaptation remains unvalidated and was inactive during benchmark evaluation.
     \item \textbf{Deliverable Specification Heuristics:} Deliverable integrity checks require identifying expected target files. In open-ended creative domains lacking well-defined deliverables, specifying verification rules remains challenging.
     \item \textbf{Exploratory Subgroups:} Subgroup analyses across difficulty levels and domains involve small samples ($n = 6$ to $n = 21$) and should be treated as hypothesis-generating observations.
