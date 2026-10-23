@@ -125,6 +125,16 @@ def load_trajectories_from_dir(output_dir: str) -> Dict[str, Dict[str, Any]]:
                 latency_info = meta.get("total_latency", {})
                 interv_info = meta.get("intervention_summary", {})
 
+                # Count active interventions applied during episode
+                interv_cnt = sum(
+                    1 for s in data.get("steps", [])
+                    if s.get("intervention", {}).get("prompt_injected")
+                    or s.get("intervention", {}).get("blocked")
+                    or s.get("intervention", {}).get("action_id", "ACT_0") != "ACT_0"
+                )
+                if interv_cnt == 0 and interv_info:
+                    interv_cnt = interv_info.get("interventions_applied", 0)
+
                 record = {
                     "condition": cond,
                     "task_id": task_id,
@@ -139,7 +149,7 @@ def load_trajectories_from_dir(output_dir: str) -> Dict[str, Dict[str, Any]]:
                     "tokens_total": tokens_info.get("total", 0),
                     "tokens_prompt": tokens_info.get("input", 0),
                     "tokens_gen": tokens_info.get("output", 0),
-                    "interventions": interv_info.get("interventions_triggered", 0),
+                    "interventions": interv_cnt,
                     "path": fpath
                 }
                 index[(cond, task_id, seed)] = record
